@@ -33,21 +33,21 @@ test.describe('Apt Infosoft Verification Suite', () => {
     expect(realErrors).toHaveLength(0);
   });
 
-  test('Hero section and innovation badge have sufficient clearance below header', async ({ page }) => {
+  test('Hero section and headline have sufficient clearance below header', async ({ page }) => {
     await page.goto('./');
     const header = page.locator('#site-header');
     await expect(header).toBeVisible();
     const headerBox = await header.boundingBox();
     expect(headerBox).not.toBeNull();
 
-    const badge = page.locator('text=Tailored Software Solutions').first();
-    await expect(badge).toBeVisible();
-    const badgeBox = await badge.boundingBox();
-    expect(badgeBox).not.toBeNull();
+    const headline = page.locator('#top h1').first();
+    await expect(headline).toBeVisible();
+    const headlineBox = await headline.boundingBox();
+    expect(headlineBox).not.toBeNull();
 
-    // Badge top must be at least 15px below the bottom of the floating header
+    // Headline top must be at least 15px below the bottom of the floating header
     const headerBottom = headerBox!.y + headerBox!.height;
-    expect(badgeBox!.y).toBeGreaterThan(headerBottom + 15);
+    expect(headlineBox!.y).toBeGreaterThan(headerBottom + 15);
   });
 
   test('About accordion cards: independent expansion and 0px leakage when closed', async ({ page }) => {

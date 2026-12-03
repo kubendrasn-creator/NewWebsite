@@ -1,10 +1,12 @@
 {
-  "totalFrames": 895,
+  "totalFrames": 872,
   "p50": 16.7,
-  "p95": 16.8,
+  "p95": 16.7,
   "p99": 16.8,
-  "pctOver16": 46,
-  "pctOver33": 0,
-  "longFramesCount": 0,
-  "sectionsWithLongFrames": {}
+  "pctOver16": 35.4,
+  "pctOver33": 0.3,
+  "longFramesCount": 3,
+  "sectionsWithLongFrames": {
+    "top": 3
+  }
 }

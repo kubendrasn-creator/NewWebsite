@@ -16,22 +16,22 @@ test.describe('Modernization Remap & Motion Story Verification', () => {
     const range = spotlight.locator('input.spotlight-range');
     await expect(range).toBeVisible();
     await expect(range).toHaveAttribute('aria-label', 'Compare legacy and modern');
-    await expect(range).toHaveAttribute('aria-valuetext', '50% modern');
+    await expect(range).toHaveAttribute('aria-valuetext', '35% modern');
 
     const modernLayer = spotlight.locator('.spotlight-modern-layer');
     const boxBefore = await spotlight.boundingBox();
 
-    // Check initial clip-path at 50%
-    const style50 = await spotlight.locator('.spotlight-compare').getAttribute('style');
-    expect(style50).toContain('--pos: 50');
+    // Check initial clip-path at 35%
+    const style35 = await spotlight.locator('.spotlight-compare').getAttribute('style');
+    expect(style35).toContain('--pos: 35');
 
-    // Keyboard: ArrowRight -> 51%, PageUp -> 61%, Home -> 0%, End -> 100%
+    // Keyboard: ArrowRight -> 36%, PageUp -> 46%, Home -> 0%, End -> 100%
     await range.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(range).toHaveAttribute('aria-valuetext', '51% modern');
+    await expect(range).toHaveAttribute('aria-valuetext', '36% modern');
 
     await page.keyboard.press('PageUp');
-    await expect(range).toHaveAttribute('aria-valuetext', '61% modern');
+    await expect(range).toHaveAttribute('aria-valuetext', '46% modern');
 
     await page.keyboard.press('Home');
     await expect(range).toHaveAttribute('aria-valuetext', '0% modern');

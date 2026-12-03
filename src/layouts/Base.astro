@@ -78,9 +78,9 @@ const organizationSchema = {
       @font-face {
         font-family: 'Plus Jakarta Sans';
         font-style: normal;
-        font-weight: 400 800;
+        font-weight: 400 700;
         font-display: swap;
-        src: local('Plus Jakarta Sans'), local('Inter'), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        src: local('Plus Jakarta Sans'), local('Inter');
       }
     </style>
 
@@ -134,16 +134,7 @@ const organizationSchema = {
   <body class="bg-white text-[#003074] antialiased min-h-screen flex flex-col relative selection:bg-[#0088cc] selection:text-white">
     
     <!-- Scroll Progress Bar -->
-    <div id="scroll-progress-bar" aria-hidden="true" />
-
-    <!-- Subtle Film Grain Overlay -->
-    <div class="grain-overlay" aria-hidden="true" />
-
-    <!-- Persistent Custom Cursor across ClientRouter transitions -->
-    <div id="cursor-dot" transition:persist="cursor-dot" aria-hidden="true"></div>
-    <div id="cursor-ring" transition:persist="cursor-ring" aria-hidden="true">
-      <span id="cursor-ring-label">View</span>
-    </div>
+    <div id="scroll-progress-bar" aria-hidden="true"></div>
 
     <!-- Accessible Skip Link -->
     <a

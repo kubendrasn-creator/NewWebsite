@@ -34,31 +34,31 @@
   "lighthouseScores": {
     "mobile": {
       "/NewWebsite/": {
-        "performance": 98,
+        "performance": 97,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "/NewWebsite/services/": {
-        "performance": 98,
+        "performance": 97,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "/NewWebsite/services/product-engineering/": {
-        "performance": 99,
+        "performance": 90,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "/NewWebsite/contact/": {
-        "performance": 94,
+        "performance": 91,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "/NewWebsite/careers/": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
@@ -66,14 +66,14 @@
     },
     "desktop": {
       "/NewWebsite/": {
-        "performance": 99,
+        "performance": 100,
         "accessibility": 100,
         "bestPractices": 100,
         "seo": 100
       },
       "/NewWebsite/services/": {
         "performance": 100,
-        "accessibility": 95,
+        "accessibility": 96,
         "bestPractices": 100,
         "seo": 100
       },

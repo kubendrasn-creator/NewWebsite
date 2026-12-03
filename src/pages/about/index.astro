@@ -33,12 +33,12 @@ const breadcrumbSchema = {
 >
   <!-- Hero Section -->
   <section class="pt-44 pb-20 sm:pt-52 sm:pb-24 bg-[#eef7fd]/50 border-b border-[#d4e8f7] text-center" style="padding-top: max(180px, calc(var(--header-h, 120px) + 4.5rem));">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="container">
       <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#0070a8] text-xs font-bold uppercase tracking-wider mb-4 border border-[#d4e8f7]">
         <span class="w-2 h-2 rounded-full bg-[#0088cc]"></span>
         <span>{about.eyebrow}</span>
       </span>
-      <h1 class="text-4xl sm:text-6xl font-black text-[#003074] tracking-tight mb-6">
+      <h1 class="h1 text-[#003074] mb-6">
         {about.title}
       </h1>
     </div>
@@ -46,7 +46,7 @@ const breadcrumbSchema = {
 
   <!-- Narrative Section with Scroll-Linked Text Fill -->
   <section class="py-24 bg-white border-b border-[#d4e8f7]" id="about-narrative">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div class="container space-y-10">
       <div class="p-8 sm:p-12 rounded-3xl bg-[#eef7fd]/30 border border-[#d4e8f7] shadow-xl shadow-blue-900/5 space-y-8">
         {about.paragraphs.map((p) => {
           const words = p.split(/\s+/);
@@ -66,7 +66,7 @@ const breadcrumbSchema = {
 
   <!-- Who can benefit from our engagement? (Bug Fix A: Independently Expandable Cards) -->
   <section class="py-24 bg-[#eef7fd]/40 border-b border-[#d4e8f7]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="container">
       <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#0070a8] text-xs font-bold uppercase tracking-wider border border-[#d4e8f7]">
           <span>Strategic Engagement</span>

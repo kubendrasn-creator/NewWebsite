@@ -1,7 +1,9 @@
 ---
 // src/components/MotionScrollStory.astro
-// Scene B: 5-Beat Scroll Story driven by pure functions renderBeat(idx, progress)
-// Captions sit on solid white beside the stage with CSS-only per-word mask reveals.
+// Scene B: 4-Beat Scroll Story on white band, NO heading above the story.
+// Desktop (>= 768px): two equal columns; left scrolls beats (64px tabular beat number, 28-32px/600 caption, vertical 4-dot indicator),
+// right has sticky stage panel (top: calc(var(--header-h) + 24px), aspect 4/3, #eef7fd, no inner border).
+// Mobile (< 768px) / reduced motion / paused: static stack of all 4 end frames paired with captions.
 import { siteContent } from '../content/site';
 import { renderBeat } from '../motion/scene-engine';
 
@@ -11,112 +13,136 @@ const initialSvgs = beats.map((_, idx) => renderBeat(idx, 0.65).svg);
 
 <section
   id="motion-story"
-  class="py-20 sm:py-28 bg-white border-b border-[#d4e8f7] relative"
+  class="section-band bg-white relative"
   aria-label="Engineering Story"
 >
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eef7fd] text-[#0070a8] text-xs font-bold uppercase tracking-wider border border-[#d4e8f7]">
-        <span>How We Engineer</span>
-      </span>
-      <h2 class="text-3xl sm:text-4xl font-black text-[#003074] tracking-tight">
-        Precision in Four Beats
-      </h2>
-      <!-- 4-Beat Indicator Dots -->
-      <div class="flex items-center justify-center gap-2 pt-2" aria-hidden="true">
-        {beats.map((_, idx) => (
-          <span
-            class="motion-story-dot w-2.5 h-2.5 rounded-full bg-[#d4e8f7] transition-colors duration-200"
-            data-dot-index={idx}
-          />
-        ))}
+  <div class="container">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12 items-start">
+
+      <!-- Left Column: Scrolling Beats -->
+      <div class="space-y-8 md:space-y-0">
+        {beats.map((beat, idx) => {
+          const words = beat.caption.split(' ');
+          return (
+            <article
+              class="motion-beat-row md:min-h-[65vh] py-6 md:py-10 flex flex-col justify-center gap-6"
+              data-beat-index={idx}
+            >
+              <!-- Mobile / Static-mode inline stage (hidden on md+ when interactive) -->
+              <div class="motion-beat-inline-stage md:hidden aspect-[4/3] w-full rounded-xl bg-[#eef7fd] overflow-hidden" set:html={initialSvgs[idx]} />
+
+              <div class="flex items-start gap-6">
+                <!-- Vertical 4-dot indicator (desktop interactive) -->
+                <div class="hidden md:flex flex-col gap-2.5 pt-3 shrink-0" aria-hidden="true">
+                  {beats.map((_, dotIdx) => (
+                    <span
+                      class={`w-2.5 h-2.5 rounded-full transition-colors duration-200 ${
+                        dotIdx === idx ? 'bg-[#0070a8]' : 'bg-[#d4e8f7]'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div class="space-y-3">
+                  <div class="text-[64px] leading-none font-semibold tabular-nums text-[#0088cc]">
+                    0{idx + 1}
+                  </div>
+
+                  <p class="kinetic-caption text-[28px] lg:text-[32px] font-semibold text-[#003074] leading-[1.25]">
+                    {words.map((word, wIdx) => (
+                      <>
+                        <span class="kinetic-word inline-block" style={`--word-delay: ${wIdx * 35}ms;`}>
+                          {word}
+                        </span>
+                        {wIdx < words.length - 1 ? ' ' : ''}
+                      </>
+                    ))}
+                  </p>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
-    </div>
 
-    <div class="space-y-8">
-      {beats.map((beat, idx) => {
-        const words = beat.caption.split(' ');
-        const isEven = idx % 2 === 0;
-        return (
-          <article
-            class="motion-beat-row min-h-[85svh] py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
-            data-beat-index={idx}
-          >
-            {/* Stage (400x300 pure SVG on solid white) */}
-            <div
-              class={`lg:col-span-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}
-            >
-              <div class="bg-white border border-[#d4e8f7] rounded-3xl p-4 sm:p-6 shadow-sm">
-                <div
-                  class="motion-beat-stage w-full aspect-[4/3] flex items-center justify-center overflow-hidden rounded-2xl bg-white"
-                  set:html={initialSvgs[idx]}
-                />
-              </div>
-            </div>
+      <!-- Right Column: Sticky 4/3 Stage Panel (Desktop >= 768px) -->
+      <div
+        class="motion-story-sticky-col hidden md:block sticky"
+        style="top: calc(var(--header-h, 80px) + 24px);"
+      >
+        <div
+          id="motion-story-stage"
+          class="w-full aspect-[4/3] rounded-2xl bg-[#eef7fd] overflow-hidden flex items-center justify-center"
+          aria-hidden="true"
+          set:html={initialSvgs[0]}
+        />
+      </div>
 
-            {/* Caption on solid white beside the stage */}
-            <div
-              class={`lg:col-span-6 bg-white space-y-4 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
-            >
-              <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-lg bg-[#eef7fd] border border-[#d4e8f7] text-xs font-mono font-bold text-[#0070a8]">
-                  0{idx + 1} / 0{beats.length}
-                </span>
-                <span class="text-xs font-black uppercase tracking-widest text-[#0070a8]">
-                  {beat.title}
-                </span>
-              </div>
-
-              <p class="kinetic-caption text-2xl sm:text-3xl font-bold text-[#003074] leading-snug">
-                {words.map((word, wIdx) => (
-                  <>
-                    <span class="inline-block overflow-hidden align-bottom py-0.5">
-                      <span
-                        class="kinetic-word inline-block"
-                        style={`--word-delay: ${wIdx * 40}ms;`}
-                      >
-                        {word}
-                      </span>
-                    </span>
-                    {wIdx < words.length - 1 ? ' ' : ''}
-                  </>
-                ))}
-              </p>
-            </div>
-          </article>
-        );
-      })}
     </div>
   </div>
 </section>
 
 <style>
+  .motion-beat-inline-stage :global(svg),
+  #motion-story-stage :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
   .kinetic-word {
-    transform: translateY(105%);
-    opacity: 0;
+    color: #0070a8;
+    opacity: 1;
+    transform: translateY(6px);
     transition:
-      transform 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
-      opacity 350ms ease var(--word-delay, 0ms);
+      transform 320ms var(--ease-out) var(--word-delay, 0ms),
+      color 260ms ease var(--word-delay, 0ms);
   }
 
   .motion-beat-row.is-active .kinetic-word {
-    transform: translateY(0%);
+    color: #003074;
     opacity: 1;
+    transform: translateY(0);
   }
 
-  /* Instant when reduced motion or Pause Motion is active */
-  @media (prefers-reduced-motion: reduce) {
+  @media (max-width: 767px) {
     .kinetic-word {
-      transform: translateY(0%);
       opacity: 1;
+      transform: none;
       transition: none;
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .kinetic-word {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .motion-story-sticky-col {
+      display: none !important;
+    }
+    .motion-beat-inline-stage {
+      display: block !important;
+    }
+    .motion-beat-row {
+      min-height: auto !important;
+    }
+  }
+
   :global(html[data-motion="paused"]) .kinetic-word {
-    transform: translateY(0%);
     opacity: 1;
+    transform: none;
     transition: none;
+  }
+  :global(html[data-motion="paused"]) .motion-story-sticky-col {
+    display: none !important;
+  }
+  :global(html[data-motion="paused"]) .motion-beat-inline-stage {
+    display: block !important;
+  }
+  :global(html[data-motion="paused"]) .motion-beat-row {
+    min-height: auto !important;
   }
 </style>
 
@@ -131,14 +157,15 @@ const initialSvgs = beats.map((_, idx) => renderBeat(idx, 0.65).svg);
       cleanupStory = null;
     }
 
-    const rows = Array.from(document.querySelectorAll<HTMLElement>('.motion-beat-row'));
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('#motion-story .motion-beat-row'));
+    const stage = document.getElementById('motion-story-stage');
     if (!rows.length) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isPaused = () =>
       prefersReduced || document.documentElement.getAttribute('data-motion') === 'paused';
 
-    // Reveal captions on intersection
+    // Ensure any visible or passed beat becomes active (never stuck hidden)
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -147,50 +174,54 @@ const initialSvgs = beats.map((_, idx) => renderBeat(idx, 0.65).svg);
           }
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
-
     rows.forEach((row) => observer.observe(row));
 
     let rafId: number | null = null;
 
-    function updateBeatsFromScroll() {
+    function updateFromScroll() {
       rafId = null;
       const vh = window.innerHeight || 800;
+      const midY = vh * 0.5;
+
+      let closestIdx = 0;
+      let closestDist = Infinity;
+      let closestProgress = 0.65;
 
       for (const row of rows) {
         const idx = Number(row.dataset.beatIndex || 0);
-        const stage = row.querySelector<HTMLElement>('.motion-beat-stage');
-        if (!stage) continue;
-
-        if (isPaused()) {
-          stage.innerHTML = renderBeat(idx, 0.65).svg;
-          continue;
-        }
-
         const rect = row.getBoundingClientRect();
-        // Map viewport traversal from bottom (0.92 * vh) to center (0.48 * vh) into [0, 1]
-        const startY = vh * 0.92;
-        const endY = vh * 0.48;
-        const centerY = rect.top + rect.height * 0.5;
-        const rawP = (startY - centerY) / (startY - endY);
-        const p = Math.max(0, Math.min(1, rawP));
+        const rowMid = rect.top + rect.height * 0.5;
+        const dist = Math.abs(rowMid - midY);
 
-        // Only re-render if visible or near viewport
-        if (rect.bottom >= -100 && rect.top <= vh + 100) {
-          stage.innerHTML = renderBeat(idx, p).svg;
+        // If row is in view or already scrolled past, keep caption active
+        if (rect.top < vh * 0.85) {
+          row.classList.add('is-active');
         }
+
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = idx;
+          // Progress 0..1 as beat travels from bottom (0.9*vh) to center (0.5*vh)
+          const rawP = (vh * 0.9 - rowMid) / (vh * 0.4);
+          closestProgress = Math.max(0.2, Math.min(0.85, rawP));
+        }
+      }
+
+      if (stage && !isPaused()) {
+        stage.innerHTML = renderBeat(closestIdx, closestProgress).svg;
       }
     }
 
     function onScroll() {
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateBeatsFromScroll);
+        rafId = window.requestAnimationFrame(updateFromScroll);
       }
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    updateBeatsFromScroll();
+    updateFromScroll();
 
     cleanupStory = () => {
       observer.disconnect();

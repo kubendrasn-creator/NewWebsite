@@ -1,7 +1,8 @@
 ---
 // src/components/Hero.astro
-// Light-mode Hero with Scene A (8s pure SVG loop from scene-engine) beside subhead/CTAs
-// + kinetic per-word masked reveal headline.
+// Light-mode Hero on solid white with subtle ice shape at right.
+// Left: H1 (only "alike" italic + #0088cc), vision subhead, primary/secondary pill buttons, modernization link.
+// Right: 4/5 ice panel (>=520px tall at 1440) with traced logo "i" mark and 8deg slanted bands.
 import { siteContent } from '../content/site';
 import { renderSceneA } from '../motion/scene-engine';
 import { url } from '../utils/url';
@@ -12,68 +13,55 @@ const initialSceneA = renderSceneA(4.0).svg;
 
 <section
   id="top"
-  class="relative min-h-[90vh] flex flex-col justify-center pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden bg-gradient-to-br from-[#ffffff] via-[#eef7fd] to-[#f5fafe]"
-  style="padding-top: max(140px, calc(var(--header-h, 80px) + 3.5rem));"
+  class="relative bg-white flex items-center overflow-hidden"
+  style="min-height: calc(100svh - var(--header-h, 80px)); margin-top: var(--header-h, 80px); padding-block: clamp(32px, 4vw, 64px);"
 >
-  <div class="max-w-7xl mx-auto w-full relative z-10">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+  <!-- Subtle ice architectural shape at the right (solid fill, no gradient) -->
+  <div
+    class="hidden lg:block absolute top-0 right-0 bottom-0 w-[34%] bg-[#eef7fd]/60 pointer-events-none"
+    style="clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);"
+    aria-hidden="true"
+  ></div>
 
-      <!-- Left Column: Badge, Headline, Subhead, CTAs (7 cols) -->
-      <div class="lg:col-span-7 text-center lg:text-left space-y-7">
+  <div class="container relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
-        <!-- Top Innovation Badge -->
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#d4e8f7] text-[#0070a8] text-xs font-bold uppercase tracking-wider shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-[#0088cc]" />
-          <span>{hero.badge}</span>
-        </div>
-
-        <!-- Kinetic Per-Word Masked Reveal Headline -->
-        <h1 class="hero-kinetic-headline hero-headline text-[#003074] tracking-tight leading-[0.94] text-balance">
-          <span class="inline-block overflow-hidden py-1">
-            <span class="word-inner inline-block">No</span>
-          </span>{' '}
-          <span class="inline-block overflow-hidden py-1">
-            <span class="word-inner inline-block">two</span>
-          </span>{' '}
-          <span class="inline-block overflow-hidden py-1">
-            <span class="word-inner inline-block">businesses</span>
-          </span>{' '}
-          <span class="inline-block overflow-hidden py-1">
-            <span class="word-inner inline-block italic text-[#0088cc]">are alike.</span>
-          </span>
+      <!-- Left Column: H1, Vision, CTAs, Modernization Link -->
+      <div class="lg:col-span-7 text-left space-y-6">
+        <h1 class="h1 text-[#003074]">
+          No two businesses are <em class="italic text-[#0088cc]">alike</em>.
         </h1>
 
-        <!-- Subhead (Strict facts from CONTENT.md, sits beside Scene A stage) -->
-        <p class="max-w-2xl mx-auto lg:mx-0 text-lg sm:text-xl text-[#003074]/90 leading-relaxed font-normal text-pretty">
+        <p class="text-[18px] leading-[1.65] text-[#003074] max-w-[62ch]">
           {hero.subhead}
         </p>
 
-        <!-- CTAs: Two Magnetic Buttons linking to real routes -->
-        <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-5">
+        <!-- Primary & Secondary Pill Buttons -->
+        <div class="pt-1 flex flex-wrap items-center gap-4">
           <a
             href={url(hero.primaryHref)}
             data-astro-prefetch="hover"
-            class="magnetic-btn inline-flex items-center justify-center px-8 py-4 rounded-xl text-base font-bold text-white bg-[#0070a8] hover:bg-[#003074] shadow-lg shadow-blue-900/15 transition-all duration-200"
+            class="btn-primary"
           >
             <span>{hero.primaryCTA}</span>
-            <span class="ml-2" aria-hidden="true">→</span>
+            <span aria-hidden="true">→</span>
           </a>
 
           <a
             href={url(hero.secondaryHref)}
             data-astro-prefetch="hover"
-            class="magnetic-btn inline-flex items-center justify-center px-8 py-4 rounded-xl text-base font-bold text-[#003074] bg-white border-2 border-[#d4e8f7] hover:border-[#0088cc] hover:text-[#0088cc] hover:bg-[#eef7fd]/50 transition-all duration-200"
+            class="btn-secondary"
           >
             <span>{hero.secondaryCTA}</span>
           </a>
         </div>
 
-        <!-- Direct link to Application Modernization -->
-        <div class="pt-1">
+        <!-- Registered Link to Application Modernization -->
+        <div>
           <a
             href={url('/services/application-modernization')}
             data-astro-prefetch="hover"
-            class="inline-flex items-center gap-2 text-sm font-bold text-[#0070a8] hover:text-[#003074] underline underline-offset-4 decoration-[#d4e8f7] hover:decoration-[#0070a8] transition-colors"
+            class="inline-flex items-center gap-2 text-base font-semibold text-[#0070a8] hover:text-[#003074] underline underline-offset-4 decoration-[#d4e8f7] hover:decoration-[#0070a8] transition-colors"
           >
             <span>If legacy technology is holding you back</span>
             <span aria-hidden="true">→</span>
@@ -81,31 +69,27 @@ const initialSceneA = renderSceneA(4.0).svg;
         </div>
       </div>
 
-      <!-- Right Column: Scene A Pure 8s Hero Loop Stage (5 cols) -->
-      <div class="lg:col-span-5">
-        <div class="bg-white border border-[#d4e8f7] rounded-3xl p-4 sm:p-6 shadow-xl shadow-blue-900/5">
-          <div
-            id="hero-scene-a-stage"
-            class="w-full aspect-[4/3] flex items-center justify-center overflow-hidden rounded-2xl bg-white"
-            aria-hidden="true"
-            set:html={initialSceneA}
-          />
-        </div>
+      <!-- Right Column: 4/5 Ice Panel with Scene A Traced "i" Mark -->
+      <div class="lg:col-span-5 flex justify-center lg:justify-end">
+        <div
+          id="hero-scene-a-stage"
+          class="w-full max-w-[440px] aspect-[4/5] max-h-[calc(100svh-var(--header-h,80px)-64px)] lg:min-h-[460px] xl:min-h-[520px] rounded-2xl bg-[#eef7fd] overflow-hidden flex items-center justify-center"
+          aria-hidden="true"
+          set:html={initialSceneA}
+        />
       </div>
 
-    </div>
-
-    <!-- Scroll Cue -->
-    <div class="pt-12 flex flex-col items-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
-      <span class="text-xs font-bold uppercase tracking-widest text-[#003074]">
-        {hero.scrollCue}
-      </span>
-      <div class="w-5 h-9 rounded-full border-2 border-[#003074]/40 flex items-start justify-center p-1">
-        <div class="w-1.5 h-2 rounded-full bg-[#0088cc]" />
-      </div>
     </div>
   </div>
 </section>
+
+<style>
+  #hero-scene-a-stage :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
 
 <script>
   import { renderSceneA } from '../motion/scene-engine';
@@ -131,7 +115,7 @@ const initialSceneA = renderSceneA(4.0).svg;
     }
 
     let rafId: number | null = null;
-    let startTime = performance.now();
+    const startTime = performance.now();
     let lastFrameTime = 0;
 
     function tick(now: number) {
@@ -141,7 +125,6 @@ const initialSceneA = renderSceneA(4.0).svg;
         return;
       }
 
-      // Cap DOM SVG updates at ~30fps for crisp smoothness & low CPU
       if (now - lastFrameTime >= 33) {
         lastFrameTime = now;
         const elapsedSec = ((now - startTime) / 1000) % 8.0;

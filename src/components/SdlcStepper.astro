@@ -1,6 +1,6 @@
 ---
 // src/components/SdlcStepper.astro
-// SDLC Stepper using verbatim methodology copy from CONTENT.md (no Azure DevOps references).
+// Horizontal four-step stepper on slanted (8deg) step shapes with active step filled brand-ink (#0070a8).
 import { siteContent } from '../content/site';
 
 const stages = [
@@ -13,29 +13,75 @@ const stages = [
 
 <section
   id="sdlc-stepper"
-  class="py-20 sm:py-24 bg-white border-b border-[#d4e8f7]"
+  class="section-band bg-white border-b border-[#d4e8f7]"
   aria-labelledby="sdlc-heading"
 >
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-    <div class="max-w-3xl space-y-3">
-      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eef7fd] text-[#0070a8] text-xs font-bold uppercase tracking-wider border border-[#d4e8f7]">
-        <span>SDLC</span>
-      </span>
-      <h2 id="sdlc-heading" class="text-3xl sm:text-4xl font-black text-[#003074] tracking-tight">
+  <div class="container space-y-10">
+    <div class="space-y-4">
+      <h2 id="sdlc-heading" class="h2 text-[#003074]">
         Software Development Lifecycle
       </h2>
-      <p class="text-base sm:text-lg text-[#003074]/85 leading-relaxed">
-        {siteContent.delivery.methodology}
-      </p>
     </div>
 
-    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {stages.map((stage) => (
-        <li class="p-6 rounded-2xl bg-[#eef7fd]/50 border border-[#d4e8f7] space-y-2">
-          <span class="text-xs font-mono font-black text-[#0088cc]">{stage.num}</span>
-          <h3 class="text-lg font-black text-[#003074]">{stage.label}</h3>
+    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="list">
+      {stages.map((stage, idx) => (
+        <li>
+          <button
+            type="button"
+            data-sdlc-step={idx}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class={`sdlc-step-btn w-full text-left px-6 py-5 transition-colors cursor-pointer ${
+              idx === 0
+                ? 'bg-[#0070a8] text-white'
+                : 'bg-[#eef7fd] text-[#003074] hover:bg-[#d4e8f7]/60'
+            }`}
+            style="transform: skewX(-8deg); border-radius: 6px;"
+          >
+            <span class="block" style="transform: skewX(8deg);">
+              <span class={`block text-base font-semibold tabular-nums ${idx === 0 ? 'text-white/90' : 'text-[#0070a8]'}`}>
+                {stage.num}
+              </span>
+              <span class="block text-[18px] font-semibold mt-1">
+                {stage.label}
+              </span>
+            </span>
+          </button>
         </li>
       ))}
     </ol>
+
+    <p class="text-[17px] leading-[1.65] text-[#003074]">
+      {siteContent.delivery.methodology}
+    </p>
   </div>
 </section>
+
+<script>
+  function initSdlcStepper() {
+    const btns = document.querySelectorAll<HTMLButtonElement>('.sdlc-step-btn');
+    if (!btns.length) return;
+    btns.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('bg-[#0070a8]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-[#eef7fd]', !active);
+          b.classList.toggle('text-[#003074]', !active);
+          const num = b.querySelector('span > span:first-child');
+          if (num) {
+            num.classList.toggle('text-white/90', active);
+            num.classList.toggle('text-[#0070a8]', !active);
+          }
+        });
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initSdlcStepper);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    initSdlcStepper();
+  }
+</script>

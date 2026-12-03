@@ -1,8 +1,13 @@
 ---
 // src/components/EngagementFitSection.astro
-// Clean Engagement Models section (Time & Material, Fixed Price) from siteContent.whyApt.
+// White band. Two plan cards with model name, FIRST sentence of its text, and "Read more" to /why-apt/.
 import { siteContent } from '../content/site';
 import { url } from '../utils/url';
+
+function firstSentence(text: string): string {
+  const match = text.match(/^[^.!?]+[.!?]/);
+  return match ? match[0].trim() : text.trim();
+}
 
 const flexibility = siteContent.whyApt.find((p) => p.id === 'flexibility')!;
 const models = flexibility.models || [];
@@ -10,46 +15,37 @@ const models = flexibility.models || [];
 
 <section
   id="engagement-fit"
-  class="py-20 sm:py-28 bg-[#eef7fd]/40 border-b border-[#d4e8f7]"
+  class="section-band bg-white"
   aria-labelledby="engagement-heading"
 >
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-    <div class="max-w-3xl space-y-3">
-      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#0070a8] text-xs font-bold uppercase tracking-wider border border-[#d4e8f7]">
-        <span>{flexibility.title}</span>
-      </span>
-      <h2 id="engagement-heading" class="text-3xl sm:text-4xl font-black text-[#003074] tracking-tight">
+  <div class="container space-y-10">
+    <div class="space-y-4">
+      <span class="section-eyebrow">{flexibility.title}</span>
+      <h2 id="engagement-heading" class="h2 text-[#003074]">
         Engagement Models
       </h2>
-      <p class="text-base sm:text-lg text-[#003074]/85 leading-relaxed">
-        {flexibility.fullDescription}
-      </p>
     </div>
 
-    <!-- Engagement Plan Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       {models.map((model) => (
         <article
           id={`plan-${model.id}`}
-          class="p-8 rounded-3xl bg-white border border-[#d4e8f7] hover:border-[#0088cc] shadow-sm transition-colors flex flex-col justify-between space-y-5"
+          class="p-7 rounded-[12px] bg-white border border-[#d4e8f7] flex flex-col justify-between gap-6"
         >
           <div class="space-y-3">
-            <h3 class="text-2xl font-black text-[#003074]">{model.name}</h3>
-            <p class="text-sm font-bold text-[#0070a8]">
-              {model.shortDescription}
-            </p>
-            <p class="text-sm sm:text-base text-[#003074]/85 leading-relaxed">
-              {model.fullDescription}
+            <h3 class="card-title">{model.name}</h3>
+            <p class="text-[17px] leading-[1.65] text-[#003074]">
+              {firstSentence(model.fullDescription)}
             </p>
           </div>
 
-          <div class="pt-4 border-t border-[#eef7fd]">
+          <div>
             <a
-              href={url('/contact')}
+              href={url('/why-apt')}
               data-astro-prefetch="hover"
-              class="inline-flex items-center gap-2 text-sm font-bold text-[#0070a8] hover:text-[#003074]"
+              class="btn-primary"
             >
-              <span>Contact Us</span>
+              <span>Read more</span>
               <span aria-hidden="true">→</span>
             </a>
           </div>

@@ -1,33 +1,32 @@
 ---
 // src/components/Header.astro
-// Sticky header with transition:persist, active state from pathname, and no hash links.
-import { siteContent } from '../content/site';
+// Sticky header with transition:persist, unified .container, and primary button token.
 import { url, asset } from '../utils/url';
 
 const logoSrc = asset('logo.png');
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const navItems = [
-  { name: 'Services',  path: '/services' },
-  { name: 'Why Apt',   path: '/why-apt'  },
-  { name: 'About',     path: '/about'    },
-  { name: 'Careers',   path: '/careers'  },
+  { name: 'Services',   path: '/services' },
+  { name: 'Why Apt',    path: '/why-apt'  },
+  { name: 'About',      path: '/about'    },
+  { name: 'Careers',    path: '/careers'  },
   { name: 'Contact Us', path: '/contact'  },
 ];
 ---
 
 <header
   id="site-header"
-  class="fixed top-0 left-0 right-0 z-50 header-top border-b border-[#d4e8f7]/50"
+  class="fixed top-0 left-0 right-0 z-50 header-top bg-white border-b border-[#d4e8f7]"
   transition:persist
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16 sm:h-20">
+  <div class="container">
+    <div class="flex items-center justify-between h-20">
 
       <!-- Brand Logo (view-transition-name: brand-logo) -->
       <a
         href={url('/')}
-        class="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#0070a8] rounded-xl"
+        class="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#0070a8] rounded-lg"
         aria-label="Apt Infosoft – Home"
         data-astro-prefetch="viewport"
       >
@@ -37,7 +36,7 @@ const navItems = [
           alt="Apt Infosoft"
           width="210"
           height="48"
-          class="h-8 sm:h-9 w-auto object-contain max-w-[200px]"
+          class="h-9 w-auto object-contain max-w-[200px]"
           loading="eager"
           decoding="async"
         />
@@ -45,7 +44,7 @@ const navItems = [
 
       <!-- Desktop Route Navigation -->
       <nav
-        class="hidden md:flex relative items-center p-1.5 rounded-2xl bg-[#eef7fd]/80 border border-[#d4e8f7]"
+        class="hidden md:flex items-center gap-1"
         aria-label="Main navigation"
       >
         {navItems.map((item) => {
@@ -57,10 +56,10 @@ const navItems = [
               href={itemUrl}
               data-astro-prefetch="viewport"
               aria-current={isActive ? 'page' : undefined}
-              class={`nav-anchor-link relative z-10 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              class={`nav-anchor-link px-3.5 py-2 rounded-full text-base font-semibold transition-colors ${
                 isActive
-                  ? 'bg-white text-[#0070a8] shadow-sm border border-[#d4e8f7]'
-                  : 'text-[#003074] hover:text-[#0088cc]'
+                  ? 'bg-[#eef7fd] text-[#0070a8]'
+                  : 'text-[#003074] hover:text-[#0070a8]'
               }`}
             >
               {item.name}
@@ -70,22 +69,22 @@ const navItems = [
       </nav>
 
       <!-- Desktop Actions (Contact CTA) -->
-      <div class="hidden sm:flex items-center gap-2.5">
+      <div class="hidden sm:flex items-center">
         <a
           href={url('/contact')}
           data-astro-prefetch="viewport"
-          class="magnetic-btn inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0070a8] hover:bg-[#003074] shadow-md shadow-blue-900/10 transition-all duration-200"
+          class="btn-primary"
         >
           Talk to Us
         </a>
       </div>
 
       <!-- Mobile Actions (Contact Button + Hamburger Menu Toggle) -->
-      <div class="flex md:hidden items-center gap-1.5">
+      <div class="flex md:hidden items-center gap-2">
         <a
           href={url('/contact')}
           data-astro-prefetch="viewport"
-          class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-[#0070a8] hover:bg-[#003074] transition-colors"
+          class="btn-primary !py-2.5 !px-4"
         >
           Contact
         </a>
@@ -93,16 +92,14 @@ const navItems = [
         <button
           id="mobile-menu-toggle"
           type="button"
-          class="p-2 rounded-xl text-[#003074] hover:bg-[#eef7fd] focus:outline-none focus:ring-2 focus:ring-[#0070a8] transition-colors"
+          class="p-2 rounded-lg text-[#003074] hover:bg-[#eef7fd] focus:outline-none focus:ring-2 focus:ring-[#0070a8] transition-colors"
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobile-nav-drawer"
         >
-          <!-- Hamburger Icon (Open state) -->
           <svg id="hamburger-icon-open" class="w-6 h-6 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-          <!-- Close Icon (Closed state) -->
           <svg id="hamburger-icon-close" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -115,7 +112,7 @@ const navItems = [
   <!-- Mobile Slide-Down Drawer Navigation -->
   <div
     id="mobile-nav-drawer"
-    class="hidden md:hidden border-t border-[#d4e8f7] bg-white/95 backdrop-blur-md px-4 py-4 space-y-1.5 shadow-xl transition-all"
+    class="hidden md:hidden border-t border-[#d4e8f7] bg-white px-5 py-4 space-y-2 shadow-lg"
   >
     {navItems.map((item) => {
       const itemUrl = url(item.path);
@@ -126,31 +123,30 @@ const navItems = [
           href={itemUrl}
           data-astro-prefetch="viewport"
           aria-current={isActive ? 'page' : undefined}
-          class={`mobile-nav-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+          class={`mobile-nav-link flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
             isActive
-              ? 'bg-[#eef7fd] text-[#0070a8] border border-[#d4e8f7]'
-              : 'text-[#003074] hover:bg-[#eef7fd]/50 hover:text-[#0088cc]'
+              ? 'bg-[#eef7fd] text-[#0070a8]'
+              : 'text-[#003074] hover:bg-[#eef7fd]'
           }`}
         >
           <span>{item.name}</span>
-          <span class="text-xs opacity-60" aria-hidden="true">→</span>
+          <span aria-hidden="true">→</span>
         </a>
       );
     })}
 
-    <div class="pt-3 border-t border-[#d4e8f7]/60">
+    <div class="pt-3 border-t border-[#d4e8f7]">
       <a
         href={url('/contact')}
         data-astro-prefetch="viewport"
-        class="mobile-nav-link flex items-center justify-center w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0070a8] hover:bg-[#003074] transition-colors shadow-sm"
+        class="btn-primary w-full"
       >
-        Talk to Us — Request Consultation
+        Talk to Us
       </a>
     </div>
   </div>
 </header>
 
-<!-- Header Client Logic: Active Pill Sync across ClientRouter & Mobile Drawer Toggle -->
 <script>
   function setupHeaderInteractivity() {
     const toggle = document.getElementById('mobile-menu-toggle');
@@ -187,12 +183,10 @@ const navItems = [
         toggleDrawer();
       };
 
-      // Close on escape key
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeDrawer();
       });
 
-      // Close on drawer link click
       drawer.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', closeDrawer);
       });
@@ -214,11 +208,11 @@ const navItems = [
 
       if (isActive) {
         link.setAttribute('aria-current', 'page');
-        link.classList.add('bg-white', 'text-[#0070a8]', 'shadow-sm', 'border', 'border-[#d4e8f7]');
+        link.classList.add('bg-[#eef7fd]', 'text-[#0070a8]');
         link.classList.remove('text-[#003074]');
       } else {
         link.removeAttribute('aria-current');
-        link.classList.remove('bg-white', 'text-[#0070a8]', 'shadow-sm', 'border', 'border-[#d4e8f7]');
+        link.classList.remove('bg-[#eef7fd]', 'text-[#0070a8]');
         link.classList.add('text-[#003074]');
       }
     });
@@ -237,17 +231,16 @@ const navItems = [
 
       if (isActive) {
         link.setAttribute('aria-current', 'page');
-        link.classList.add('bg-[#eef7fd]', 'text-[#0070a8]', 'border', 'border-[#d4e8f7]');
+        link.classList.add('bg-[#eef7fd]', 'text-[#0070a8]');
         link.classList.remove('text-[#003074]');
       } else {
         link.removeAttribute('aria-current');
-        link.classList.remove('bg-[#eef7fd]', 'text-[#0070a8]', 'border', 'border-[#d4e8f7]');
+        link.classList.remove('bg-[#eef7fd]', 'text-[#0070a8]');
         link.classList.add('text-[#003074]');
       }
     });
   }
 
-  // Bind to Astro ClientRouter page cycle
   document.addEventListener('astro:page-load', setupHeaderInteractivity);
   document.addEventListener('astro:before-swap', () => {
     const drawer = document.getElementById('mobile-nav-drawer');

@@ -17,23 +17,27 @@ export interface SceneState {
 }
 
 // ─── 1. SCENE A: HERO LOOP (8.00 s) ──────────────────────────────────────────
+// Real "i" mark traced from src/assets/logo.png (26 nodes: 6 dot + 20 stem)
+const TRACED_I_DOT =
+  'M 367.0,177.0 C 363.5,173.3 361.7,176.2 366.0,169.0 C 370.3,161.8 384.6,139.6 392.6,133.9 C 400.6,128.2 408.6,130.8 414.0,135.0 C 419.4,139.2 429.5,149.7 425.0,159.0 C 420.5,168.3 396.7,188.0 387.0,191.0 C 377.3,194.0 370.5,180.7 367.0,177.0 Z';
+const TRACED_I_STEM =
+  'M 243.0,333.0 C 243.0,333.0 162.3,398.2 144.0,411.0 C 125.7,423.8 133.0,410.0 133.0,410.0 C 133.0,410.0 171.7,368.2 192.0,351.0 C 212.3,333.8 239.8,316.5 255.0,307.0 C 270.2,297.5 268.7,295.5 283.0,294.0 C 297.3,292.5 341.0,298.0 341.0,298.0 C 341.0,298.0 186.7,475.0 153.0,516.0 C 119.3,557.0 139.0,544.0 139.0,544.0 C 139.0,544.0 140.0,562.3 158.0,557.0 C 176.0,551.7 210.3,537.3 247.0,512.0 C 283.7,486.7 378.0,405.0 378.0,405.0 L 382.0,413.0 C 382.0,413.0 319.7,473.0 292.5,496.0 C 265.3,519.0 244.6,537.6 219.0,551.0 C 193.4,564.4 154.2,572.4 138.7,576.1 C 123.2,579.8 130.1,579.9 126.0,573.0 C 121.9,566.1 113.4,548.7 114.0,535.0 C 114.6,521.3 121.2,508.8 129.7,490.6 C 138.2,472.4 146.1,452.3 165.0,426.0 C 183.9,399.7 243.0,333.0 243.0,333.0 Z';
+
 export function renderSceneA(timeSec: number): SceneState {
   // Wrap time in 8.0s periodic domain
   const t = ((timeSec % 8.0) + 8.0) % 8.0;
-  const normalizedT = t / 8.0;
 
   let leadAmp = 0;
   let secAmp = 0;
   let isHolding = false;
 
   // Keyframes:
-  // 0.0s - 2.8s: Assembly (tNorm: 0.0 -> 0.35)
-  // 2.8s - 5.2s: Hold (tNorm: 0.35 -> 0.65) (2.4s hold >= 600ms)
-  // 5.2s - 8.0s: Disassembly (tNorm: 0.65 -> 1.0)
+  // 0.0s - 2.8s: Assembly
+  // 2.8s - 5.2s: Hold (2.4s hold >= 600ms)
+  // 5.2s - 8.0s: Disassembly
   let p = 0;
   if (t < 2.8) {
-    const rawProgress = t / 2.8;
-    p = expoOut(rawProgress);
+    p = expoOut(t / 2.8);
     leadAmp = p;
     secAmp = p * 0.5;
   } else if (t < 5.2) {
@@ -42,46 +46,41 @@ export function renderSceneA(timeSec: number): SceneState {
     secAmp = 0.5;
     isHolding = true;
   } else {
-    const rawProgress = (t - 5.2) / 2.8;
-    p = 1 - quartInOut(rawProgress);
+    p = 1 - quartInOut((t - 5.2) / 2.8);
     leadAmp = p;
     secAmp = p * 0.5;
   }
 
-  // Interpolated shape coordinates (centered around y = 150):
-  // Shape 1 (Light tint outer block): (120, 48) -> (192, 88)
-  const s1x = 120 + (192 - 120) * p;
-  const s1y = 48 + (88 - 48) * p;
+  // Three slanted (8 deg) ice & light-tint bands bleeding off the 4/5 panel edge
+  const b1Offset = -48 * (1 - p);
+  const b2Offset = 56 * (1 - p);
+  const b3Offset = -32 * (1 - p);
 
-  // Shape 2 (Main blue-ink stem - LEAD ELEMENT): (208, 136) -> (176, 88)
-  const s2x = 208 + (176 - 208) * p;
-  const s2y = 136 + (88 - 136) * p;
-  const s2w = 48;
-  const s2h = 72 + (124 - 72) * p;
+  // Mark assembly offsets
+  const stemDx = -28 * (1 - p);
+  const stemDy = 24 * (1 - p);
+  const dotDx = 24 * (1 - p);
+  const dotDy = -36 * (1 - p);
+  const markOpacity = (0.45 + 0.55 * p).toFixed(3);
 
-  // Shape 3 (Navy base accent): (160, 96) -> (160, 136)
-  const s3x = 160;
-  const s3y = 96 + (136 - 96) * p;
-  const s3w = 32;
-  const s3h = 48 + (76 - 48) * p;
-
-  // Dot (Blue circle): (272, 48) -> (210, 56)
-  const dotX = 272 + (210 - 272) * p;
-  const dotY = 48 + (56 - 48) * p;
-
-  const svg = `<svg viewBox="0 0 400 300" width="400" height="300" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;">
-  <rect x="0" y="0" width="400" height="300" fill="#ffffff"/>
-  <polygon points="${slantRect(s1x, s1y, 48, 64)}" fill="${TOKENS.lightTint}" stroke="${TOKENS.blueInk}" stroke-width="2"/>
-  <polygon points="${slantRect(s2x, s2y, s2w, s2h)}" fill="${TOKENS.blueInk}"/>
-  <polygon points="${slantRect(s3x, s3y, s3w, s3h)}" fill="${TOKENS.navy}" opacity="${0.4 + 0.6 * p}"/>
-  <circle cx="${dotX.toFixed(2)}" cy="${dotY.toFixed(2)}" r="16" fill="${TOKENS.blue}"/>
+  const svg = `<svg viewBox="0 0 400 500" width="400" height="500" xmlns="http://www.w3.org/2000/svg" style="background:#eef7fd;">
+  <rect x="0" y="0" width="400" height="500" fill="#eef7fd"/>
+  <g transform="rotate(-8 200 250)">
+    <rect x="${(-80 + b1Offset).toFixed(1)}" y="68" width="560" height="84" fill="#e1f1fb"/>
+    <rect x="${(-80 + b2Offset).toFixed(1)}" y="188" width="560" height="108" fill="#d4e8f7"/>
+    <rect x="${(-80 + b3Offset).toFixed(1)}" y="332" width="560" height="72" fill="#e1f1fb"/>
+  </g>
+  <g transform="translate(200, 250) scale(0.725) translate(-270, -354)">
+    <path d="${TRACED_I_STEM}" fill="#003074" opacity="${markOpacity}" transform="translate(${stemDx.toFixed(1)}, ${stemDy.toFixed(1)})"/>
+    <path d="${TRACED_I_DOT}" fill="#0088cc" opacity="${markOpacity}" transform="translate(${dotDx.toFixed(1)}, ${dotDy.toFixed(1)})"/>
+  </g>
 </svg>`;
 
   return {
     svg,
-    leadElement: 'central-slanted-stem',
+    leadElement: 'traced-logo-i-mark',
     leadAmplitude: leadAmp,
-    secondaryAmplitudes: { 'outer-block': secAmp, 'navy-accent': secAmp, 'dot': secAmp },
+    secondaryAmplitudes: { 'slanted-bands': secAmp, 'dot': secAmp },
     caption: siteContent.hero.subhead,
     captionKey: 'siteContent.hero.subhead',
     isHolding,
@@ -92,19 +91,30 @@ export function renderSceneA(timeSec: number): SceneState {
 
 export function renderModernizationFrame(progress: number): string {
   const p = Math.max(0, Math.min(1, progress));
-  const tE = p < 0.45 ? quartInOut(p / 0.45) : (p <= 0.85 ? 1 : 1 - expoOut((p - 0.85) / 0.15));
-  const gap = (1 - tE) * 24;
-  const shellW = 112;
-  const shellH = 96;
+  const isModern = p >= 0.5;
 
-  const svgContent = `
-  <polygon points="${slantRect(144, 104, shellW, shellH)}" fill="${tE > 0.6 ? TOKENS.blueInk : TOKENS.lightTint}" stroke="${TOKENS.blueInk}" stroke-width="2"/>
-  <polygon points="${slantRect(168, 128, 64, 48)}" fill="${TOKENS.blue}"/>
-  ${gap > 2 ? `<line x1="${(144 + gap).toFixed(1)}" y1="104" x2="${(144 + gap).toFixed(1)}" y2="200" stroke="${TOKENS.white}" stroke-width="2"/>` : ''}
+  const svgContent = isModern
+    ? `
+  <!-- Modern: Clean aligned slanted (-8deg) blocks in brand colors with one #0088cc accent -->
+  <polygon points="${slantRect(56, 48, 128, 92)}" fill="${TOKENS.navy}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(198, 48, 146, 92)}" fill="${TOKENS.blueInk}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(56, 154, 88, 98)}" fill="${TOKENS.white}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(158, 154, 102, 98)}" fill="${TOKENS.blue}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(274, 154, 70, 98)}" fill="${TOKENS.navy}" stroke="${TOKENS.navy}" stroke-width="2"/>
+`
+    : `
+  <!-- Legacy: 7 fragmented, mismatched blocks in muted navy/gray-blue tints with broken outlines and offset joints -->
+  <rect x="54" y="46" width="96" height="68" rx="2" transform="rotate(-3 102 80)" fill="#b8cce0" stroke="#3b5274" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="164" y="58" width="84" height="54" rx="2" transform="rotate(2 206 85)" fill="#8aa3c4" stroke="#3b5274" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="262" y="42" width="82" height="78" rx="2" transform="rotate(-2 303 81)" fill="#d4e2f0" stroke="#3b5274" stroke-width="2" stroke-dasharray="7 5"/>
+  <rect x="66" y="132" width="112" height="62" rx="2" transform="rotate(2.5 122 163)" fill="#6f88aa" stroke="#3b5274" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="192" y="128" width="66" height="82" rx="2" transform="rotate(-3.5 225 169)" fill="#a6b9d1" stroke="#3b5274" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="272" y="140" width="76" height="58" rx="2" transform="rotate(3 310 169)" fill="#8aa3c4" stroke="#3b5274" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="108" y="206" width="176" height="46" rx="2" transform="rotate(-1.5 196 229)" fill="#d4e2f0" stroke="#3b5274" stroke-width="2" stroke-dasharray="8 5"/>
 `;
 
-  return `<svg viewBox="0 0 400 300" width="400" height="300" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
-  <rect x="0" y="0" width="400" height="300" fill="#ffffff"/>
+  return `<svg viewBox="0 0 400 300" width="400" height="300" xmlns="http://www.w3.org/2000/svg" style="background:#eef7fd; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
+  <rect x="0" y="0" width="400" height="300" fill="#eef7fd"/>
   ${svgContent}
 </svg>`;
 }
@@ -118,104 +128,101 @@ export function renderBeat(beatIdx: number, progress: number): SceneState {
   let isHolding = false;
   let svgContent = '';
 
-  // Hold phase in each beat: p in [0.45, 0.85] represents a hold (holding >= 600ms)
   if (p >= 0.45 && p <= 0.85) {
     isHolding = true;
   }
 
   switch (beatIdx) {
     case 0: {
-      // Beat 1: Apt (Mismatched slanted pieces fit into one block)
+      // Beat 1: Apt (Mismatched slanted pieces interlock into a unified 70%-panel form)
       const tE = p < 0.45 ? expoOut(p / 0.45) : (p <= 0.85 ? 1 : 1 - quartInOut((p - 0.85) / 0.15));
       leadAmp = tE;
       secAmp = tE * 0.5;
 
-      const p1x = 88 + (136 - 88) * tE;
-      const p2x = 168 + (176 - 168) * tE;
-      const p3x = 256 + (224 - 256) * tE;
+      const p1x = 46 + (74 - 46) * tE;
+      const p2x = 152 + (164 - 152) * tE;
+      const p3x = 278 + (254 - 278) * tE;
 
       svgContent = `
-  <polygon points="${slantRect(p1x, 104, 40, 96)}" fill="${TOKENS.lightTint}" stroke="${TOKENS.blueInk}" stroke-width="2"/>
-  <polygon points="${slantRect(p2x, 104, 48, 96)}" fill="${TOKENS.blueInk}"/>
-  <polygon points="${slantRect(p3x, 104, 40, 96)}" fill="${TOKENS.navy}"/>
+  <polygon points="${slantRect(p1x, 54, 76, 192)}" fill="${TOKENS.white}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(p2x, 54, 76, 192)}" fill="${TOKENS.blueInk}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(p3x, 54, 76, 192)}" fill="${TOKENS.navy}" stroke="${TOKENS.navy}" stroke-width="2"/>
 `;
       break;
     }
 
     case 1: {
-      // Beat 2: Product Engineering (Spark grows into an engineered block)
+      // Beat 2: Product Engineering (Spark grows into a generous 70%-panel engineered block)
       const tE = p < 0.45 ? spring(p / 0.45) : (p <= 0.85 ? 1 : 1 - expoOut((p - 0.85) / 0.15));
       leadAmp = Math.min(1, tE);
       secAmp = leadAmp * 0.5;
 
-      const blockW = 16 + (96 - 16) * leadAmp;
-      const blockH = 16 + (96 - 16) * leadAmp;
+      const blockW = 64 + (236 - 64) * leadAmp;
+      const blockH = 56 + (196 - 56) * leadAmp;
       const bx = 200 - blockW / 2;
       const by = 150 - blockH / 2;
 
       svgContent = `
-  <polygon points="${slantRect(bx, by, blockW, blockH)}" fill="${TOKENS.blueInk}"/>
-  <polygon points="${slantRect(bx + 16 * leadAmp, by + 16 * leadAmp, blockW * 0.6, blockH * 0.6)}" fill="${TOKENS.navy}"/>
-  <polygon points="200,${(140 - 20 * (1 - leadAmp)).toFixed(1)} 204,148 212,150 204,152 200,${(160 + 20 * (1 - leadAmp)).toFixed(1)} 196,152 188,150 196,148" fill="${TOKENS.blue}" opacity="${1 - leadAmp * 0.8}"/>
+  <polygon points="${slantRect(bx, by, blockW, blockH)}" fill="${TOKENS.blueInk}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <polygon points="${slantRect(bx + 32 * leadAmp, by + 32 * leadAmp, blockW * 0.58, blockH * 0.58)}" fill="${TOKENS.navy}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <circle cx="200" cy="150" r="${(18 + 10 * (1 - leadAmp)).toFixed(1)}" fill="${TOKENS.blue}" stroke="${TOKENS.white}" stroke-width="2"/>
 `;
       break;
     }
 
     case 2: {
-      // Beat 3: Delivery (Smooth quadratic bezier route drawn once between "US" and "Bengaluru, India")
+      // Beat 3: Delivery (Smooth quadratic bezier route between "US" and "Bengaluru, India", >=14px labels)
       const tE = p < 0.6 ? expoOut(p / 0.6) : 1;
       leadAmp = tE;
       secAmp = 0.5;
 
-      // Quadratic Bezier P0=(80,152), P1=(200,72), P2=(320,152)
       const inv = 1 - tE;
-      const mx = inv * inv * 80 + 2 * inv * tE * 200 + tE * tE * 320;
-      const my = inv * inv * 152 + 2 * inv * tE * 72 + tE * tE * 152;
-      const totalLen = 266;
+      const mx = inv * inv * 64 + 2 * inv * tE * 200 + tE * tE * 336;
+      const my = inv * inv * 184 + 2 * inv * tE * 48 + tE * tE * 184;
+      const totalLen = 320;
       const dashOffset = totalLen * (1 - tE);
 
       svgContent = `
-  <path d="M 80,152 Q 200,72 320,152" fill="none" stroke="${TOKENS.lightTint}" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 80,152 Q 200,72 320,152" fill="none" stroke="${TOKENS.blueInk}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${totalLen}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
-  <circle cx="80" cy="152" r="12" fill="${TOKENS.navy}"/>
-  <text x="80" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="${TOKENS.navy}">US</text>
-  <circle cx="320" cy="152" r="12" fill="${tE >= 0.98 ? TOKENS.blue : TOKENS.lightTint}" stroke="${TOKENS.blueInk}" stroke-width="2"/>
-  <text x="320" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="${TOKENS.navy}">Bengaluru, India</text>
-  <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="${TOKENS.blue}"/>
+  <path d="M 64,184 Q 200,48 336,184" fill="none" stroke="#d4e8f7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 64,184 Q 200,48 336,184" fill="none" stroke="${TOKENS.blueInk}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${totalLen}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
+  <circle cx="64" cy="184" r="18" fill="${TOKENS.navy}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <text x="64" y="226" text-anchor="middle" font-size="14" font-weight="600" fill="${TOKENS.navy}">US</text>
+  <circle cx="336" cy="184" r="18" fill="${tE >= 0.98 ? TOKENS.blue : TOKENS.white}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <text x="320" y="226" text-anchor="middle" font-size="14" font-weight="600" fill="${TOKENS.navy}">Bengaluru, India</text>
+  <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="10" fill="${TOKENS.blue}" stroke="${TOKENS.navy}" stroke-width="2"/>
 `;
       break;
     }
 
     case 3:
     default: {
-      // Beat 4: Testing (Two parallel lanes "Manual" and "Automated" with check marks merging)
+      // Beat 4: Testing (Two parallel lanes "Manual" and "Automated" at >=14px merging into pass badge)
       const tE = p < 0.5 ? expoOut(p / 0.5) : (p <= 0.85 ? 1 : 1 - quartInOut((p - 0.85) / 0.15));
       leadAmp = tE;
       secAmp = tE * 0.5;
 
-      const mergeP = Math.max(0, (p - 0.3) / 0.4);
+      const mergeP = Math.max(0, Math.min(1, (p - 0.25) / 0.35));
 
       svgContent = `
-  <line x1="80" y1="112" x2="240" y2="112" stroke="${TOKENS.blueInk}" stroke-width="3"/>
-  <text x="72" y="116" text-anchor="end" font-size="11" font-weight="700" fill="${TOKENS.blueInk}">Manual</text>
-  <line x1="80" y1="184" x2="240" y2="184" stroke="${TOKENS.blueInk}" stroke-width="3"/>
-  <text x="72" y="188" text-anchor="end" font-size="11" font-weight="700" fill="${TOKENS.blueInk}">Automated</text>
+  <rect x="44" y="76" width="212" height="48" rx="8" fill="${TOKENS.white}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <text x="64" y="105" text-anchor="start" font-size="14" font-weight="600" fill="${TOKENS.navy}">Manual</text>
+  <path d="M 196,100 L 204,108 L 222,90" fill="none" stroke="${TOKENS.blueInk}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${Math.min(1, tE * 2)}"/>
 
-  <!-- Lane check marks -->
-  <path d="M 136,112 L 144,120 L 160,104" fill="none" stroke="${TOKENS.blue}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${Math.min(1, tE * 2)}"/>
-  <path d="M 136,184 L 144,192 L 160,176" fill="none" stroke="${TOKENS.blue}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${Math.min(1, tE * 2)}"/>
+  <rect x="44" y="176" width="212" height="48" rx="8" fill="${TOKENS.white}" stroke="${TOKENS.navy}" stroke-width="2"/>
+  <text x="64" y="205" text-anchor="start" font-size="14" font-weight="600" fill="${TOKENS.navy}">Automated</text>
+  <path d="M 196,200 L 204,208 L 222,190" fill="none" stroke="${TOKENS.blueInk}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${Math.min(1, tE * 2)}"/>
 
-  <!-- Merged passing line -->
-  <path d="M 240,112 C 260,112 270,148 290,148 L 320,148" fill="none" stroke="${TOKENS.blueInk}" stroke-width="3" opacity="${mergeP}"/>
-  <path d="M 240,184 C 260,184 270,148 290,148 L 320,148" fill="none" stroke="${TOKENS.blueInk}" stroke-width="3" opacity="${mergeP}"/>
-  ${mergeP >= 0.8 ? `<circle cx="304" cy="148" r="14" fill="${TOKENS.blue}"/><path d="M 298,148 L 302,152 L 310,144" fill="none" stroke="${TOKENS.white}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+  <path d="M 256,100 C 284,100 292,150 320,150" fill="none" stroke="${TOKENS.navy}" stroke-width="2.5" opacity="${mergeP}"/>
+  <path d="M 256,200 C 284,200 292,150 320,150" fill="none" stroke="${TOKENS.navy}" stroke-width="2.5" opacity="${mergeP}"/>
+  <circle cx="332" cy="150" r="24" fill="${TOKENS.blueInk}" stroke="${TOKENS.navy}" stroke-width="2" opacity="${Math.max(0.35, mergeP)}"/>
+  <path d="M 322,150 L 329,157 L 343,143" fill="none" stroke="${TOKENS.white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${Math.max(0.35, mergeP)}"/>
 `;
       break;
     }
   }
 
-  const svg = `<svg viewBox="0 0 400 300" width="400" height="300" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
-  <rect x="0" y="0" width="400" height="300" fill="#ffffff"/>
+  const svg = `<svg viewBox="0 0 400 300" width="400" height="300" xmlns="http://www.w3.org/2000/svg" style="background:#eef7fd; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
+  <rect x="0" y="0" width="400" height="300" fill="#eef7fd"/>
   ${svgContent}
 </svg>`;
 

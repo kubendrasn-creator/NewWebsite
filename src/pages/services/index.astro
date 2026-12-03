@@ -41,14 +41,14 @@ const breadcrumbSchema = {
   jsonLd={breadcrumbSchema}
 >
   <section class="pt-44 pb-24 sm:pt-52 sm:pb-32 bg-white relative border-b border-[#d4e8f7]" style="padding-top: max(180px, calc(var(--header-h, 120px) + 4.5rem));">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="container">
       
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eef7fd] text-[#0070a8] text-xs font-bold uppercase tracking-wider mb-4 border border-[#d4e8f7]">
           <span>Core Competencies</span>
         </span>
-        <h1 class="section-title text-[#003074] outline-none">
+        <h1 class="h1 text-[#003074] outline-none">
           Practice Areas &amp; Services
         </h1>
         <p class="mt-4 text-base sm:text-lg text-[#003074]/80">
@@ -104,7 +104,7 @@ const breadcrumbSchema = {
                   <a
                     href={url(`/services/${svc.slug}`)}
                     data-astro-prefetch="hover"
-                    class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-[#0070a8] hover:bg-[#003074] transition-colors shadow-md shadow-blue-900/10 cursor-pointer"
+                    class="btn-primary"
                   >
                     <span>Explore Full Capability Scene</span>
                     <span aria-hidden="true">→</span>
@@ -135,7 +135,7 @@ const breadcrumbSchema = {
             style={{ viewTransitionName: `service-card-${svc.slug}` }}
           >
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black tracking-widest text-[#0088cc] uppercase font-mono">
+              <span class="text-xs font-black tracking-widest text-[#0070a8] uppercase font-mono">
                 Practice Area {svc.number}
               </span>
               <span class="text-xs font-bold uppercase tracking-wider text-[#0070a8]">
