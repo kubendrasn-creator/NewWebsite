@@ -1,351 +1,491 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@import "./legacy.css";
 
 /*
-  Apt Infosoft Brand Design System ("The Slant" — 8deg lean)
-  Tokens:
-  - brand-blue: #0088cc (logo accent, large headline italic word)
-  - brand-navy: #003074 (headings, body text, secondary borders, primary hover wipe)
-  - brand-ink:  #0070a8 (primary button fills, slanted hero panel, full-bleed bands)
-  - brand-ice:  #eef7fd (alternating band backgrounds, preview/illustration panels)
-  - brand-mist: #d6ecf7 (derived tint for hero dot & numerals)
-  - white:      #ffffff (page background, cards, reverse text)
+  APT Infosoft brand system ("Calligraphic", direction A)
+  ────────────────────────────────────────────────────────
+  Derived from the logo (public/main_logo2.png):
+    APT blue  #0088cc = oklch(60.0% .141 241.6)  → sky-500  (display/graphics only: 3.9:1 on white)
+    Ink       #0070a8 = oklch(52.1% .122 241.0)  → sky-600  (links, buttons: 5.4:1 on white)
+    Navy      #003074 = oklch(32.8% .127 258.9)  → navy-700 (text: 12.5:1 on white)
+  Components use SEMANTIC tokens only (bg-*, text-fg*, border-line*, …), never raw values.
+  Theme = html[data-theme="light"|"dark"], set before paint by the inline script in Base.astro;
+  falls back to prefers-color-scheme when JS is unavailable.
 */
+
+/* ── 1. Primitive palette (OKLCH) ─────────────────────────────────────────── */
+:root {
+  /* Sky — hue ~241 (APT blue) */
+  --sky-50:  oklch(97.1% 0.013 236.6);   /* = #eef7fd ice */
+  --sky-100: oklch(93.0% 0.028 229.2);   /* = #d6ecf7 mist */
+  --sky-200: oklch(86% 0.055 236);
+  --sky-300: oklch(79% 0.095 238);
+  --sky-400: oklch(70% 0.125 240);
+  --sky-500: oklch(60.0% 0.141 241.6);   /* = #0088cc APT blue */
+  --sky-600: oklch(52.1% 0.122 241.0);   /* = #0070a8 ink */
+  --sky-700: oklch(44% 0.108 243);
+  --sky-800: oklch(36% 0.092 246);
+
+  /* Navy — hue ~259 ("infosoft") */
+  --navy-50:  oklch(96% 0.012 255);
+  --navy-100: oklch(91% 0.025 256);
+  --navy-200: oklch(82% 0.05 257);
+  --navy-300: oklch(70% 0.08 258);
+  --navy-400: oklch(56% 0.11 258);
+  --navy-500: oklch(44% 0.13 259);
+  --navy-700: oklch(32.8% 0.127 258.9);  /* = #003074 */
+  --navy-800: oklch(25% 0.09 258);
+  --navy-850: oklch(21% 0.06 258);
+  --navy-900: oklch(18.5% 0.045 258);
+  --navy-950: oklch(15% 0.032 258);
+
+  /* Neutral — cool grey tinted toward the brand (hue 250) */
+  --neutral-50:  oklch(98% 0.004 250);
+  --neutral-100: oklch(95.5% 0.007 250);
+  --neutral-200: oklch(91% 0.01 250);
+  --neutral-300: oklch(84% 0.014 250);
+  --neutral-400: oklch(70% 0.02 250);
+  --neutral-500: oklch(58% 0.025 250);
+  --neutral-600: oklch(47% 0.03 252);
+  --neutral-700: oklch(38% 0.035 254);
+
+  /* Spark — warm accent drawn from the teardrop dot (owner: "works if good") */
+  --amber-400: oklch(80% 0.15 75);
+  --amber-500: oklch(73% 0.16 66);
+  --amber-600: oklch(62% 0.15 58);
+
+  --white: oklch(100% 0 0);
+}
+
+/* ── 2. Semantic tokens — LIGHT (default) ─────────────────────────────────── */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--white);
+  --bg-alt: var(--sky-50);
+  --bg-sunken: var(--neutral-50);
+  --bg-brand: var(--sky-600);
+  --bg-brand-deep: var(--navy-700);
+  --surface: var(--white);
+  --surface-hover: var(--sky-50);
+
+  --fg: var(--navy-700);
+  --fg-muted: var(--neutral-600);
+  --fg-subtle: oklch(50% 0.03 252);              /* ≥4.5:1 on white and ice */
+  --fg-on-brand: var(--white);
+  --fg-on-brand-muted: oklch(100% 0 0 / 0.93);   /* ≥4.5:1 on ink */
+
+  --accent: var(--sky-600);
+  --accent-hover: var(--navy-700);
+  --accent-display: var(--sky-500);
+  --accent-soft: var(--sky-100);
+  --on-accent: var(--white);
+
+  --line: oklch(92.1% 0.03 240.2);      /* = #d4e8f7 */
+  --line-strong: var(--sky-200);
+  --line-on-brand: oklch(100% 0 0 / 0.22);
+
+  --spark: var(--amber-500);
+  --spark-strong: var(--amber-600);
+  --focus: var(--sky-600);
+
+  --mark-stem: var(--navy-700);
+  --mark-dot: var(--sky-500);
+
+  --ph-bg: var(--neutral-100);
+  --ph-stripe: var(--neutral-200);
+  --ph-fg: var(--neutral-600);
+  --ph-marker: oklch(50% 0.13 55);               /* white tag text ≥4.5:1 */
+
+  --elev-1: 0 1px 2px oklch(32.8% 0.127 258.9 / 0.06), 0 1px 1px oklch(32.8% 0.127 258.9 / 0.04);
+  --elev-2: 0 4px 12px -2px oklch(32.8% 0.127 258.9 / 0.08), 0 2px 4px oklch(32.8% 0.127 258.9 / 0.04);
+  --elev-3: 0 16px 32px -8px oklch(32.8% 0.127 258.9 / 0.14), 0 4px 8px oklch(32.8% 0.127 258.9 / 0.05);
+  --elev-4: 0 32px 64px -16px oklch(32.8% 0.127 258.9 / 0.22);
+  --rim: inset 0 0 0 0 transparent;
+}
+
+/* ── 3. Semantic tokens — DARK (designed, not inverted) ───────────────────── */
+/* Navy-tinted surfaces (never #000), lighter blues for AA, elevation via rim light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: var(--navy-950);
+    --bg-alt: var(--navy-900);
+    --bg-sunken: oklch(12.5% 0.028 258);
+    --bg-brand: var(--navy-800);
+    --bg-brand-deep: oklch(20% 0.07 258);
+    --surface: var(--navy-900);
+    --surface-hover: var(--navy-850);
+    --fg: oklch(95% 0.01 240);
+    --fg-muted: oklch(80% 0.028 245);
+    --fg-subtle: oklch(70% 0.03 248);
+    --fg-on-brand: oklch(97% 0.008 240);
+    --fg-on-brand-muted: oklch(97% 0.008 240 / 0.8);
+    --accent: var(--sky-300);
+    --accent-hover: var(--sky-200);
+    --accent-display: var(--sky-400);
+    --accent-soft: oklch(30% 0.07 245);
+    --on-accent: var(--navy-950);
+    --line: oklch(100% 0 0 / 0.1);
+    --line-strong: oklch(100% 0 0 / 0.18);
+    --line-on-brand: oklch(100% 0 0 / 0.16);
+    --spark: var(--amber-400);
+    --spark-strong: var(--amber-400);
+    --focus: var(--amber-400);
+    --mark-stem: oklch(95% 0.01 240);
+    --mark-dot: var(--sky-400);
+    --ph-bg: var(--navy-850);
+    --ph-stripe: oklch(26% 0.05 258);
+    --ph-fg: oklch(78% 0.028 245);
+    --ph-marker: var(--amber-400);
+    --elev-1: none;
+    --elev-2: none;
+    --elev-3: 0 24px 48px -16px oklch(0% 0 0 / 0.5);
+    --elev-4: 0 32px 64px -16px oklch(0% 0 0 / 0.6);
+    --rim: inset 0 1px 0 0 oklch(100% 0 0 / 0.06);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--navy-950);
+  --bg-alt: var(--navy-900);
+  --bg-sunken: oklch(12.5% 0.028 258);
+  --bg-brand: var(--navy-800);
+  --bg-brand-deep: oklch(20% 0.07 258);
+  --surface: var(--navy-900);
+  --surface-hover: var(--navy-850);
+  --fg: oklch(95% 0.01 240);
+  --fg-muted: oklch(80% 0.028 245);
+  --fg-subtle: oklch(70% 0.03 248);
+  --fg-on-brand: oklch(97% 0.008 240);
+  --fg-on-brand-muted: oklch(97% 0.008 240 / 0.8);
+  --accent: var(--sky-300);
+  --accent-hover: var(--sky-200);
+  --accent-display: var(--sky-400);
+  --accent-soft: oklch(30% 0.07 245);
+  --on-accent: var(--navy-950);
+  --line: oklch(100% 0 0 / 0.1);
+  --line-strong: oklch(100% 0 0 / 0.18);
+  --line-on-brand: oklch(100% 0 0 / 0.16);
+  --spark: var(--amber-400);
+  --spark-strong: var(--amber-400);
+  --focus: var(--amber-400);
+  --mark-stem: oklch(95% 0.01 240);
+  --mark-dot: var(--sky-400);
+  --ph-bg: var(--navy-850);
+  --ph-stripe: oklch(26% 0.05 258);
+  --ph-fg: oklch(78% 0.028 245);
+  --ph-marker: var(--amber-400);
+  --elev-1: none;
+  --elev-2: none;
+  --elev-3: 0 24px 48px -16px oklch(0% 0 0 / 0.5);
+  --elev-4: 0 32px 64px -16px oklch(0% 0 0 / 0.6);
+  --rim: inset 0 1px 0 0 oklch(100% 0 0 / 0.06);
+}
+
+/* ── 4. Tailwind theme: expose semantic tokens as utilities ───────────────── */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-bg-sunken: var(--bg-sunken);
+  --color-bg-brand: var(--bg-brand);
+  --color-bg-brand-deep: var(--bg-brand-deep);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-on-brand: var(--fg-on-brand);
+  --color-fg-on-brand-muted: var(--fg-on-brand-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-display: var(--accent-display);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-on-brand: var(--line-on-brand);
+  --color-spark: var(--spark);
+  --color-spark-strong: var(--spark-strong);
+
+  --shadow-e1: var(--elev-1);
+  --shadow-e2: var(--elev-2);
+  --shadow-e3: var(--elev-3);
+  --shadow-e4: var(--elev-4);
+}
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 
-  --color-brand-blue: #0088cc;
-  --color-brand-navy: #003074;
-  --color-brand-ink: #0070a8;
-  --color-brand-ice: #eef7fd;
-  --color-brand-mist: #d6ecf7;
-  --color-brand-white: #ffffff;
+  /* Fluid type scale (~1.25 ratio). Use text-display … text-micro, never arbitrary sizes. */
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+  --text-display--line-height: 1.0;
+  --text-display--letter-spacing: -0.04em;
+  --text-h1: clamp(2.375rem, 1.6rem + 3.2vw, 4.25rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h2: clamp(1.875rem, 1.35rem + 2.1vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.015em;
+  --text-lead: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+  --text-lead--line-height: 1.55;
+  --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-body--line-height: 1.65;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.55;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.12em;
 
-  --color-brand-navy-border: #d4e8f7;
+  /* Radius: sharp caps + rounded swash */
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 :root {
-  color-scheme: light;
-  --brand-blue: #0088cc;
-  --brand-navy: #003074;
-  --brand-ink: #0070a8;
-  --brand-ice: #eef7fd;
-  --brand-mist: #d6ecf7;
-  --white: #ffffff;
-  --slant-deg: -8deg;
-  --slant-cut: clamp(40px, 6vw, 96px);
+  --dur-1: 160ms;
+  --dur-2: 280ms;
+  --dur-3: 480ms;
+  --slant: 8deg;
+  --slant-cut: clamp(32px, 5vw, 80px);
   --header-h: 72px;
-
-  /* Standardized Motion Tokens */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: 180ms;
-  --duration-normal: 280ms;
-  --duration-slow: 420ms;
+  --banner-h: 0px;
+  --section-y: clamp(72px, 4rem + 4vw, 136px);
 }
 
+@layer base {
+/* ── 5. Base ──────────────────────────────────────────────────────────────── */
 * { box-sizing: border-box; }
 
 html {
   font-family: var(--font-sans);
-  color-scheme: light;
-  background-color: #ffffff;
-  color: #003074;
+  background-color: var(--bg);
+  color: var(--fg);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-synthesis-weight: none;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--banner-h) + 16px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+body {
+  font-size: var(--text-body);
+  line-height: 1.65;
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
-/* ── Single Unified Layout Container & Vertical Rhythm ── */
+::selection { background: var(--accent); color: var(--on-accent); }
+
+p { max-width: 65ch; }
+
+h1, .h1 {
+  font-size: var(--text-h1);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+  color: var(--fg);
+  text-wrap: balance;
+}
+h2, .h2 {
+  font-size: var(--text-h2);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--fg);
+  text-wrap: balance;
+}
+h3, h4 { text-wrap: balance; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1240px;
   padding-inline: clamp(20px, 5vw, 48px);
   margin-inline: auto;
 }
 
-section[id] {
-  scroll-margin-top: calc(var(--header-h, 72px) + 24px);
 }
 
-.section-band {
-  padding-block: clamp(64px, 8vw, 120px);
-}
+@layer components {
+/* ── 6. Layout primitives ─────────────────────────────────────────────────── */
+.section { padding-block: var(--section-y); }
 
-/* ── Slanted Band Utility (~8deg lean) ── */
-.band {
-  background-color: var(--band-bg, #ffffff);
-  padding-block: clamp(64px, 8vw, 120px);
-}
-.band-slant-top {
-  clip-path: polygon(0 var(--slant-cut), 100% 0, 100% 100%, 0 100%);
-  padding-top: calc(clamp(64px, 8vw, 120px) + var(--slant-cut) * 0.65);
-}
-.band-slant-bottom {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant-cut)), 0 100%);
-  padding-bottom: calc(clamp(64px, 8vw, 120px) + var(--slant-cut) * 0.65);
-}
-.band-slant-both {
-  clip-path: polygon(0 var(--slant-cut), 100% 0, 100% calc(100% - var(--slant-cut)), 0 100%);
-  padding-top: calc(clamp(64px, 8vw, 120px) + var(--slant-cut) * 0.65);
-  padding-bottom: calc(clamp(64px, 8vw, 120px) + var(--slant-cut) * 0.65);
-}
+/* 8° forward lean — the logo's slant as a section edge */
+.edge-top    { clip-path: polygon(0 var(--slant-cut), 100% 0, 100% 100%, 0 100%); padding-top: calc(var(--section-y) + var(--slant-cut) * 0.6); }
+.edge-bottom { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant-cut)), 0 100%); padding-bottom: calc(var(--section-y) + var(--slant-cut) * 0.6); }
+.edge-both   { clip-path: polygon(0 var(--slant-cut), 100% 0, 100% calc(100% - var(--slant-cut)), 0 100%); padding-block: calc(var(--section-y) + var(--slant-cut) * 0.6); }
 
-/* ── Global Typography Scale ── */
-body {
-  font-size: clamp(1.0625rem, 1.1vw, 1.125rem); /* 17px - 18px */
-  line-height: 1.65;
-  color: #003074;
-  font-weight: 400;
-}
-
-p {
-  max-width: 62ch;
-}
-
-h1, .h1 {
-  font-size: clamp(2.65rem, 5vw, 4.75rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-  color: #003074;
-  text-wrap: balance;
-}
-
-h2, .h2 {
-  font-size: clamp(1.875rem, 3.2vw, 2.75rem);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  color: #003074;
-  text-wrap: balance;
-}
-
-h3, h4 {
-  text-wrap: balance;
-}
-
-.body-large {
-  font-size: clamp(1.25rem, 1.5vw, 1.375rem); /* 20px - 22px */
-  line-height: 1.55;
-}
-
-.card-title {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: #003074;
-}
-
-.section-eyebrow {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
+/* Eyebrow: small caps label with the spark dot */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--text-micro);
+  line-height: 1.4;
   letter-spacing: 0.12em;
+  font-weight: 650;
   text-transform: uppercase;
-  color: #0070a8;
+  color: var(--accent);
+}
+.eyebrow::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 60% 0 60% 60%;
+  transform: rotate(-45deg);
+  background: var(--spark);
+  flex: none;
 }
 
-/* ── Defect 0a: Primary & Secondary Pill Buttons ── */
-.btn-primary {
+/* ── 7. Buttons ───────────────────────────────────────────────────────────── */
+.btn {
   position: relative;
-  z-index: 1;
+  isolation: isolate;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #0070a8;
-  color: #ffffff;
-  border: 1.5px solid #0070a8;
+  min-block-size: 48px;
+  padding: 0.75rem 1.375rem;
   border-radius: 999px;
-  padding: 14px 22px;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.25;
+  border: 1.5px solid transparent;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  opacity: 1;
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
-.btn-primary::before {
+.btn-sm { min-block-size: 40px; padding: 0.5rem 1.05rem; font-size: 0.9375rem; }
+.btn .btn-arrow { transition: transform var(--dur-2) var(--ease-out); }
+.btn:hover .btn-arrow, .btn:focus-visible .btn-arrow { transform: translateX(3px); }
+
+/* Primary: ink fill; an 8°-skewed navy wipe on hover (the lean, in motion) */
+.btn-solid { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn-solid::before {
   content: '';
   position: absolute;
-  inset: -2px -14px;
+  inset: -2px -16px;
   z-index: -1;
-  background-color: #003074;
-  transform: translateX(-105%) skewX(-8deg);
-  transition: transform 280ms var(--ease-out);
+  background: var(--accent-hover);
+  transform: translateX(-108%) skewX(calc(var(--slant) * -1));
+  transition: transform var(--dur-2) var(--ease-out);
 }
-.btn-primary:hover::before,
-.btn-primary:focus-visible::before {
-  transform: translateX(0) skewX(-8deg);
-}
-.btn-primary:hover,
-.btn-primary:focus-visible {
-  color: #ffffff;
-  border-color: #003074;
-}
+.btn-solid:hover::before, .btn-solid:focus-visible::before { transform: translateX(0) skewX(calc(var(--slant) * -1)); }
+.btn-solid:hover, .btn-solid:focus-visible { border-color: var(--accent-hover); color: var(--on-accent); }
 
-.btn-secondary {
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line-strong); }
+.btn-ghost:hover, .btn-ghost:focus-visible { background: var(--surface-hover); border-color: var(--fg); }
+
+/* On brand-coloured bands */
+.btn-inverse { background: var(--fg-on-brand); color: var(--bg-brand-deep); border-color: var(--fg-on-brand); }
+.btn-inverse:hover, .btn-inverse:focus-visible { background: transparent; color: var(--fg-on-brand); }
+
+/* Text link with swash underline */
+.link {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
+}
+.link:hover, .link:focus-visible { color: var(--accent-hover); text-decoration-color: currentColor; }
+
+/* ── 8. Placeholder system (plan §4) ──────────────────────────────────────── */
+/* Markers are OFF by default; html[data-show-markers] reveals them. */
+.ph-block {
+  background-color: var(--ph-bg);
+  background-image: repeating-linear-gradient(
+    calc(90deg + var(--slant)),
+    transparent 0 10px,
+    var(--ph-stripe) 10px 11px
+  );
+  color: var(--ph-fg);
+}
+.ph-marker-tag { display: none; }
+html[data-show-markers] .ph {
+  outline: 2px dashed var(--ph-marker);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+html[data-show-markers] .ph-marker-tag {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background-color: #ffffff;
-  color: #003074;
-  border: 1.5px solid #003074;
-  border-radius: 999px;
-  padding: 14px 22px;
-  font-size: 16px;
+  gap: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.35;
   font-weight: 600;
-  line-height: 1.25;
-  text-decoration: none;
-  cursor: pointer;
-  opacity: 1;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-}
-.btn-secondary:hover,
-.btn-secondary:focus-visible {
-  background-color: #eef7fd;
-  color: #003074;
-  border-color: #003074;
+  letter-spacing: 0.02em;
+  color: var(--bg);
+  background: var(--ph-marker);
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  max-inline-size: 100%;
 }
 
-/* ── Scroll Progress Bar (Solid brand-ink) ── */
-#scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background-color: #0070a8;
-  transform-origin: 0% 50%;
-  transform: scaleX(0);
-  z-index: 9999;
-  pointer-events: none;
+/* Skeleton lines for text placeholders (realistic length, no lorem) */
+.ph-lines { display: grid; gap: 0.6em; padding-block: 0.25em; }
+.ph-line {
+  display: block;
+  block-size: 0.7em;
+  border-radius: 999px;
+  background: var(--ph-stripe);
 }
 
-/* ── Header (72px -> 64px on scroll) ── */
-#site-header {
-  background-color: #ffffff;
-  border-bottom: 1px solid #d4e8f7;
-  transition: box-shadow 0.25s ease;
-}
-#site-header .header-row {
-  height: 72px;
-  transition: height 220ms var(--ease-out);
-}
-#site-header.header-scrolled {
-  box-shadow: 0 2px 12px 0 rgba(0, 48, 116, 0.08);
-}
-#site-header.header-scrolled .header-row {
-  height: 64px;
 }
 
-/* Nav link sliding 2px underline on hover */
-.nav-anchor-link {
-  position: relative;
-}
-.nav-anchor-link::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 4px;
-  height: 2px;
-  background-color: #0070a8;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 240ms var(--ease-out);
-}
-.nav-anchor-link:hover::after,
-.nav-anchor-link[aria-current="page"]::after {
-  transform: scaleX(1);
-}
-
-/* ── Focus ── */
-:focus-visible {
-  outline: 2px solid #0070a8;
-  outline-offset: 2px;
-}
-
-/* ── Centered Scenes (/why-apt/) ── */
-.scene-full {
-  padding-block: clamp(80px, 10vw, 160px);
-}
-
-/* ── About Accordion ── */
-.benefit-panel-wrapper {
-  display: grid;
-  grid-template-rows: 0fr;
-  overflow: hidden !important;
-  visibility: hidden;
+/* ── 9. Motion ────────────────────────────────────────────────────────────── */
+/* Lean-forward reveal: enters along the 8° vector. Progressive: only when JS adds .js-reveal. */
+html.js-reveal [data-reveal] {
   opacity: 0;
-  max-height: 0;
-  transition: grid-template-rows 300ms var(--ease-out), opacity 200ms ease, max-height 300ms ease, visibility 300ms;
+  transform: translate3d(-10px, 18px, 0) skewY(0.6deg);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  transition-delay: calc(var(--reveal-i, 0) * 70ms);
 }
-.benefit-panel-wrapper.is-open {
-  display: grid !important;
-  grid-template-rows: 1fr;
-  visibility: visible;
-  opacity: 1;
-  max-height: 1000px;
-}
-.benefit-panel-wrapper:not(.is-open) {
-  display: none !important;
-}
-.benefit-panel-wrapper.is-open > div {
-  border-top-color: #d4e8f7;
-}
-.benefit-panel-wrapper > div {
-  overflow: hidden !important;
-  min-height: 0;
-}
-.benefit-chevron {
-  transition: transform 300ms var(--ease-out);
-}
-.benefit-chevron.is-open {
-  transform: rotate(180deg);
-}
+html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 
-/* ── Astro ClientRouter 220ms Crossfade on main with 8px translateY ── */
-@keyframes page-fade-out {
-  from { opacity: 1; transform: translateY(0); }
-  to   { opacity: 0; transform: translateY(-8px); }
-}
-@keyframes page-fade-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+/* Swash Line draw (scroll-driven where supported, otherwise drawn on reveal) */
+.swash-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.swash-draw.is-in path { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms var(--ease-out) 150ms; }
 
-::view-transition-old(main-content) {
-  animation: 220ms var(--ease-out) both page-fade-out;
-}
-::view-transition-new(main-content) {
-  animation: 220ms var(--ease-out) both page-fade-in;
-}
-
-#header-logo-mark {
-  view-transition-name: brand-logo;
-}
+/* View transitions between pages */
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in  { from { opacity: 0; transform: translateY(6px); } }
+::view-transition-old(main-content) { animation: 200ms var(--ease-out) both vt-out; }
+::view-transition-new(main-content) { animation: 260ms var(--ease-out) both vt-in; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+  html.js-reveal [data-reveal] { opacity: 1; transform: none; }
+  .swash-draw path { stroke-dashoffset: 0; }
   ::view-transition-group(*),
   ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-  #scroll-progress-bar { display: none !important; }
+  ::view-transition-new(*) { animation: none !important; }
 }

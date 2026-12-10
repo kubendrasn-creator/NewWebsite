@@ -7,6 +7,8 @@ const ROUTES = [
   'about/',
   'careers/',
   'contact/',
+  'services/application-modernization/',
+  'services/testing/',
 ];
 
 test.describe('Apt Infosoft Verification Suite', () => {
@@ -40,7 +42,7 @@ test.describe('Apt Infosoft Verification Suite', () => {
     const headerBox = await header.boundingBox();
     expect(headerBox).not.toBeNull();
 
-    const headline = page.locator('#top h1').first();
+    const headline = page.locator('.hero h1').first();
     await expect(headline).toBeVisible();
     const headlineBox = await headline.boundingBox();
     expect(headlineBox).not.toBeNull();
@@ -50,7 +52,7 @@ test.describe('Apt Infosoft Verification Suite', () => {
     expect(headlineBox!.y).toBeGreaterThan(headerBottom + 15);
   });
 
-  test('About accordion cards: independent expansion and 0px leakage when closed', async ({ page }) => {
+  test('About accordion cards: independent expansion and 0px leakage when closed', async ({ page, isMobile }) => {
     await page.goto('about/');
     
     // Check all 4 panels are initially collapsed and hidden
@@ -92,8 +94,11 @@ test.describe('Apt Infosoft Verification Suite', () => {
     await expect(panelA).toBeVisible();
 
     // In a multi-column CSS grid with items-start, Card B height or y-position does not shift
-    const yBAfter = await getDocY(cardB);
-    expect(Math.abs(yBAfter - yBBefore)).toBeLessThanOrEqual(1);
+    // (single-column on phones, where expanding A must push B down)
+    if (!isMobile) {
+      const yBAfter = await getDocY(cardB);
+      expect(Math.abs(yBAfter - yBBefore)).toBeLessThanOrEqual(1);
+    }
 
     // Keyboard support: Pressing Escape on Card A closes it
     await toggleA.focus();
@@ -137,11 +142,11 @@ test.describe('Apt Infosoft Verification Suite', () => {
     await expect(mailtoBtn).toHaveText('Send your resume');
   });
 
-  test('Footer displays correct copyright range © 2017–{current build year}', async ({ page }) => {
+  test('Footer displays correct copyright range © 2016–{current build year}', async ({ page }) => {
     await page.goto('./');
     const footer = page.locator('footer');
     const currentYear = new Date().getFullYear();
-    await expect(footer).toContainText(`© 2017–${currentYear} Apt Infosoft`);
+    await expect(footer).toContainText(`© 2016–${currentYear} APT Infosoft`);
   });
 
 });

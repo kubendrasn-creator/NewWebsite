@@ -1,257 +1,312 @@
 ---
-// src/pages/services/[slug].astro
-// Designed scene page for each practice area with full-viewport hero,
-// bespoke animated illustration, animated list items from CONTENT.md,
-// morphing Next Service panel, and Contact CTA.
+// src/pages/services/[slug].astro — service page template (plan §3.3).
+// Breadcrumb → H1 + outcome → Challenge → How we deliver → Engagement options →
+// Technology → Related case study → FAQ → Next service → CTA.
+// Content: src/content/services/<slug>.md (+ engagement models in company.yaml).
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { siteContent, type ServiceDetail } from '../../content/site';
-import { url } from '../../utils/url';
-import ServiceEngineering from '../../components/illustrations/ServiceEngineering.astro';
-import ServiceCustomApp from '../../components/illustrations/ServiceCustomApp.astro';
-import ServiceSaaS from '../../components/illustrations/ServiceSaaS.astro';
-import ServiceModernization from '../../components/illustrations/ServiceModernization.astro';
-import ServiceTesting from '../../components/illustrations/ServiceTesting.astro';
-import ServiceAnalytics from '../../components/illustrations/ServiceAnalytics.astro';
-import ModernizationSpotlight from '../../components/ModernizationSpotlight.astro';
 import CTABand from '../../components/CTABand.astro';
+import Placeholder from '../../components/ui/Placeholder.astro';
+import ImagePlaceholder from '../../components/ui/ImagePlaceholder.astro';
+import { getCompany, getServices, type Service } from '../../lib/content';
+import { isPlaceholder } from '../../lib/placeholder';
+import { url } from '../../utils/url';
+import { TRACED_I_DOT, TRACED_I_STEM, TRACED_I_VIEWBOX, SWASH_UNDERLINE } from '../../brand/swash';
 
-export function getStaticPaths() {
-  const services = siteContent.services;
-  return services.map((svc, idx) => ({
-    params: { slug: svc.slug },
-    props: {
-      service: svc,
-      currentIndex: idx,
-      totalServices: services.length,
-      nextService: services[(idx + 1) % services.length],
-      prevService: services[(idx - 1 + services.length) % services.length],
-    },
+export async function getStaticPaths() {
+  const services = await getServices();
+  return services.map((service, i) => ({
+    params: { slug: service.id },
+    props: { service, next: services[(i + 1) % services.length] },
   }));
 }
 
-interface Props {
-  service: ServiceDetail;
-  currentIndex: number;
-  totalServices: number;
-  nextService: ServiceDetail;
-  prevService: ServiceDetail;
-}
+interface Props { service: Service; next: Service }
+const { service, next } = Astro.props;
+const { data } = service;
+const { Content } = await render(service);
+const company = await getCompany();
+const site = Astro.site!;
 
-const { service, currentIndex, totalServices, nextService, prevService } = Astro.props;
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": siteContent.meta.url
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Services",
-      "item": `${siteContent.meta.url}services/`
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": service.title,
-      "item": `${siteContent.meta.url}services/${service.slug}/`
-    }
-  ]
-};
+const pageUrl = new URL(url(`/services/${service.id}`), site).toString();
+const realFaqs = data.faqs.filter((f) => !isPlaceholder(f.q) && !isPlaceholder(f.a));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: data.title,
+    description: data.summary,
+    url: pageUrl,
+    provider: { '@type': 'Organization', name: company.name, url: new URL(url('/'), site).toString() },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(url('/'), site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: new URL(url('/services'), site).toString() },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+  ...(realFaqs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: realFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }]
+    : []),
+];
 ---
 
-<Base
-  title={`${service.title} – Apt Infosoft`}
-  description={service.summary}
-  jsonLd={breadcrumbSchema}
->
-  <!-- Full-Viewport Hero Scene (min-h-[100svh], centered, offset by --header-h) -->
-  <section class="scene-full bg-white relative border-b border-[#d4e8f7] overflow-hidden">
-    
-    <!-- Slanted decorative background ice band -->
-    <div class="absolute inset-x-0 top-0 h-[40svh] bg-[#eef7fd] -skew-y-2 origin-top-left -z-10 pointer-events-none" />
-
-    <div class="container w-full py-12">
-      
-      <!-- Breadcrumb Nav -->
-      <nav aria-label="Breadcrumbs" class="mb-8">
-        <ol class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0070a8]">
-          <li>
-            <a href={url('/')} class="hover:underline">Home</a>
-          </li>
-          <li aria-hidden="true">•</li>
-          <li>
-            <a href={url('/services')} class="hover:underline">Services</a>
-          </li>
-          <li aria-hidden="true">•</li>
-          <li class="text-[#003074]" aria-current="page">{service.shortTitle}</li>
+<Base title={data.meta.title} description={data.meta.description} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <section class="svc-hero" aria-labelledby="svc-title">
+    <svg class="svc-mark" viewBox={TRACED_I_VIEWBOX} aria-hidden="true">
+      <path d={TRACED_I_STEM} class="svc-stem" />
+      <path d={TRACED_I_DOT} class="svc-dot" />
+    </svg>
+    <div class="container relative">
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-2 text-small text-fg-muted">
+          <li><a href={url('/')} class="hover:text-accent">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={url('/services')} class="hover:text-accent">Services</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="font-semibold text-fg">{data.shortTitle}</li>
         </ol>
       </nav>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        
-        <!-- Left Column: Typography & Content (7 cols) -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eef7fd] text-[#0070a8] text-xs font-bold uppercase tracking-wider border border-[#d4e8f7]">
-            <span>Practice Area {service.number} of {totalServices}</span>
-          </div>
-
-          <h1
-            class="h1 text-[#003074]"
-            style={{ viewTransitionName: `service-title-${service.slug}` }}
-          >
-            {service.title}
-          </h1>
-
-          <p class="text-base sm:text-xl font-bold text-[#0070a8]">
-            {service.tagline}
-          </p>
-
-          <p class="text-base sm:text-lg text-[#003074]/90 leading-relaxed font-normal">
-            {service.summary}
-          </p>
-
-          <div class="pt-2 flex flex-wrap items-center gap-4">
-            <a
-              href={url('/contact')}
-              data-astro-prefetch="hover"
-              class="btn-primary"
-            >
-              <span>Inquire About {service.shortTitle}</span>
-              <span aria-hidden="true">→</span>
-            </a>
-
-            <a
-              href={url('/services')}
-              class="btn-secondary"
-            >
-              <span>All Practice Areas</span>
-            </a>
-          </div>
+      <div class="mt-10 max-w-4xl">
+        <h1 id="svc-title" class="svc-title">{data.title}</h1>
+        <svg class="mt-4 block h-3 w-40 text-spark" viewBox="0 0 200 16" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d={SWASH_UNDERLINE} stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <p class="mt-6 max-w-2xl text-lead text-fg-muted">{data.outcome}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href={url('/contact')} class="btn btn-solid">Start a project<span class="btn-arrow" aria-hidden="true">→</span></a>
+          <a href="#deliver" class="btn btn-ghost">What we deliver</a>
         </div>
-
-        <!-- Right Column: Large Bespoke Illustration Scene (5 cols) -->
-        <div
-          class="lg:col-span-5 aspect-[4/3] rounded-2xl bg-[#eef7fd] flex items-center justify-center relative overflow-hidden"
-          style={{ viewTransitionName: 'service-preview-panel' }}
-        >
-          <div class="w-full h-full max-h-[300px] flex items-center justify-center">
-            {service.slug === 'product-engineering' && <ServiceEngineering />}
-            {service.slug === 'application-development' && <ServiceCustomApp />}
-            {service.slug === 'saas' && <ServiceSaaS />}
-            {service.slug === 'application-modernization' && <ModernizationSpotlight isStatic={true} />}
-            {service.slug === 'testing' && <ServiceTesting />}
-            {service.slug === 'business-analytics' && <ServiceAnalytics />}
-          </div>
-
-          <!-- Bottom badge -->
-          <div class="absolute bottom-4 right-4 px-3 py-1 rounded-lg bg-white/90 border border-[#d4e8f7] text-[11px] font-mono font-bold text-[#0070a8]">
-            AREA {service.number}
-          </div>
-        </div>
-
       </div>
-
     </div>
   </section>
 
-  <!-- Deep Narrative & Animated Capability List -->
-  <section class="py-20 sm:py-28 bg-[#f5fafe] border-b border-[#d4e8f7]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      
-      <div class="max-w-3xl space-y-4">
-        <span class="text-xs font-black uppercase tracking-widest text-[#0070a8]">
-          Scope &amp; Delivery Approach
-        </span>
-        <h2 class="text-2xl sm:text-4xl font-black text-[#003074]">
-          Engineering Execution
-        </h2>
-        <p class="text-base sm:text-lg text-[#003074]/90 leading-relaxed font-normal">
-          {service.fullDescription}
-        </p>
+  <!-- Overview + challenge -->
+  <section class="section" aria-labelledby="challenge-heading">
+    <div class="container grid gap-12 lg:grid-cols-12">
+      <div class="prose-apt lg:col-span-6" data-reveal>
+        <p class="eyebrow">Overview</p>
+        <div class="mt-5 text-lead text-fg"><Content /></div>
       </div>
-
-      <!-- Key Capabilities & Advantages List (from CONTENT.md) -->
-      {service.bulletPoints && (
-        <div class="p-8 sm:p-12 rounded-3xl bg-white border border-[#d4e8f7] shadow-sm space-y-6">
-          <h3 class="text-lg sm:text-xl font-bold text-[#003074] flex items-center gap-3">
-            <span class="w-3 h-3 rounded-full bg-[#0088cc]" />
-            <span>Key Capabilities &amp; Advantages</span>
-          </h3>
-
-          <ul class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {service.bulletPoints.map((item, idx) => (
-              <li class="reveal-up flex items-start gap-3 p-4 rounded-xl bg-[#eef7fd]/60 border border-[#d4e8f7]">
-                <span class="w-6 h-6 rounded-lg bg-[#0070a8] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
-                  0{idx + 1}
-                </span>
-                <span class="text-sm sm:text-base font-semibold text-[#003074] leading-relaxed">
-                  {item}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
+      <div class="lg:col-span-5 lg:col-start-8" data-reveal style="--reveal-i:1">
+        <h2 id="challenge-heading" class="challenge-h">Sound familiar?</h2>
+        <ul class="mt-6 grid gap-3" role="list">
+          {data.challenges.map((c) => (
+            <li class="challenge">
+              <span class="challenge-dot" aria-hidden="true"></span>
+              <Placeholder value={c} class="flex-1" words={9} wordsPerLine={7} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- Interactive Before/After Modernization Comparison on Modernization page -->
-  {service.slug === 'application-modernization' && <ModernizationSpotlight />}
-
-  <!-- "Next Service" Morphing Panel (View Transition to next page hero) -->
-  <section class="py-16 sm:py-24 bg-white border-b border-[#d4e8f7]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="flex items-center justify-between mb-6">
-        <span class="text-xs font-black uppercase tracking-widest text-[#0070a8]">
-          Continue Exploration
-        </span>
-        <span class="text-xs font-mono font-bold text-[#0070a8]">
-          NEXT UP: {nextService.number} / {totalServices}
-        </span>
+  <!-- How we deliver -->
+  <section id="deliver" class="section bg-bg-alt" aria-labelledby="deliver-heading">
+    <div class="container">
+      <div class="max-w-3xl" data-reveal>
+        <p class="eyebrow">How we deliver</p>
+        <h2 id="deliver-heading" class="mt-4">What you get from us.</h2>
       </div>
+      <ol class="mt-12 grid gap-4 sm:grid-cols-2" role="list">
+        {data.deliverables.map((d, i) => (
+          <li class="deliver-card" data-reveal style={`--reveal-i:${i}`}>
+            <span class="deliver-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-5 text-h3 font-bold text-fg">{d.title}</h3>
+            <p class="mt-2 text-fg-muted">{d.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-      <!-- Morphing Next Service Card -->
-      <a
-        href={url(`/services/${nextService.slug}`)}
-        data-astro-prefetch="hover"
-        data-cursor="view"
-        style={{ viewTransitionName: `service-card-${nextService.slug}` }}
-        class="bento-conic-border group block p-8 sm:p-12 rounded-3xl bg-[#f5fafe] border-2 border-[#d4e8f7] shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
-      >
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div class="space-y-2">
-            <span class="text-xs font-mono font-bold text-[#0070a8] uppercase">
-              Practice Area {nextService.number}
-            </span>
-            <h3 class="text-2xl sm:text-4xl font-black text-[#003074] group-hover:text-[#0088cc] transition-colors">
-              {nextService.title}
-            </h3>
-            <p class="text-sm sm:text-base text-[#003074]/80 max-w-xl">
-              {nextService.tagline}
-            </p>
-          </div>
-
-          <div class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-[#0070a8] text-white text-sm font-bold group-hover:bg-[#003074] transition-colors shrink-0">
-            <span>Explore Next Capability</span>
-            <span class="transform group-hover:translate-x-1.5 transition-transform duration-200" aria-hidden="true">
-              →
-            </span>
-          </div>
+  <!-- Engagement + technology -->
+  <section class="section" aria-labelledby="engage-heading">
+    <div class="container grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div data-reveal>
+          <p class="eyebrow">Engagement options</p>
+          <h2 id="engage-heading" class="mt-4">Work with us your way.</h2>
+          <p class="mt-4 text-fg-muted">Time-tested models, open to customization for your requirements.</p>
         </div>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          {company.engagementModels.map((m, i) => (
+            <article class="model" data-reveal style={`--reveal-i:${i}`}>
+              <p class="text-micro font-semibold uppercase tracking-[0.12em] text-accent">Suits: {m.bestFor}</p>
+              <h3 class="mt-3 text-h3 font-bold text-fg">{m.name}</h3>
+              <p class="mt-2 text-small text-fg-muted">{m.summary}</p>
+            </article>
+          ))}
+        </div>
+        <a href={url('/why-apt')} class="link mt-6 inline-block">How we work <span aria-hidden="true">→</span></a>
+      </div>
+      {data.tech.length > 0 && <div class="lg:col-span-4 lg:col-start-9" data-reveal style="--reveal-i:1">
+        <h2 class="challenge-h">Technology</h2>
+        <ul class="mt-6 flex flex-wrap gap-2" role="list">
+          {data.tech.map((t) => (
+            <li class="chip"><Placeholder value={t} words={1} wordsPerLine={1.4} /></li>
+          ))}
+        </ul>
+      </div>}
+    </div>
+  </section>
+
+  <!-- Related case study -->
+  {data.relatedWork && (
+    <section class="section pt-0" aria-labelledby="related-heading">
+      <div class="container">
+        <article class="related" data-reveal>
+          <ImagePlaceholder label="Case study image, 16:9" ratio="16 / 10" class="related-img" />
+          <div class="flex flex-col justify-center p-8 sm:p-10">
+            <p class="eyebrow" id="related-heading">Related case study</p>
+            <Placeholder as="h3" value={data.relatedWork.title} class="mt-4 text-h2 font-bold text-fg" wordsPerLine={5} />
+            <dl class="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6">
+              <div class="flex flex-col-reverse gap-1">
+                <Placeholder as="dt" value={data.relatedWork.metric.label} class="text-small text-fg-muted" words={4} wordsPerLine={5} />
+                <Placeholder as="dd" value={data.relatedWork.metric.value} class="related-metric" />
+              </div>
+              <div class="flex flex-col-reverse gap-1">
+                <dt class="text-small text-fg-muted">Industry</dt>
+                <Placeholder as="dd" value={data.relatedWork.industry} class="font-semibold text-fg" words={1} wordsPerLine={2} />
+              </div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  {data.faqs.length > 0 && (
+    <section class="section bg-bg-alt" aria-labelledby="faq-heading">
+      <div class="container grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4" data-reveal>
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-heading" class="mt-4">Questions clients ask.</h2>
+        </div>
+        <div class="faq lg:col-span-8" data-reveal style="--reveal-i:1">
+          {data.faqs.map((f, i) => (
+            <details name="faq" open={i === 0}>
+              <summary>
+                <Placeholder value={f.q} class="flex-1" words={8} wordsPerLine={9} />
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <Placeholder as="p" value={f.a} class="faq-a" wordsPerLine={12} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Next service -->
+  <section class="section pb-0" aria-label="Next service">
+    <div class="container">
+      <a href={url(`/services/${next.id}`)} class="next-card group">
+        <span class="text-small font-semibold text-fg-muted">Next service</span>
+        <span class="mt-2 flex items-center justify-between gap-6">
+          <span class="text-h2 font-bold text-fg">{next.data.title}</span>
+          <span class="next-arrow" aria-hidden="true">→</span>
+        </span>
       </a>
-
     </div>
   </section>
 
-  <!-- Contact CTA Band -->
   <CTABand />
 </Base>
 
+<style>
+  .svc-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 2rem + 2vw, 3.5rem) clamp(4rem, 3rem + 5vw, 7rem);
+    border-block-end: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--bg-alt), var(--bg));
+  }
+  .svc-title { font-size: var(--text-h1); font-weight: 780; }
+  .svc-mark { position: absolute; z-index: -1; inset-block-start: 6%; inset-inline-end: 4%; block-size: 105%; opacity: 0.1; }
+  .svc-stem { fill: var(--accent-display); }
+  .svc-dot { fill: var(--spark); }
+  @media (max-width: 767.98px) { .svc-mark { opacity: 0.06; inset-inline-end: -30%; } }
+
+  .prose-apt :global(p + p) { margin-block-start: 1.1em; }
+  .challenge-h { font-size: var(--text-h3); line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; }
+  .challenge {
+    display: flex;
+    gap: 0.875rem;
+    align-items: flex-start;
+    padding: 1rem 1.125rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .challenge-dot { flex: none; margin-block-start: 0.5em; inline-size: 8px; block-size: 8px; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); }
+
+  .deliver-card {
+    padding: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--elev-1), var(--rim);
+  }
+  .deliver-num { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 600; color: var(--accent); }
+
+  .model { padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--rim); }
+  .chip { display: inline-flex; min-inline-size: 5.5rem; padding: 0.45rem 0.8rem; border-radius: 999px; background: var(--bg-alt); border: 1px solid var(--line); font-size: var(--text-small); font-weight: 600; }
+  .chip :global(.ph-text) { inline-size: 100%; }
+
+  .related {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--elev-2), var(--rim);
+  }
+  @media (min-width: 900px) { .related { grid-template-columns: 1.1fr 1fr; } .related :global(.related-img) { aspect-ratio: auto !important; block-size: 100%; } }
+  .related :global(.related-metric) { font-family: var(--font-mono); font-size: 2rem; line-height: 1; font-weight: 600; color: var(--fg-subtle); }
+
+  .faq details { border-block-end: 1px solid var(--line-strong); }
+  .faq details:first-child { border-block-start: 1px solid var(--line-strong); }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--text-lead);
+    font-weight: 650;
+    color: var(--fg);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq-icon { position: relative; flex: none; inline-size: 28px; block-size: 28px; border-radius: 999px; border: 1.5px solid var(--line-strong); }
+  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; inset: 50% auto auto 50%; inline-size: 10px; block-size: 1.5px; background: var(--fg); translate: -50% -50%; transition: rotate var(--dur-2) var(--ease-out); }
+  .faq-icon::after { rotate: 90deg; }
+  .faq details[open] .faq-icon::after { rotate: 0deg; }
+  .faq details[open] .faq-icon { border-color: var(--spark); }
+  .faq :global(.faq-a) { padding-block-end: 1.5rem; color: var(--fg-muted); max-width: 62ch; }
+
+  .next-card {
+    display: block;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  }
+  .next-card:hover { background: var(--surface-hover); border-color: var(--line-strong); }
+  .next-arrow { font-size: 2rem; color: var(--accent); transition: transform var(--dur-2) var(--ease-out); }
+  .next-card:hover .next-arrow { transform: translateX(6px); }
+</style>

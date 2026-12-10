@@ -1,0 +1,39 @@
+---
+// home/ServicesBento.astro — 6 practices as a bento grid, featured practice large
+// (pattern: Stripe bento; Thoughtworks outcome grouping).
+import SectionHeader from '../ui/SectionHeader.astro';
+import ServiceCard from '../ui/ServiceCard.astro';
+import type { Service } from '../../lib/content';
+import { url } from '../../utils/url';
+interface Props { intro: { eyebrow: string; heading: string; intro: string }; services: Service[] }
+const { intro, services } = Astro.props;
+const featured = services.find((s) => s.data.featured) ?? services[0];
+const rest = services.filter((s) => s !== featured);
+---
+
+<section id="services" class="section" aria-labelledby="services-heading">
+  <div class="container">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <SectionHeader id="services-heading" eyebrow={intro.eyebrow} heading={intro.heading} intro={intro.intro} />
+      <a href={url('/services')} class="link mb-1" data-reveal>All services <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="bento mt-12">
+      <ServiceCard service={featured} variant="feature" class="bento-feature" />
+      {rest.map((s, i) => <ServiceCard service={s} index={i + 1} class={`bento-${i + 1}`} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 768px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .bento :global(.bento-feature) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .bento { grid-template-columns: repeat(12, 1fr); }
+    .bento :global(.bento-feature) { grid-column: 1 / span 7; grid-row: span 2; min-block-size: 30rem; }
+    .bento :global(.bento-1), .bento :global(.bento-2) { grid-column: span 5; }
+    .bento :global(.bento-3), .bento :global(.bento-4), .bento :global(.bento-5) { grid-column: span 4; }
+  }
+</style>

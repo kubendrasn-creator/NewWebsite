@@ -1,0 +1,46 @@
+---
+// home/TechStack.astro — grouped technology grid (pattern: STX Next competence map,
+// simplified). Placeholder chips until the owner lists real technologies (item 15).
+import SectionHeader from '../ui/SectionHeader.astro';
+import Placeholder from '../ui/Placeholder.astro';
+interface Props { tech: { eyebrow: string; heading: string; intro: string; groups: { name: string; items: string[] }[] } }
+const { tech } = Astro.props;
+---
+
+<section class="section bg-bg-alt" aria-labelledby="tech-heading">
+  <div class="container grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <SectionHeader id="tech-heading" eyebrow={tech.eyebrow} heading={tech.heading} intro={tech.intro} />
+    </div>
+    <dl class="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+      {tech.groups.map((g, i) => (
+        <div class="tech-group" data-reveal style={`--reveal-i:${i}`}>
+          <dt class="text-micro font-semibold uppercase tracking-[0.12em] text-fg-subtle">{g.name}</dt>
+          <dd>
+            <ul class="mt-3 flex flex-wrap gap-2" role="list">
+              {g.items.map((t) => (
+                <li class="chip"><Placeholder value={t} words={1} wordsPerLine={1.4} /></li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .tech-group { border-block-start: 1px solid var(--line-strong); padding-block-start: 1rem; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 5.5rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .chip :global(.ph-text) { inline-size: 100%; }
+</style>

@@ -1,0 +1,60 @@
+---
+// PreviewBanner.astro — required on every page while PUBLIC_PREVIEW is on, so the
+// owner and anyone they forward the link to aren't misled (plan §4).
+// Includes the "Show placeholder markers" switch (off by default).
+---
+
+<div class="preview-banner" role="region" aria-label="Design preview notice">
+  <div class="container flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 py-2">
+    <p class="text-small leading-snug">
+      <strong class="font-semibold">Design preview:</strong>
+      content is placeholder.
+      <span class="hidden md:inline opacity-80">Draft text is awaiting owner approval.</span>
+    </p>
+    <button type="button" role="switch" aria-checked="false" data-marker-toggle class="marker-switch text-small">
+      <span>Show placeholder markers</span>
+      <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .preview-banner {
+    background: var(--fg);
+    color: var(--bg);
+    position: relative;
+    z-index: 60;
+  }
+  .preview-banner p { max-width: none; }
+  .marker-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 32px;
+    font-weight: 600;
+    color: inherit;
+    border-radius: 999px;
+    padding-inline: 0.25rem;
+  }
+  .marker-switch:focus-visible { outline-color: var(--spark); }
+  .track {
+    position: relative;
+    inline-size: 34px;
+    block-size: 20px;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--bg) 28%, transparent);
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+  .thumb {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 14px;
+    block-size: 14px;
+    border-radius: 999px;
+    background: var(--bg);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .marker-switch[aria-checked='true'] .track { background: var(--spark); }
+  .marker-switch[aria-checked='true'] .thumb { transform: translateX(14px); }
+</style>

@@ -1,0 +1,93 @@
+---
+// ServiceCard.astro — bento tile. "feature" = large brand tile with the swash mark.
+// Whole card is clickable via a stretched link on the title (one tab stop).
+import type { Service } from '../../lib/content';
+import { url } from '../../utils/url';
+import { TRACED_I_DOT, TRACED_I_STEM, TRACED_I_VIEWBOX, SWASH_UNDERLINE } from '../../brand/swash';
+
+interface Props { service: Service; variant?: 'feature' | 'default'; class?: string; index?: number }
+const { service, variant = 'default', class: className = '', index = 0 } = Astro.props;
+const { shortTitle, summary, deliverables, outcome } = service.data;
+const href = url(`/services/${service.id}`);
+---
+
+<article class:list={['service-card group', `is-${variant}`, className]} data-reveal style={`--reveal-i:${index}`}>
+  {variant === 'feature' && (
+    <svg class="feature-mark" viewBox={TRACED_I_VIEWBOX} aria-hidden="true">
+      <path d={TRACED_I_STEM} class="fill-current" />
+      <path d={TRACED_I_DOT} class="feature-dot" />
+    </svg>
+  )}
+  <div class="relative flex h-full flex-col">
+    {variant === 'feature' && <p class="eyebrow !text-fg-on-brand">Featured practice</p>}
+    <h3 class:list={['card-title', variant === 'feature' && 'mt-4']}>
+      <a href={href} class="stretched">
+        {shortTitle}
+      </a>
+    </h3>
+    <svg class="title-swash" viewBox="0 0 200 16" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <path d={SWASH_UNDERLINE} pathLength="1" />
+    </svg>
+    <p class="card-text mt-3">{variant === 'feature' ? outcome : summary}</p>
+    {variant === 'feature' && (
+      <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+        {deliverables.map((d) => (
+          <li class="flex items-start gap-2.5 text-small"><span class="tick" aria-hidden="true"></span>{d.title}</li>
+        ))}
+      </ul>
+    )}
+    <span class="card-cta mt-auto pt-6" aria-hidden="true">
+      {variant === 'feature' ? `Explore ${shortTitle.toLowerCase()}` : 'Learn more'}
+      <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+  </div>
+</article>
+
+<style>
+  .service-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--elev-1), var(--rim);
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  }
+  .service-card:hover { transform: translateY(-3px); box-shadow: var(--elev-3), var(--rim); border-color: var(--line-strong); }
+  .service-card:focus-within { border-color: var(--accent); }
+  .card-title { font-size: var(--text-h3); line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; color: var(--fg); }
+  .card-text { color: var(--fg-muted); font-size: var(--text-body); }
+  .stretched::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .stretched:focus-visible { outline: none; }
+  .service-card:has(.stretched:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  .title-swash { display: block; inline-size: 88px; block-size: 10px; margin-block-start: 0.5rem; color: var(--spark); }
+  .title-swash path { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-3) var(--ease-out); }
+  .service-card:hover .title-swash path, .service-card:focus-within .title-swash path { stroke-dashoffset: 0; }
+
+  .card-cta { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--text-small); font-weight: 650; color: var(--accent); }
+  .card-cta svg { transition: transform var(--dur-2) var(--ease-out); }
+  .service-card:hover .card-cta svg { transform: translateX(3px); }
+
+  /* Feature tile */
+  .is-feature { background: var(--bg-brand); border-color: transparent; color: var(--fg-on-brand); }
+  .is-feature .card-title { font-size: var(--text-h2); line-height: 1.1; letter-spacing: -0.03em; color: var(--fg-on-brand); }
+  .is-feature .card-text { color: var(--fg-on-brand-muted); font-size: var(--text-lead); max-width: 34ch; }
+  .is-feature .card-cta { color: var(--fg-on-brand); }
+  .is-feature li { color: var(--fg-on-brand); }
+  .tick { flex: none; margin-block-start: 0.45em; inline-size: 7px; block-size: 7px; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); }
+  .feature-mark {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 7%;
+    inset-inline-end: 3%;
+    block-size: 88%;
+    inline-size: auto;
+    color: oklch(100% 0 0 / 0.08);
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .feature-dot { fill: var(--spark); opacity: 0.85; }
+  .is-feature:hover .feature-mark { transform: translate(-6px, -4px) rotate(-1.5deg); }
+</style>

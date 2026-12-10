@@ -1,231 +1,123 @@
 // src/scripts/motion.ts
-// Lightweight native motion & lifecycle engine for Astro ClientRouter.
-// Zero GSAP, zero OGL, zero custom cursor, zero scroll trapping.
-
-declare global {
-  interface Window {
-    __apt_global_init?: boolean;
-    __perf?: {
-      scrollTriggers: () => number;
-      lenisInstances: number;
-      cursorInstances: number;
-    };
-  }
-}
+// Lightweight page lifecycle for Astro ClientRouter. No animation libraries.
+//  • [data-reveal]  → lean-forward entrance (CSS in global.css) when scrolled into view
+//  • .swash-draw    → Swash Line stroke draws when scrolled into view
+//  • legacy handlers (About accordion, copy buttons, Why Apt tabs) until Phase 2
+// Reduced motion: CSS shows everything in its final state; observers still mark
+// elements so nothing can stay hidden.
 
 let pageCleanups: Array<() => void> = [];
 
-function initGlobalSingletons() {
-  if (typeof window === 'undefined' || window.__apt_global_init) return;
-  window.__apt_global_init = true;
-
-  history.scrollRestoration = 'auto';
-
-  window.__perf = {
-    scrollTriggers: () => 0,
-    lenisInstances: 0,
-    cursorInstances: 0,
-  };
-}
-
-export function destroyPage() {
-  while (pageCleanups.length > 0) {
-    const fn = pageCleanups.pop();
-    try {
-      fn?.();
-    } catch {}
+function destroyPage() {
+  while (pageCleanups.length) {
+    try { pageCleanups.pop()?.(); } catch {}
   }
 }
 
-export function initPage() {
-  initGlobalSingletons();
-  destroyPage();
+function initReveal() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in), .swash-draw:not(.is-in)');
+  if (!targets.length) return;
 
-  const headerEl = document.getElementById('site-header');
-  const headerH = headerEl?.offsetHeight || 80;
-  document.documentElement.style.setProperty('--header-h', `${headerH}px`);
+  // Normalise Swash Line paths so dash offsets work in path-length units.
+  document.querySelectorAll<SVGPathElement>('.swash-draw path').forEach((p) => p.setAttribute('pathLength', '1'));
 
-  // 1. Header shadow & Scroll Progress Bar
-  const progressBar = document.getElementById('scroll-progress-bar');
-  let rafScroll: number | null = null;
-  const onScroll = () => {
-    if (rafScroll !== null) return;
-    rafScroll = window.requestAnimationFrame(() => {
-      rafScroll = null;
-      const y = window.scrollY || 0;
-      if (headerEl) {
-        const scrolled = y > 40;
-        headerEl.classList.toggle('header-scrolled', scrolled);
-        headerEl.classList.toggle('header-top', !scrolled);
-        document.documentElement.style.setProperty('--header-h', scrolled ? '64px' : '72px');
-      }
-      if (progressBar) {
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        const p = docH > 0 ? Math.max(0, Math.min(1, y / docH)) : 0;
-        progressBar.style.transform = `scaleX(${p.toFixed(4)})`;
-      }
-    });
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-  pageCleanups.push(() => {
-    window.removeEventListener('scroll', onScroll);
-    if (rafScroll !== null) window.cancelAnimationFrame(rafScroll);
-  });
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((t) => t.classList.add('is-in'));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+  );
+  targets.forEach((t) => io.observe(t));
+  pageCleanups.push(() => io.disconnect());
+}
 
-  // 2. Independently Expandable Accordion (/about/)
-  const toggles = document.querySelectorAll<HTMLButtonElement>('.benefit-card-toggle');
-  toggles.forEach((btn) => {
-    const targetId = btn.getAttribute('aria-controls');
-    if (!targetId) return;
-    const panel = document.getElementById(targetId);
+function initLegacy() {
+  // About accordion
+  document.querySelectorAll<HTMLButtonElement>('.benefit-card-toggle').forEach((btn) => {
+    const panel = document.getElementById(btn.getAttribute('aria-controls') || '');
     const chevron = btn.querySelector('.benefit-chevron');
     if (!panel) return;
-
     const onToggle = () => {
-      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-      panel.classList.toggle('is-open', !isExpanded);
-      chevron?.classList.toggle('is-open', !isExpanded);
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('is-open', open);
+      chevron?.classList.toggle('is-open', open);
     };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
-        onToggle();
-      } else if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onToggle();
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') onToggle();
     };
-
     btn.addEventListener('click', onToggle);
-    btn.addEventListener('keydown', onKeyDown);
-
+    btn.addEventListener('keydown', onKey);
     pageCleanups.push(() => {
       btn.removeEventListener('click', onToggle);
-      btn.removeEventListener('keydown', onKeyDown);
+      btn.removeEventListener('keydown', onKey);
     });
   });
 
-  // 3. Pause Motion Toggle (WCAG 2.2.2 compliance)
-  const pauseToggleBtn = document.getElementById('pause-motion-toggle');
-  const pauseToggleText = document.getElementById('pause-motion-text');
-  if (pauseToggleBtn) {
-    const updatePauseButtonUI = (isPaused: boolean) => {
-      const label = isPaused ? 'Resume motion' : 'Pause motion';
-      if (pauseToggleText) {
-        pauseToggleText.textContent = label;
-      } else {
-        pauseToggleBtn.textContent = label;
-      }
-      pauseToggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
-      if (isPaused) {
-        document.documentElement.setAttribute('data-motion', 'paused');
-      } else {
-        document.documentElement.removeAttribute('data-motion');
-      }
-    };
-
-    let initialPaused = false;
-    try {
-      initialPaused = sessionStorage.getItem('apt_motion_paused') === 'true';
-    } catch {}
-    updatePauseButtonUI(initialPaused);
-
-    const onTogglePause = () => {
-      let isPaused = false;
-      try {
-        isPaused = sessionStorage.getItem('apt_motion_paused') === 'true';
-        isPaused = !isPaused;
-        sessionStorage.setItem('apt_motion_paused', isPaused ? 'true' : 'false');
-      } catch {
-        isPaused = !document.documentElement.hasAttribute('data-motion');
-      }
-      updatePauseButtonUI(isPaused);
-      window.dispatchEvent(new CustomEvent('apt:motion-change', { detail: { paused: isPaused } }));
-    };
-
-    pauseToggleBtn.addEventListener('click', onTogglePause);
-    pageCleanups.push(() => pauseToggleBtn.removeEventListener('click', onTogglePause));
-  }
-
-  // 4. Click to Copy Handler with ARIA Live Toast
-  const copyButtons = document.querySelectorAll<HTMLButtonElement>('.click-to-copy-btn');
-  copyButtons.forEach((btn) => {
+  // Copy-to-clipboard with live-region feedback
+  document.querySelectorAll<HTMLButtonElement>('.click-to-copy-btn').forEach((btn) => {
     const onCopy = async () => {
       const val = btn.getAttribute('data-copy-value') || btn.getAttribute('data-copy') || '';
       if (!val) return;
       try {
         await navigator.clipboard.writeText(val);
         const toast = document.getElementById('a11y-toast');
-        if (toast) {
-          toast.textContent = `Copied ${val} to clipboard`;
-        }
-      } catch (err) {
-        console.warn('Clipboard write failed:', err);
-      }
+        if (toast) toast.textContent = `Copied ${val} to clipboard`;
+      } catch {}
     };
     btn.addEventListener('click', onCopy);
     pageCleanups.push(() => btn.removeEventListener('click', onCopy));
   });
 
-  // 5. Why Apt Model Tabs (/why-apt/)
+  // Why Apt engagement-model tabs
   const tabButtons = document.querySelectorAll<HTMLButtonElement>('.why-apt-tab-btn');
   const tabPanels = document.querySelectorAll<HTMLElement>('.why-apt-tab-panel');
-  if (tabButtons.length && tabPanels.length) {
-    tabButtons.forEach((btn) => {
-      const targetId = btn.getAttribute('data-tab-target');
-      if (!targetId) return;
-      const onClick = () => {
-        tabButtons.forEach((b) => {
-          const active = b === btn;
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-          b.classList.toggle('bg-[#0070a8]', active);
-          b.classList.toggle('text-white', active);
-          b.classList.toggle('bg-white', !active);
-          b.classList.toggle('text-[#003074]', !active);
-        });
-        tabPanels.forEach((p) => {
-          const match = p.id === targetId;
-          p.classList.toggle('hidden', !match);
-        });
-      };
-      btn.addEventListener('click', onClick);
-      pageCleanups.push(() => btn.removeEventListener('click', onClick));
-    });
-  }
+  tabButtons.forEach((btn) => {
+    const targetId = btn.getAttribute('data-tab-target');
+    if (!targetId) return;
+    const onClick = () => {
+      tabButtons.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('bg-[#0070a8]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('text-[#003074]', !active);
+      });
+      tabPanels.forEach((p) => p.classList.toggle('hidden', p.id !== targetId));
+    };
+    btn.addEventListener('click', onClick);
+    pageCleanups.push(() => btn.removeEventListener('click', onClick));
+  });
 }
 
-if (typeof window !== 'undefined') {
-  document.addEventListener('astro:before-swap', (event: any) => {
-    destroyPage();
-    try {
-      const isMotionPaused = sessionStorage.getItem('apt_motion_paused') === 'true';
-      if (isMotionPaused && event?.newDocument?.documentElement) {
-        event.newDocument.documentElement.setAttribute('data-motion', 'paused');
-      }
-    } catch {}
-  });
+function initPage() {
+  destroyPage();
+  initReveal();
+  initLegacy();
+}
 
-  let hasInitialLoaded = false;
-
-  document.addEventListener('astro:page-load', () => {
-    initPage();
-
-    if (hasInitialLoaded) {
-      const h1 = (document.querySelector('main h1') || document.querySelector('h1')) as HTMLElement | null;
-      if (h1) {
-        h1.setAttribute('tabindex', '-1');
-        h1.focus({ preventScroll: true });
-        h1.addEventListener('blur', () => h1.removeAttribute('tabindex'), { once: true });
-      }
+let hasNavigated = false;
+document.addEventListener('astro:before-swap', destroyPage);
+document.addEventListener('astro:page-load', () => {
+  initPage();
+  // After a client-side navigation, move focus to the new page's h1.
+  if (hasNavigated && !location.hash) {
+    const h1 = document.querySelector<HTMLElement>('main h1');
+    if (h1) {
+      h1.setAttribute('tabindex', '-1');
+      h1.focus({ preventScroll: true });
+      h1.addEventListener('blur', () => h1.removeAttribute('tabindex'), { once: true });
     }
-    hasInitialLoaded = true;
-  });
-
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initPage();
-  } else {
-    document.addEventListener('DOMContentLoaded', initPage);
   }
-}
+  hasNavigated = true;
+});

@@ -1,0 +1,49 @@
+---
+// Placeholder.astro — renders content, or a placeholder slot if the value is a
+// "[NEEDS INPUT: …]" / "[00+]" marker (plan §4).
+//  • markers OFF (default): calm skeleton lines sized to the requested length
+//  • markers ON  (html[data-show-markers]): dashed amber outline + the hint
+// Screen readers always hear "Placeholder: <hint>" — never fake content.
+import { isPlaceholder, isStatPlaceholder, placeholderHint, estimateWords, skeletonLines } from '../../lib/placeholder';
+
+interface Props {
+  value: string;
+  as?: 'span' | 'p' | 'div' | 'h2' | 'h3' | 'h4' | 'blockquote' | 'dd' | 'dt' | 'li' | 'strong';
+  class?: string;
+  /** Words per skeleton line at this text size (smaller = shorter lines wrap sooner). */
+  wordsPerLine?: number;
+  /** Fallback word estimate when the hint has no explicit length. */
+  words?: number;
+}
+
+const { value, as: Tag = 'span', class: className = '', wordsPerLine = 11, words } = Astro.props;
+const ph = isPlaceholder(value);
+const stat = ph && isStatPlaceholder(value);
+const hint = ph ? placeholderHint(value) : '';
+const lines = ph && !stat ? skeletonLines(estimateWords(hint, words ?? 4), wordsPerLine) : [];
+---
+
+{!ph && <Tag class={className}>{value}</Tag>}
+
+{stat && (
+  <Tag class:list={[className, 'ph']} data-placeholder="stat">
+    <span aria-hidden="true">{value}</span>
+    <span class="sr-only">Placeholder number, to be supplied</span>
+  </Tag>
+)}
+
+{ph && !stat && (
+  <Tag class:list={[className, 'ph ph-text']} data-placeholder={hint}>
+    <span class="ph-marker-tag" aria-hidden="true">Needs input · {hint}</span>
+    <span class="sr-only">Placeholder: {hint}</span>
+    <span class="ph-lines" aria-hidden="true">
+      {lines.map((w) => <span class="ph-line" style={`--w:${w}%`} />)}
+    </span>
+  </Tag>
+)}
+
+<style>
+  .ph-text { display: block; }
+  .ph-line { inline-size: var(--w, 100%); }
+  :global(html[data-show-markers]) .ph-text .ph-marker-tag { margin-block-end: 0.5rem; }
+</style>

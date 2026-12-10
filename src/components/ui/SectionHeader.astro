@@ -1,0 +1,26 @@
+---
+// SectionHeader.astro — eyebrow (with spark) + two-part H2 + intro.
+import Placeholder from './Placeholder.astro';
+interface Props {
+  eyebrow: string;
+  heading: string;
+  intro?: string;
+  id?: string;
+  align?: 'start' | 'center';
+  class?: string;
+  onBrand?: boolean;
+}
+const { eyebrow, heading, intro, id, align = 'start', class: className = '', onBrand = false } = Astro.props;
+---
+
+<header class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', className]} data-reveal>
+  <p class:list={['eyebrow', onBrand && '!text-fg-on-brand']}>{eyebrow}</p>
+  <h2 id={id} class:list={['mt-4', onBrand && '!text-fg-on-brand']}>{heading}</h2>
+  {intro && (
+    <Placeholder
+      as="p"
+      value={intro}
+      class:list={['mt-5 text-lead', onBrand ? 'text-fg-on-brand-muted' : 'text-fg-muted', align === 'center' && 'mx-auto']}
+    />
+  )}
+</header>

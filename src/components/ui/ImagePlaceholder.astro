@@ -1,0 +1,28 @@
+---
+// ImagePlaceholder.astro — brand-tinted block at the FINAL aspect ratio, labelled
+// with the photo that is needed. No stock photos, no fake people (plan §4).
+interface Props {
+  label: string;
+  ratio?: string; // CSS aspect-ratio, e.g. "16 / 9"
+  class?: string;
+}
+const { label, ratio = '16 / 9', class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={['ph ph-block ph-image relative grid place-items-center overflow-hidden', className]}
+  style={`aspect-ratio:${ratio}`}
+  role="img"
+  aria-label={`Image placeholder: ${label}`}
+  data-placeholder={label}
+>
+  <div class="flex flex-col items-center gap-2 px-4 text-center">
+    <svg class="size-6 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <circle cx="9" cy="10.5" r="1.75" />
+      <path d="m4 17 5-4.5 3.5 3 3-2.5L20 17" stroke-linejoin="round" />
+    </svg>
+    <span class="text-small font-medium" aria-hidden="true">{label}</span>
+    <span class="ph-marker-tag" aria-hidden="true">Needs input · photo</span>
+  </div>
+</div>

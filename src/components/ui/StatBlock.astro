@@ -1,0 +1,25 @@
+---
+// StatBlock.astro — value + label (dt before dd for valid <dl>; shown value-first via column-reverse). "[00+]" values are shown literally (never sample numbers).
+import Placeholder from './Placeholder.astro';
+interface Props { value: string; label: string; class?: string }
+const { value, label, class: className = '' } = Astro.props;
+---
+
+<div class:list={['stat', className]}>
+  <Placeholder as="dt" value={label} class="stat-label" words={3} wordsPerLine={4} />
+  <Placeholder as="dd" value={value} class="stat-value" />
+</div>
+
+<style>
+  .stat { display: flex; flex-direction: column-reverse; gap: 0.35rem; }
+  .stat :global(.stat-value) {
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+    line-height: 1;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .stat :global(.stat-value[data-placeholder='stat']) { color: var(--fg-subtle); font-family: var(--font-mono); font-weight: 600; letter-spacing: -0.02em; }
+  .stat :global(.stat-label) { font-size: var(--text-small); color: var(--fg-muted); font-weight: 500; }
+</style>

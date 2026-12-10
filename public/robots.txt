@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://kubendrasn-creator.github.io/NewWebsite/sitemap-index.xml

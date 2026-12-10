@@ -10,7 +10,7 @@ export default function ContactForm() {
     botcheck: '',
   });
 
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'mailto' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleChange = (e: any) => {
@@ -40,7 +40,8 @@ export default function ContactForm() {
       const subject = encodeURIComponent(formData.subject || 'Project Inquiry - Apt Infosoft');
       const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`);
       window.location.href = `mailto:info@aptinfosoft.com?subject=${subject}&body=${body}`;
-      setStatus('success');
+      // Nothing has been sent yet: the visitor still has to press Send in their email app.
+      setStatus('mailto');
       return;
     }
 
@@ -77,7 +78,8 @@ export default function ContactForm() {
     }
   };
 
-  if (status === 'success') {
+  if (status === 'success' || status === 'mailto') {
+    const sent = status === 'success';
     return (
       <div
         role="alert"
@@ -89,9 +91,11 @@ export default function ContactForm() {
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h3 class="text-2xl font-black text-[#003074] tracking-tight">Message Received</h3>
+        <h3 class="text-2xl font-black text-[#003074] tracking-tight">{sent ? 'Message received' : 'Finish in your email app'}</h3>
         <p class="text-sm sm:text-base text-[#003074]/80 max-w-md mx-auto leading-relaxed">
-          Thank you for reaching out. Our engineering leadership will review your inquiry and connect with you within 24 hours.
+          {sent
+            ? "Thank you for reaching out. We'll get back to you to arrange a call."
+            : 'Your email app should have opened with your message. Press Send there to reach us at info@aptinfosoft.com.'}
         </p>
         <button
           type="button"

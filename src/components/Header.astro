@@ -1,245 +1,270 @@
 ---
-// src/components/Header.astro
-// Solid white header, 72px shrinking to 64px after 40px scroll, hairline bottom.
-// Nav links with sliding 2px underline on hover; one primary button "Contact Us"; unaltered logo.
+// Header.astro — sticky site header (plan §3.5).
+// Services ▾ (simple 6-item panel, not a mega menu) · Industries · Work · How we work
+// · About · Careers · theme toggle · one primary CTA ("Start a project").
+// Persisted across ClientRouter navigations; active state is re-synced by script.
 import { url, asset } from '../utils/url';
+import { getServices } from '../lib/content';
+import ThemeToggle from './ui/ThemeToggle.astro';
 
-const logoSrc = asset('logo.png');
-const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const services = await getServices();
 
+// Industries & Work are Home sections until their pages ship in Phase 2.
 const navItems = [
-  { name: 'Services',   path: '/services' },
-  { name: 'Why Apt',    path: '/why-apt'  },
-  { name: 'About',      path: '/about'    },
-  { name: 'Careers',    path: '/careers'  },
+  { name: 'Industries', href: `${url('/')}#industries`, match: null },
+  { name: 'Work', href: `${url('/')}#work`, match: null },
+  { name: 'How we work', href: url('/why-apt'), match: url('/why-apt') },
+  { name: 'About', href: url('/about'), match: url('/about') },
+  { name: 'Careers', href: url('/careers'), match: url('/careers') },
 ];
 ---
 
-<header
-  id="site-header"
-  class="fixed top-0 left-0 right-0 z-50 header-top bg-white border-b border-[#d4e8f7]"
-  transition:persist
->
+<header id="site-header" class="site-header" transition:persist>
   <div class="container">
-    <div class="header-row flex items-center justify-between">
-
-      <!-- Brand Logo (view-transition-name: brand-logo) -->
-      <a
-        href={url('/')}
-        class="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#0070a8] rounded-lg"
-        aria-label="Apt Infosoft – Home"
-        data-astro-prefetch="viewport"
-      >
+    <div class="flex h-[var(--header-h)] items-center justify-between gap-4">
+      <a href={url('/')} class="logo-link shrink-0" aria-label="APT Infosoft home">
         <img
-          id="header-logo-mark"
-          src={logoSrc}
-          alt="Apt Infosoft"
-          width="210"
-          height="48"
-          class="h-8 sm:h-9 w-auto object-contain max-w-[200px]"
+          src={asset('logo.png')}
+          alt="APT Infosoft"
+          width="500"
+          height="115"
+          class="logo-img h-9 w-auto"
           loading="eager"
           decoding="async"
         />
       </a>
 
-      <!-- Desktop Route Navigation -->
-      <nav
-        class="hidden md:flex items-center gap-2"
-        aria-label="Main navigation"
-      >
-        {navItems.map((item) => {
-          const itemUrl = url(item.path);
-          const cleanItemPath = itemUrl.replace(/\/$/, '');
-          const isActive = cleanItemPath === currentPath || (item.path !== '/' && currentPath.startsWith(cleanItemPath));
-          return (
-            <a
-              href={itemUrl}
-              data-astro-prefetch="viewport"
-              aria-current={isActive ? 'page' : undefined}
-              class={`nav-anchor-link px-3 py-2 text-base font-semibold transition-colors ${
-                isActive ? 'text-[#0070a8]' : 'text-[#003074] hover:text-[#0070a8]'
-              }`}
+      <nav class="hidden lg:block" aria-label="Main">
+        <ul class="flex items-center gap-1">
+          <li class="relative" data-disclosure>
+            <button
+              type="button"
+              class="nav-link inline-flex items-center gap-1.5"
+              aria-expanded="false"
+              aria-controls="services-panel"
+              data-disclosure-trigger
+              data-match={url('/services')}
             >
-              {item.name}
-            </a>
-          );
-        })}
+              Services
+              <svg class="chev size-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <div id="services-panel" class="services-panel" hidden data-disclosure-panel>
+              <ul class="grid grid-cols-2 gap-1">
+                {services.map((s) => (
+                  <li>
+                    <a href={url(`/services/${s.id}`)} class="panel-link" data-nav-link>
+                      <span class="block font-semibold text-fg">{s.data.shortTitle}</span>
+                      <span class="block text-small text-fg-muted leading-snug">{s.data.outcome}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div class="mt-2 border-t border-line pt-3 px-3">
+                <a href={url('/services')} class="link text-small" data-nav-link>All services <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </li>
+          {navItems.map((item) => (
+            <li>
+              <a href={item.href} class="nav-link" data-nav-link data-match={item.match ?? undefined}>{item.name}</a>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-      <!-- Desktop Primary CTA: Contact Us -->
-      <div class="hidden sm:flex items-center">
-        <a
-          href={url('/contact')}
-          data-astro-prefetch="viewport"
-          class="btn-primary !py-2.5 !px-5"
-        >
-          Contact Us
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <ThemeToggle />
+        <a href={url('/contact')} class="btn btn-solid btn-sm hidden sm:inline-flex" data-nav-link>
+          Start a project
         </a>
-      </div>
-
-      <!-- Mobile Actions (Contact Us Button + Hamburger Menu Toggle) -->
-      <div class="flex md:hidden items-center gap-2">
-        <a
-          href={url('/contact')}
-          data-astro-prefetch="viewport"
-          class="btn-primary !py-2 !px-4"
-        >
-          Contact Us
-        </a>
-
         <button
-          id="mobile-menu-toggle"
           type="button"
-          class="p-2 rounded-lg text-[#003074] hover:bg-[#eef7fd] focus:outline-none focus:ring-2 focus:ring-[#0070a8] transition-colors"
-          aria-label="Toggle navigation menu"
+          class="menu-btn lg:hidden"
           aria-expanded="false"
-          aria-controls="mobile-nav-drawer"
+          aria-controls="mobile-nav"
+          aria-label="Menu"
+          data-menu-toggle
         >
-          <svg id="hamburger-icon-open" class="w-6 h-6 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-          <svg id="hamburger-icon-close" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <span class="bar"></span><span class="bar"></span>
         </button>
       </div>
-
     </div>
   </div>
 
-  <!-- Mobile Slide-Down Drawer Navigation -->
-  <div
-    id="mobile-nav-drawer"
-    class="hidden md:hidden border-t border-[#d4e8f7] bg-white px-5 py-4 space-y-2 shadow-lg"
-  >
-    {navItems.map((item) => {
-      const itemUrl = url(item.path);
-      const cleanItemPath = itemUrl.replace(/\/$/, '');
-      const isActive = cleanItemPath === currentPath || (item.path !== '/' && currentPath.startsWith(cleanItemPath));
-      return (
-        <a
-          href={itemUrl}
-          data-astro-prefetch="viewport"
-          aria-current={isActive ? 'page' : undefined}
-          class={`mobile-nav-link flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-            isActive ? 'bg-[#eef7fd] text-[#0070a8]' : 'text-[#003074] hover:bg-[#eef7fd]'
-          }`}
-        >
-          <span>{item.name}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      );
-    })}
-
-    <div class="pt-3 border-t border-[#d4e8f7]">
-      <a
-        href={url('/contact')}
-        data-astro-prefetch="viewport"
-        class="btn-primary w-full"
-      >
-        Contact Us
-      </a>
-    </div>
+  <div id="mobile-nav" class="mobile-nav lg:hidden" hidden>
+    <nav class="container pb-6 pt-2" aria-label="Mobile">
+      <p class="eyebrow mb-2 mt-2">Services</p>
+      <ul class="mb-4 grid gap-0.5">
+        {services.map((s) => (
+          <li><a href={url(`/services/${s.id}`)} class="mobile-link" data-nav-link>{s.data.shortTitle}</a></li>
+        ))}
+        <li><a href={url('/services')} class="mobile-link text-accent" data-nav-link>All services →</a></li>
+      </ul>
+      <ul class="grid gap-0.5 border-t border-line pt-3">
+        {navItems.map((item) => (
+          <li><a href={item.href} class="mobile-link" data-nav-link data-match={item.match ?? undefined}>{item.name}</a></li>
+        ))}
+      </ul>
+      <a href={url('/contact')} class="btn btn-solid mt-5 w-full" data-nav-link>Start a project</a>
+    </nav>
   </div>
 </header>
 
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in oklch, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-block-end: 1px solid transparent;
+    transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .site-header.is-scrolled { border-block-end-color: var(--line); box-shadow: var(--elev-1); }
+
+  :global(html[data-theme='dark']) .logo-img { filter: brightness(0) invert(1); }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .nav-link:hover, .nav-link[aria-expanded='true'] { color: var(--fg); }
+  /* Active item: the spark under the label */
+  .nav-link[aria-current='page'], .nav-link[data-active] { color: var(--fg); }
+  .nav-link[aria-current='page']::after, .nav-link[data-active]::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: 2px;
+    inline-size: 6px;
+    block-size: 6px;
+    translate: -50% 0;
+    border-radius: 60% 0 60% 60%;
+    rotate: -45deg;
+    background: var(--spark);
+  }
+  .chev { transition: transform var(--dur-2) var(--ease-out); }
+  [aria-expanded='true'] .chev { transform: rotate(180deg); }
+
+  .services-panel {
+    position: absolute;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-start: -0.5rem;
+    inline-size: min(640px, 80vw);
+    padding: 0.75rem 0.5rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--elev-3), var(--rim);
+  }
+  .services-panel:not([hidden]) { animation: panel-in var(--dur-2) var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(-6px); } }
+  .panel-link {
+    display: block;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .panel-link:hover, .panel-link[aria-current='page'] { background: var(--surface-hover); }
+
+  .menu-btn {
+    display: inline-grid;
+    place-content: center;
+    gap: 6px;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 999px;
+  }
+  .menu-btn:hover { background: var(--surface-hover); }
+  @media (min-width: 1024px) { .menu-btn { display: none; } }
+  .bar { display: block; inline-size: 20px; block-size: 1.75px; border-radius: 2px; background: var(--fg); transition: transform var(--dur-2) var(--ease-out); }
+  .menu-btn[aria-expanded='true'] .bar:first-child { transform: translateY(3.9px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .bar:last-child { transform: translateY(-3.9px) rotate(-45deg); }
+
+  .mobile-nav { border-block-start: 1px solid var(--line); background: var(--bg); max-block-size: calc(100svh - var(--header-h)); overflow-y: auto; }
+  .mobile-link { display: flex; align-items: center; min-block-size: 44px; padding-inline: 0.5rem; border-radius: var(--radius-sm); font-weight: 600; }
+  .mobile-link:hover, .mobile-link[aria-current='page'] { background: var(--surface-hover); }
+</style>
+
 <script>
-  function setupHeaderInteractivity() {
-    const toggle = document.getElementById('mobile-menu-toggle');
-    const drawer = document.getElementById('mobile-nav-drawer');
-    const openIcon = document.getElementById('hamburger-icon-open');
-    const closeIcon = document.getElementById('hamburger-icon-close');
+  const header = () => document.getElementById('site-header');
 
-    function closeDrawer() {
-      if (drawer && !drawer.classList.contains('hidden')) {
-        drawer.classList.add('hidden');
-        toggle?.setAttribute('aria-expanded', 'false');
-        openIcon?.classList.remove('hidden');
-        closeIcon?.classList.add('hidden');
-      }
-    }
-
-    function toggleDrawer() {
-      if (!drawer) return;
-      const isExpanded = drawer.classList.toggle('hidden');
-      const isOpen = !isExpanded;
-      toggle?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      if (isOpen) {
-        openIcon?.classList.add('hidden');
-        closeIcon?.classList.remove('hidden');
-      } else {
-        openIcon?.classList.remove('hidden');
-        closeIcon?.classList.add('hidden');
-      }
-    }
-
-    if (toggle && drawer) {
-      toggle.onclick = (e) => {
-        e.stopPropagation();
-        toggleDrawer();
-      };
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeDrawer();
-      });
-
-      drawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', closeDrawer);
-      });
-    }
-
-    const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
-
-    const desktopLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-anchor-link');
-    desktopLinks.forEach((link) => {
-      const href = link.getAttribute('href') || '';
-      const linkPath = href.replace(/\/$/, '') || '/';
-      const isActive = currentPath === linkPath || currentPath.startsWith(linkPath + '/');
-
-      if (isActive) {
-        link.setAttribute('aria-current', 'page');
-        link.classList.add('text-[#0070a8]');
-        link.classList.remove('text-[#003074]');
-      } else {
-        link.removeAttribute('aria-current');
-        link.classList.remove('text-[#0070a8]');
-        link.classList.add('text-[#003074]');
-      }
+  function closeDisclosures(except?: Element) {
+    document.querySelectorAll<HTMLElement>('[data-disclosure]').forEach((d) => {
+      if (d === except) return;
+      d.querySelector('[data-disclosure-trigger]')?.setAttribute('aria-expanded', 'false');
+      d.querySelector<HTMLElement>('[data-disclosure-panel]')?.setAttribute('hidden', '');
     });
+  }
 
-    const mobileLinks = document.querySelectorAll<HTMLAnchorElement>('.mobile-nav-link');
-    mobileLinks.forEach((link) => {
-      const href = link.getAttribute('href') || '';
-      const linkPath = href.replace(/\/$/, '') || '/';
-      const isActive = currentPath === linkPath || currentPath.startsWith(linkPath + '/');
+  function setMenu(open: boolean) {
+    const btn = document.querySelector('[data-menu-toggle]');
+    const nav = document.getElementById('mobile-nav');
+    btn?.setAttribute('aria-expanded', String(open));
+    nav?.toggleAttribute('hidden', !open);
+  }
 
-      if (isActive) {
-        link.setAttribute('aria-current', 'page');
-        link.classList.add('bg-[#eef7fd]', 'text-[#0070a8]');
-        link.classList.remove('text-[#003074]');
+  // Re-sync active state on every navigation (the header DOM is persisted).
+  function syncActive() {
+    const path = location.pathname;
+    document.querySelectorAll<HTMLElement>('#site-header [data-nav-link], #site-header [data-match]').forEach((el) => {
+      const href = el.getAttribute('href');
+      const match = el.getAttribute('data-match');
+      const isExact = href && !href.includes('#') && new URL(href, location.href).pathname === path;
+      const isSection = match && path.startsWith(match);
+      if (el.tagName === 'A') {
+        if (isExact || isSection) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
       } else {
-        link.removeAttribute('aria-current');
-        link.classList.remove('bg-[#eef7fd]', 'text-[#0070a8]');
-        link.classList.add('text-[#003074]');
+        el.toggleAttribute('data-active', Boolean(isSection));
       }
     });
   }
 
-  document.addEventListener('astro:page-load', setupHeaderInteractivity);
-  document.addEventListener('astro:before-swap', () => {
-    const drawer = document.getElementById('mobile-nav-drawer');
-    const toggle = document.getElementById('mobile-menu-toggle');
-    const openIcon = document.getElementById('hamburger-icon-open');
-    const closeIcon = document.getElementById('hamburger-icon-close');
-    if (drawer) drawer.classList.add('hidden');
-    toggle?.setAttribute('aria-expanded', 'false');
-    openIcon?.classList.remove('hidden');
-    closeIcon?.classList.add('hidden');
+  function onScroll() {
+    header()?.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const trigger = t.closest('[data-disclosure-trigger]');
+    if (trigger) {
+      const wrap = trigger.closest('[data-disclosure]')!;
+      const open = trigger.getAttribute('aria-expanded') !== 'true';
+      closeDisclosures(wrap);
+      trigger.setAttribute('aria-expanded', String(open));
+      wrap.querySelector('[data-disclosure-panel]')?.toggleAttribute('hidden', !open);
+      return;
+    }
+    if (!t.closest('[data-disclosure-panel]')) closeDisclosures();
+    if (t.closest('[data-menu-toggle]')) {
+      setMenu(document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded') !== 'true');
+    }
   });
 
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    setupHeaderInteractivity();
-  } else {
-    document.addEventListener('DOMContentLoaded', setupHeaderInteractivity);
-  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector('[data-disclosure-trigger][aria-expanded="true"]') as HTMLElement | null;
+    closeDisclosures();
+    setMenu(false);
+    open?.focus();
+  });
+
+  document.addEventListener('focusin', (e) => {
+    const wrap = (e.target as Element).closest('[data-disclosure]');
+    closeDisclosures(wrap ?? undefined);
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('astro:before-swap', () => { closeDisclosures(); setMenu(false); });
+  document.addEventListener('astro:page-load', () => { syncActive(); onScroll(); });
 </script>

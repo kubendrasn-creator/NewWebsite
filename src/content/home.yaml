@@ -1,0 +1,176 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# HOME PAGE content — top to bottom in the order the sections appear.
+#
+# Draft copy (plain text) was written only from facts already confirmed by the
+# owner or published on the old aptinfosoft.com site. It still needs approval.
+# "[NEEDS INPUT: …]" = placeholder. Each one says what is needed and how long.
+# ─────────────────────────────────────────────────────────────────────────────
+home:
+  status: draft
+
+  meta:
+    title: APT Infosoft — Software engineering for small and mid-sized enterprises
+    description: >-
+      Product engineering, custom applications, cloud SaaS, application
+      modernization, testing and business analytics for small and mid-sized
+      enterprises.
+
+  # 1 ── HERO ─ owner checklist item 4 (headline 7–9 words, subhead ~20 words)
+  hero:
+    eyebrow: Software engineering since 2016
+    headline: No two businesses are alike. Neither is our software.
+    emphasis: alike              # word in the headline drawn with the swash underline
+    subhead: >-
+      We design, build, modernize and test software for small and mid-sized
+      enterprises, pairing modern technology with an onsite-offshore delivery model.
+    primary: { label: Start a project, href: /contact/ }
+    secondary: { label: Explore services, href: "#services" }
+
+  # 2 ── PROOF STRIP ─ owner checklist items 9 and 10
+  proof:
+    logosLabel: Selected clients
+    logos:                        # up to 8; add  src: /clients/name.svg  when supplied
+      - { name: "[NEEDS INPUT: client logo 1, SVG]" }
+      - { name: "[NEEDS INPUT: client logo 2, SVG]" }
+      - { name: "[NEEDS INPUT: client logo 3, SVG]" }
+      - { name: "[NEEDS INPUT: client logo 4, SVG]" }
+      - { name: "[NEEDS INPUT: client logo 5, SVG]" }
+      - { name: "[NEEDS INPUT: client logo 6, SVG]" }
+    stats:
+      - { value: "2016", label: Founded }                       # confirmed
+      - { value: "6", label: Service practices }                # confirmed (6 services)
+      - { value: "[00+]", label: "[NEEDS INPUT: metric label, 2–4 words]" }
+      - { value: "[00+]", label: "[NEEDS INPUT: metric label, 2–4 words]" }
+
+  # 3 ── SERVICES ─ cards come from src/content/services/*.md
+  services:
+    eyebrow: What we do
+    heading: Six practices. One team that owns the outcome.
+    intro: >-
+      From a first prototype to a legacy system that needs a new
+      platform, we cover the full software lifecycle.
+
+  # 4 ── WHY APT ─ text from the original Apt / Agile / Assured pillars
+  why:
+    eyebrow: Why APT Infosoft
+    heading: Apt, Agile and Assured, by design.
+    intro: >-
+      Our name is our working method. Every engagement is shaped by three
+      commitments.
+    items:
+      - name: Apt
+        title: Built for your business, not a template.
+        text: >-
+          What suits others may not suit you. We work closely with you to design
+          solutions that are suitable, appropriate and relevant to your needs.
+      - name: Agile
+        title: Keeping pace with change.
+        text: >-
+          Technology goes out of date quickly. We track changes in technology and
+          in your business, so solutions meet today's needs and tomorrow's.
+      - name: Assured
+        title: Works the first time, and every time.
+        text: >-
+          Our systems and processes are built so you get high-quality software
+          that works as expected, always.
+
+  # 5 ── PROCESS ─ stages from the old site; deliverables = owner checklist item 18
+  process:
+    eyebrow: How we work
+    heading: A clear path from first call to long-term support.
+    intro: >-
+      We follow the typical software development lifecycle (SDLC) as well as the
+      agile methodology for software development, with onshore and offshore
+      teams working as one.
+    steps:
+      - name: Discover
+        text: We learn your business thoroughly before any work begins.
+        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+      - name: Plan
+        text: We agree the process, budget, timeline and engagement model to fit your scale.
+        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+      - name: Build
+        text: Development and testing, manual and automated, across onshore and offshore teams.
+        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+      - name: Support
+        text: Maintenance, technical support and technical documentation after go-live.
+        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+    link: { label: How we work, href: /why-apt/ }
+
+  # 6 ── INDUSTRIES ─ owner checklist item 14
+  industries:
+    eyebrow: Industries
+    heading: Where we've delivered.
+    intro: "[NEEDS INPUT: one sentence on the kinds of businesses you serve, 15–25 words]"
+    items:
+      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
+      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
+      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
+      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
+
+  # 7 ── TECHNOLOGY ─ owner checklist item 15
+  tech:
+    eyebrow: Technology
+    heading: The stack we work in.
+    intro: >-
+      Mobile, web and desktop applications, cloud platforms and data tooling,
+      chosen to fit your product, not our preferences.
+    groups:
+      - name: Front-end
+        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
+      - name: Back-end
+        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
+      - name: Mobile
+        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
+      - name: Cloud
+        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
+      - name: Data
+        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
+      - name: Testing
+        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
+
+  # 8 ── CASE STUDIES ─ owner checklist item 16
+  work:
+    eyebrow: Selected work
+    heading: Results, not just releases.
+    intro: "[NEEDS INPUT: one sentence introducing your case studies, 12–20 words]"
+    items:
+      - title: "[NEEDS INPUT: outcome headline, 6–10 words]"
+        client: "[NEEDS INPUT: client name or 'Confidential client']"
+        industry: "[NEEDS INPUT: industry]"
+        service: Application Modernization
+        metric: { value: "[00%]", label: "[NEEDS INPUT: result label, 3–5 words]" }
+        image: "Project screenshot or product photo, 16:9"
+      - title: "[NEEDS INPUT: outcome headline, 6–10 words]"
+        client: "[NEEDS INPUT: client name or 'Confidential client']"
+        industry: "[NEEDS INPUT: industry]"
+        service: Product Engineering
+        metric: { value: "[00×]", label: "[NEEDS INPUT: result label, 3–5 words]" }
+        image: "Project screenshot or product photo, 16:9"
+      - title: "[NEEDS INPUT: outcome headline, 6–10 words]"
+        client: "[NEEDS INPUT: client name or 'Confidential client']"
+        industry: "[NEEDS INPUT: industry]"
+        service: Testing
+        metric: { value: "[00+]", label: "[NEEDS INPUT: result label, 3–5 words]" }
+        image: "Project screenshot or product photo, 16:9"
+
+  # 9 ── TESTIMONIALS ─ owner checklist item 12
+  testimonials:
+    eyebrow: In our clients' words
+    items:
+      - quote: "[NEEDS INPUT: client testimonial, 30–40 words]"
+        name: "[NEEDS INPUT: full name]"
+        role: "[NEEDS INPUT: job title]"
+        company: "[NEEDS INPUT: company, or industry if anonymous]"
+      - quote: "[NEEDS INPUT: client testimonial, 30–40 words]"
+        name: "[NEEDS INPUT: full name]"
+        role: "[NEEDS INPUT: job title]"
+        company: "[NEEDS INPUT: company, or industry if anonymous]"
+
+  # 10 ── FINAL CTA
+  cta:
+    heading: Have a project in mind?
+    text: >-
+      Tell us what you're building, or what's holding you back. We'll get back
+      to you to arrange a call.
+    primary: { label: Start a project, href: /contact/ }

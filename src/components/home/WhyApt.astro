@@ -1,0 +1,35 @@
+---
+// home/WhyApt.astro — differentiators framed by the tagline: Apt · Agile · Assured.
+import SectionHeader from '../ui/SectionHeader.astro';
+interface Props { why: { eyebrow: string; heading: string; intro: string; items: { name: string; title: string; text: string }[] } }
+const { why } = Astro.props;
+---
+
+<section class="section edge-both bg-bg-brand-deep" aria-labelledby="why-heading">
+  <div class="container">
+    <SectionHeader id="why-heading" eyebrow={why.eyebrow} heading={why.heading} intro={why.intro} onBrand />
+    <ol class="mt-14 grid gap-10 md:grid-cols-3 md:gap-8" role="list">
+      {why.items.map((item, i) => (
+        <li class="pillar" data-reveal style={`--reveal-i:${i}`}>
+          <p class="pillar-word" aria-hidden="true">{item.name}</p>
+          <h3 class="mt-5 text-h3 font-bold text-fg-on-brand"><span class="sr-only">{item.name}: </span>{item.title}</h3>
+          <p class="mt-3 text-fg-on-brand-muted">{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pillar { border-block-start: 1px solid var(--line-on-brand); padding-block-start: 1.75rem; }
+  .pillar-word {
+    font-size: clamp(3rem, 2rem + 4vw, 5rem);
+    line-height: 0.9;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.045em;
+    color: var(--sky-300);
+  }
+  .pillar:nth-child(2) .pillar-word { color: var(--sky-200); }
+  .pillar:nth-child(3) .pillar-word { color: var(--sky-100); }
+</style>

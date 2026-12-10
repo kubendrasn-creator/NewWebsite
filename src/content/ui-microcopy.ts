@@ -26,7 +26,7 @@ export const uiMicrocopy = [
   'Send Message',
   'Transmitting Message...',
   'Message Received',
-  'Thank you for reaching out. Our engineering leadership will review your inquiry and connect with you within 24 hours.',
+  "Thank you for reaching out. We'll get back to you to arrange a call.",
   'Send Another Message',
   'Your Name',
   'Work Email',

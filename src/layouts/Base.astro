@@ -1,175 +1,149 @@
 ---
-// src/layouts/Base.astro - Multi-page Light Mode Only with ClientRouter
+// src/layouts/Base.astro
+// Light + dark themes (system default, sun/moon toggle), preview banner + noindex
+// while PUBLIC_PREVIEW is on, canonical/OG derived from the configured site.
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PreviewBanner from '../components/ui/PreviewBanner.astro';
+import { getCompany } from '../lib/content';
+import { IS_PREVIEW } from '../config/env';
+import { asset, url } from '../utils/url';
 import '../styles/global.css';
-import { url, asset, BASE_URL } from '../utils/url';
 
 interface Props {
   title?: string;
   description?: string;
   jsonLd?: object | object[];
+  /**
+   * Pages not yet rebuilt on the token system (Phase 2) render light-only and
+   * keep their fixed-header spacing.
+   */
+  legacy?: boolean;
 }
 
+const company = await getCompany();
 const {
-  title = 'Apt Infosoft – Engineering Software Built to Last',
-  description = 'Product engineering, custom application development, cloud SaaS, application modernization, testing, and business reporting & analytics for SMEs.',
+  title = `${company.name} — ${company.tagline}`,
+  description = company.metaDescription,
   jsonLd,
+  legacy = false,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, 'https://kubendrasn-creator.github.io').toString();
-const logoUrl = 'https://kubendrasn-creator.github.io/NewWebsite/logo.png';
-const ogImageUrl = new URL(asset('og-image.png'), 'https://kubendrasn-creator.github.io').toString();
+const site = Astro.site!;
+const canonicalUrl = new URL(Astro.url.pathname, site).toString();
+const ogImageUrl = new URL(asset('og-image.png'), site).toString();
 
 const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Apt Infosoft",
-  "url": "https://kubendrasn-creator.github.io/NewWebsite/",
-  "logo": logoUrl,
-  "email": "info@aptinfosoft.com",
-  "telephone": ["+1-678-389-2238", "+91-9902999224"],
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "4th Floor Vista Pixel, Vista Spaces, Jakkuru Layout",
-    "addressLocality": "Bengaluru",
-    "addressRegion": "Karnataka",
-    "postalCode": "560092",
-    "addressCountry": "IN"
-  }
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: company.name,
+  url: new URL(url('/'), site).toString(),
+  logo: new URL(asset('logo.png'), site).toString(),
+  foundingDate: String(company.founded),
+  email: company.emails[0]?.address,
+  telephone: company.phones.map((p) => p.tel),
+  sameAs: company.social.map((s) => s.url),
+  address: company.offices.map((o) => ({
+    '@type': 'PostalAddress',
+    streetAddress: o.lines.join(', '),
+    addressLocality: o.city,
+    postalCode: o.postalCode,
+    addressCountry: o.country === 'India' ? 'IN' : o.country,
+  })),
 };
 ---
 
-<!DOCTYPE html>
-<html lang="en" style="color-scheme: light;" data-direction="forward">
+<!doctype html>
+<html lang="en" data-theme-lock={legacy ? 'light' : undefined}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
+    {IS_PREVIEW && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
 
-    <!-- Favicons & Web Manifest -->
+    <!-- Theme + marker state before first paint (no flash). Re-applied on every
+         ClientRouter swap so the incoming document never renders in the wrong theme. -->
+    <script is:inline>
+      (function () {
+        function apply(doc) {
+          var d = doc.documentElement;
+          var t = d.getAttribute('data-theme-lock');
+          var m = false;
+          try {
+            if (!t) t = localStorage.getItem('apt-theme');
+            m = localStorage.getItem('apt-markers') === 'on';
+          } catch (e) {}
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          d.setAttribute('data-theme', t);
+          if (m) d.setAttribute('data-show-markers', '');
+          else d.removeAttribute('data-show-markers');
+          d.classList.add('js-reveal');
+        }
+        apply(document);
+        document.addEventListener('astro:before-swap', function (e) { apply(e.newDocument); });
+      })();
+    </script>
+
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1226" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
     <link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32x32.png')} />
-    <link rel="icon" type="image/png" sizes="16x16" href={asset('favicon-16x16.png')} />
     <link rel="apple-touch-icon" sizes="180x180" href={asset('apple-touch-icon.png')} />
     <link rel="manifest" href={asset('site.webmanifest')} />
-    <meta name="theme-color" content="#0088cc" />
 
-    <!-- Open Graph / Meta -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:site_name" content="Apt Infosoft" />
-
-    <!-- Twitter -->
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalUrl} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Font Family Plus Jakarta Sans (Variable 400-800, normal + italic) -->
     <link rel="preload" as="font" type="font/woff2" href={asset('fonts/plus-jakarta-sans-latin.woff2')} crossorigin />
     <style is:inline set:html={`
-      @font-face {
-        font-family: 'Plus Jakarta Sans';
-        font-style: normal;
-        font-weight: 400 800;
-        font-display: swap;
-        src: url('${asset('fonts/plus-jakarta-sans-latin.woff2')}') format('woff2');
-      }
-      @font-face {
-        font-family: 'Plus Jakarta Sans';
-        font-style: italic;
-        font-weight: 400 800;
-        font-display: swap;
-        src: url('${asset('fonts/plus-jakarta-sans-latin-italic.woff2')}') format('woff2');
-      }
-    `}></style>
+      @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400 800; font-display: swap;
+        src: url('${asset('fonts/plus-jakarta-sans-latin.woff2')}') format('woff2'); }
+      @font-face { font-family: 'Plus Jakarta Sans'; font-style: italic; font-weight: 400 800; font-display: swap;
+        src: url('${asset('fonts/plus-jakarta-sans-latin-italic.woff2')}') format('woff2'); }
+    `} />
 
-    <!-- Astro ClientRouter for View Transitions with fallback -->
     <ClientRouter fallback="animate" />
 
-    <!-- Direction determination for ~8° Slanted Transition Wipe -->
-    <script is:inline define:vars={{ BASE_URL }}>
-      (function() {
-        var navOrder = [
-          BASE_URL + '/',
-          BASE_URL + '/services/',
-          BASE_URL + '/why-apt/',
-          BASE_URL + '/about/',
-          BASE_URL + '/careers/',
-          BASE_URL + '/contact/'
-        ];
-
-        document.addEventListener('astro:before-preparation', function(event) {
-          var fromPath = window.location.pathname.replace(/\/$/, '') || '/';
-          var toPath = new URL(event.to).pathname.replace(/\/$/, '') || '/';
-
-          var fromIdx = -1;
-          var toIdx = -1;
-          for (var i = 0; i < navOrder.length; i++) {
-            var p = navOrder[i].replace(/\/$/, '');
-            if (fromPath === p || (p !== BASE_URL && fromPath.indexOf(p) === 0)) fromIdx = i;
-            if (toPath === p || (p !== BASE_URL && toPath.indexOf(p) === 0)) toIdx = i;
-          }
-
-          var direction = 'forward';
-          if (fromIdx !== -1 && toIdx !== -1) {
-            direction = toIdx < fromIdx ? 'back' : 'forward';
-          }
-          document.documentElement.setAttribute('data-direction', direction);
-        });
-      })();
-    </script>
-
-    <!-- Structured Data Organization JSON-LD -->
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
-
-    <!-- Page Specific JSON-LD Schema -->
-    {jsonLd && (
-      <script
-        type="application/ld+json"
-        set:html={JSON.stringify(Array.isArray(jsonLd) ? jsonLd : [jsonLd])}
-      />
-    )}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body class="bg-white text-[#003074] antialiased min-h-screen flex flex-col relative selection:bg-[#0088cc] selection:text-white">
-    
-    <!-- Scroll Progress Bar -->
-    <div id="scroll-progress-bar" aria-hidden="true"></div>
-
-    <!-- Accessible Skip Link -->
+  <body class="flex min-h-screen flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#0070a8] focus:text-white focus:rounded-xl focus:shadow-xl focus:outline-none font-bold text-xs uppercase tracking-wider"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2.5 focus:font-semibold focus:text-on-accent"
     >
       Skip to main content
     </a>
-
-    <!-- Polite Live Region for Route Change Announcements & Copy Feedback -->
-    <div id="a11y-route-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="a11y-toast" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- Persistent Header across transitions -->
+    {IS_PREVIEW && <PreviewBanner />}
     <Header />
 
-    <main id="main-content" class="flex-1" style="view-transition-name: main-content;">
+    <main id="main-content" class:list={['flex-1', legacy && 'legacy-main']} style="view-transition-name: main-content;">
       <slot />
     </main>
 
-    <!-- Footer -->
     <Footer />
 
-    <!-- Load Unified Motion & Lifecycle Engine -->
     <script>
+      import '../scripts/theme';
       import '../scripts/motion';
     </script>
   </body>
 </html>
+
+<style is:global>
+  /* Legacy pages were laid out under a fixed header; pull them up under the sticky one. */
+  .legacy-main { margin-top: calc(var(--header-h) * -1); }
+</style>

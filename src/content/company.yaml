@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# APT Infosoft — company facts (shown in header, footer, contact, structured data)
+#
+# HOW TO EDIT: change the text after the colon. Keep the indentation.
+# Anything written as  "[NEEDS INPUT: …]"  is a placeholder still waiting for
+# the owner. Replace the whole thing, brackets included, with the real value.
+# ─────────────────────────────────────────────────────────────────────────────
+company:
+  name: APT Infosoft                      # confirmed by owner
+  legalName: "[NEEDS INPUT: registered legal company name, e.g. APT Infosoft Pvt. Ltd.]"
+  tagline: Apt, Agile and Assured Solutions   # confirmed by owner
+  founded: 2016                           # confirmed by owner
+  metaDescription: >-
+    APT Infosoft designs, builds, modernizes and tests software for small and
+    mid-sized enterprises, with an onsite-offshore delivery model.
+
+  # Confirmed by owner
+  phones:
+    - region: United States
+      short: US
+      number: (+1) 678-389-2238
+      tel: "+16783892238"
+    - region: India
+      short: IN
+      number: +91-9902999224
+      tel: "+919902999224"
+
+  # Confirmed by owner
+  emails:
+    - label: General enquiries
+      address: info@aptinfosoft.com
+    - label: Sales
+      address: sales@aptinfosoft.com
+
+  # Confirmed by owner
+  offices:
+    - city: Bengaluru
+      country: India
+      lines:
+        - 4th Floor Vista Pixel, Vista Spaces
+        - Jakkuru Layout, Bengaluru, Karnataka
+      postalCode: "560092"
+
+  # Confirmed by owner
+  social:
+    - name: LinkedIn
+      url: https://in.linkedin.com/company/apt-infosoft-pvt-ltd
+
+  # Footer registration details — owner checklist item 2
+  legal:
+    cin: "[NEEDS INPUT: CIN, 21 characters]"
+    gstin: "[NEEDS INPUT: GSTIN, 15 characters]"
+    registeredOffice: "[NEEDS INPUT: registered office address, one line]"
+
+  # Engagement models — from the old site (owner checklist item 17 confirms they're current)
+  engagementModels:
+    - name: Time & Material
+      summary: >-
+        Resourced to your scope, skills and timeline, with the right people for
+        each role. We can also agree a single blended rate for all resources.
+      bestFor: Evolving scope
+    - name: Fixed Price
+      summary: >-
+        Full execution details agreed before kick-off, with deliverables at
+        agreed milestones. Scope changes are planned case by case.
+      bestFor: Clear requirements

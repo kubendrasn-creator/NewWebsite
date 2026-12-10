@@ -47,8 +47,8 @@ const FORBIDDEN_WORDS = [
   /\b500\+ clients\b/i,
   /\bhappy clients\b/i,
   /\baward-winning\b/i,
-  /\btestimonial\b/i,
-  /\bcase stud/i,
+  // testimonial / case-study SECTIONS are approved as owner placeholders (docs/REDESIGN-PLAN.md §4);
+  // their content stays "[NEEDS INPUT: …]" until supplied, so the words themselves are allowed.
   /\bmeet the team\b/i,
   /\bleadership team\b/i,
   /\bteam members\b/i,
@@ -87,7 +87,8 @@ function getAllHtmlFiles(dir) {
 const htmlFiles = getAllHtmlFiles(DIST_DIR);
 let violations = [];
 
-const ALLOWED_AZURE_CONTEXT = 'Windows Azure by Microsoft';
+// The old site names Azure as an example SaaS host; "Microsoft Azure" is the product's current name.
+const ALLOWED_AZURE_CONTEXTS = ['Windows Azure by Microsoft', 'cloud platforms such as Microsoft Azure'];
 const ALLOWED_AGILE_CONTEXTS = [
   'agile methodology for software development',
   'Apt • Agile • Assured',
@@ -123,7 +124,7 @@ for (const file of htmlFiles) {
     const start = Math.max(0, m.index - 40);
     const end = Math.min(visibleText.length, m.index + 60);
     const snippet = visibleText.slice(start, end);
-    if (!snippet.includes(ALLOWED_AZURE_CONTEXT)) {
+    if (!ALLOWED_AZURE_CONTEXTS.some((c) => snippet.includes(c))) {
       violations.push(`Unauthorized "Azure" usage in ${relPath}: "...${snippet}..."`);
     }
   }

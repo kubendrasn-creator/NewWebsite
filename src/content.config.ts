@@ -1,113 +1,119 @@
+// src/content.config.ts
+// The single content layer for the redesign (plan §4). Everything the owner may
+// edit lives in src/content/ as YAML or Markdown — never in components.
+//
+// Two kinds of content:
+//  (a) Draft copy written from confirmed facts → plain strings, status: draft
+//  (b) Things that would otherwise be invented → "[NEEDS INPUT: what, how long]"
 import { defineCollection, z } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 
-const services = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/services' }),
-  schema: z.object({
-    id: z.string(),
-    title: z.string(),
-    shortTitle: z.string(),
-    text: z.string(),
-    items: z.array(z.string()).default([]),
-    advantages: z.array(z.string()).default([]),
-    order: z.number(),
-    icon: z.string(),
-  }),
-});
+const cta = z.object({ label: z.string(), href: z.string() });
+const status = z.enum(['draft', 'approved']).default('draft');
 
-const pillars = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/pillars' }),
+const company = defineCollection({
+  loader: file('src/content/company.yaml'),
   schema: z.object({
-    id: z.string(),
     name: z.string(),
-    text: z.string(),
-    image: z.string(),
-    order: z.number(),
+    legalName: z.string(),
+    tagline: z.string(),
+    founded: z.number().int(),
+    metaDescription: z.string(),
+    phones: z.array(z.object({ region: z.string(), short: z.string(), number: z.string(), tel: z.string() })),
+    emails: z.array(z.object({ label: z.string(), address: z.string().email() })),
+    offices: z.array(z.object({ city: z.string(), country: z.string(), lines: z.array(z.string()), postalCode: z.string() })),
+    social: z.array(z.object({ name: z.string(), url: z.string().url() })),
+    legal: z.object({ cin: z.string(), gstin: z.string(), registeredOffice: z.string() }),
+    engagementModels: z.array(z.object({ name: z.string(), summary: z.string(), bestFor: z.string() })),
   }),
 });
 
-const whyApt = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/why-apt' }),
+const home = defineCollection({
+  loader: file('src/content/home.yaml'),
   schema: z.object({
-    id: z.string(),
-    title: z.string(),
-    pageTitle: z.string(),
-    slug: z.string(),
-    cardText: z.string(),
-    intro: z.string().optional(),
-    body: z.string().optional(),
-    models: z.array(z.object({
-      name: z.string(),
-      description: z.string(),
-    })).optional(),
-    order: z.number(),
-  }),
-});
-
-const audience = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/audience' }),
-  schema: z.object({
-    id: z.string(),
-    letter: z.string(),
-    text: z.string(),
-    matchedServices: z.array(z.string()),
-    order: z.number(),
-  }),
-});
-
-const careers = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/careers' }),
-  schema: z.object({
-    id: z.string(),
-    title: z.string(),
-    status: z.string(),
-    order: z.number(),
-  }),
-});
-
-const site = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/site' }),
-  schema: z.object({
-    siteName: z.string(),
-    nav: z.array(z.object({
-      name: z.string(),
-      href: z.string(),
-      children: z.array(z.object({
-        name: z.string(),
-        href: z.string(),
-      })).optional(),
-    })),
+    status,
+    meta: z.object({ title: z.string(), description: z.string() }),
     hero: z.object({
+      eyebrow: z.string(),
       headline: z.string(),
-      subtext: z.string(),
-      primaryCTA: z.string(),
-      primaryCTALink: z.string(),
-      secondaryCTA: z.string(),
-      secondaryCTALink: z.string(),
+      emphasis: z.string(),
+      subhead: z.string(),
+      primary: cta,
+      secondary: cta,
     }),
-    about: z.object({
+    proof: z.object({
+      logosLabel: z.string(),
+      logos: z.array(z.object({ name: z.string(), src: z.string().optional() })),
+      stats: z.array(z.object({ value: z.string(), label: z.string() })),
+    }),
+    services: z.object({ eyebrow: z.string(), heading: z.string(), intro: z.string() }),
+    why: z.object({
       eyebrow: z.string(),
       heading: z.string(),
-      p1: z.string(),
-      p2: z.string(),
-      audienceHeading: z.string(),
+      intro: z.string(),
+      items: z.array(z.object({ name: z.string(), title: z.string(), text: z.string() })),
     }),
-    contact: z.object({
-      usPhone: z.string(),
-      indPhone: z.string(),
-      generalEmail: z.string(),
-      salesEmail: z.string(),
-      indiaAddress: z.string(),
-      arcCaption: z.string(),
+    process: z.object({
+      eyebrow: z.string(),
+      heading: z.string(),
+      intro: z.string(),
+      steps: z.array(z.object({ name: z.string(), text: z.string(), deliverable: z.string() })),
+      link: cta,
     }),
+    industries: z.object({
+      eyebrow: z.string(),
+      heading: z.string(),
+      intro: z.string(),
+      items: z.array(z.object({ name: z.string(), text: z.string() })),
+    }),
+    tech: z.object({
+      eyebrow: z.string(),
+      heading: z.string(),
+      intro: z.string(),
+      groups: z.array(z.object({ name: z.string(), items: z.array(z.string()) })),
+    }),
+    work: z.object({
+      eyebrow: z.string(),
+      heading: z.string(),
+      intro: z.string(),
+      items: z.array(
+        z.object({
+          title: z.string(),
+          client: z.string(),
+          industry: z.string(),
+          service: z.string(),
+          metric: z.object({ value: z.string(), label: z.string() }),
+          image: z.string(),
+        }),
+      ),
+    }),
+    testimonials: z.object({
+      eyebrow: z.string(),
+      items: z.array(z.object({ quote: z.string(), name: z.string(), role: z.string(), company: z.string() })),
+    }),
+    cta: z.object({ heading: z.string(), text: z.string(), primary: cta }),
   }),
 });
 
-export const collections = {
-  services,
-  pillars,
-  whyApt,
-  audience,
-  careers,
-  site,
-};
+const services = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/services' }),
+  schema: z.object({
+    status,
+    order: z.number().int(),
+    title: z.string(),
+    shortTitle: z.string(),
+    featured: z.boolean().default(false),
+    outcome: z.string(),
+    summary: z.string(),
+    challenges: z.array(z.string()).min(1),
+    deliverables: z.array(z.object({ title: z.string(), text: z.string() })).min(1),
+    tech: z.array(z.string()).default([]),
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    relatedWork: z
+      .object({ title: z.string(), metric: z.object({ value: z.string(), label: z.string() }), industry: z.string() })
+      .optional(),
+    meta: z.object({ title: z.string(), description: z.string() }),
+  }),
+});
+
+export const collections = { company, home, services };

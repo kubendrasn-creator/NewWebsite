@@ -1,0 +1,186 @@
+---
+// home/Hero.astro — positioning headline + one primary CTA (plan §3.2 #1).
+// Signature: the swash "i" on an 8°-slanted brand panel; the emphasis word gets
+// the Swash Line underline. Intro plays once per session; reduced motion = static.
+import { url } from '../../utils/url';
+import { TRACED_I_DOT, TRACED_I_STEM, TRACED_I_VIEWBOX, SWASH_UNDERLINE } from '../../brand/swash';
+
+interface Props {
+  hero: {
+    eyebrow: string;
+    headline: string;
+    emphasis: string;
+    subhead: string;
+    primary: { label: string; href: string };
+    secondary: { label: string; href: string };
+  };
+}
+const { hero } = Astro.props;
+
+const words = hero.headline.split(/\s+/);
+const isEmphasis = (w: string) => w.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase() === hero.emphasis.toLowerCase();
+// Split trailing punctuation so it can be optically kerned against the heavy glyphs.
+const split = (w: string) => {
+  const m = w.match(/^(.*?)([.,!?]*)$/)!;
+  return { core: m[1], punct: m[2] };
+};
+const href = (h: string) => (h.startsWith('#') ? h : url(h));
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <script is:inline>
+    (function () {
+      try {
+        if (sessionStorage.getItem('apt-hero-intro') !== '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          sessionStorage.setItem('apt-hero-intro', '1');
+          var d = document.documentElement;
+          d.classList.add('hero-intro');
+          setTimeout(function () { d.classList.remove('hero-intro'); }, 1800);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <div class="hero-panel" aria-hidden="true">
+    <div class="hero-light"></div>
+    <svg class="hero-mark" viewBox={TRACED_I_VIEWBOX}>
+      <path class="hero-stem" d={TRACED_I_STEM} pathLength="1" />
+      <path class="hero-dot" d={TRACED_I_DOT} />
+    </svg>
+  </div>
+
+  <div class="container relative">
+    <div class="hero-copy">
+      <p class="eyebrow hero-rise" style="--d:0">{hero.eyebrow}</p>
+      <h1 id="hero-heading" class="hero-title mt-6">
+        {words.map((w, i) => (
+          <>
+            <span class="word-mask"><span class="word" style={`--d:${i + 1}`}>
+              {isEmphasis(w) ? (
+                <span class="emphasis"><em>{split(w).core}</em><svg class="emphasis-swash" viewBox="0 0 200 16" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d={SWASH_UNDERLINE} pathLength="1" /></svg></span>
+              ) : split(w).core}{split(w).punct && <span class="punct">{split(w).punct}</span>}
+            </span></span>{' '}
+          </>
+        ))}
+      </h1>
+      <p class="hero-sub hero-rise mt-6 text-lead text-fg-muted" style={`--d:${words.length + 1}`}>{hero.subhead}</p>
+      <div class="hero-rise mt-9 flex flex-wrap items-center gap-3" style={`--d:${words.length + 2}`}>
+        <a href={href(hero.primary.href)} class="btn btn-solid">
+          {hero.primary.label}<span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href={href(hero.secondary.href)} class="btn btn-ghost">{hero.secondary.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-block-size: min(calc(100svh - var(--header-h) - 40px), 880px);
+    padding-block: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .hero-copy { position: relative; z-index: 1; max-inline-size: 46rem; }
+  .hero-title {
+    font-size: var(--text-display);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    font-weight: 780;
+  }
+  .hero-sub { max-inline-size: 40rem; }
+
+  .word-mask { display: inline-block; overflow: clip; overflow-clip-margin: 0.2em; vertical-align: bottom; padding-block-end: 0.08em; }
+  .word { display: inline-block; }
+  .emphasis { position: relative; display: inline-block; }
+  .emphasis em { font-style: italic; color: var(--accent-display); }
+  .punct { margin-inline-start: -0.06em; }
+  .emphasis + .punct { margin-inline-start: 0.01em; }
+  .emphasis-swash { position: absolute; inset-inline: 0 8%; inset-block-end: -0.12em; block-size: 0.22em; overflow: visible; }
+  .emphasis-swash path { stroke: var(--spark); stroke-width: 3.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+  /* Slanted brand panel carrying the swash "i" */
+  .hero-panel {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(42vw, 680px);
+    background: var(--bg-brand);
+    clip-path: polygon(calc(tan(var(--slant)) * 100vh) 0, 100% 0, 100% 100%, 0 100%);
+    overflow: hidden;
+  }
+  .hero-light {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--lx, 70%) var(--ly, 30%), color-mix(in oklch, var(--spark) 22%, transparent), transparent 70%);
+    opacity: var(--lo, 0.55);
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .hero-mark { position: absolute; inset-block: 8%; inset-inline-start: 50%; block-size: 84%; translate: -42% 0; overflow: visible; }
+  .hero-stem { fill: var(--fg-on-brand); stroke: var(--fg-on-brand); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .hero-dot { fill: var(--spark); transform-box: fill-box; transform-origin: center; }
+
+  @media (max-width: 1023.98px) {
+    .hero { align-items: flex-end; min-block-size: auto; padding-block-start: clamp(5rem, 22vw, 8rem); }
+    .hero-panel { inline-size: 100%; block-size: 46%; inset-block: 0 auto; clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); opacity: 0.12; background: var(--accent-display); }
+    .hero-mark { block-size: 120%; inset-block: -8% auto; inset-inline-start: auto; inset-inline-end: -8%; translate: 0 0; }
+    .hero-dot { fill: var(--accent-display); }
+    .hero-stem { fill: var(--accent-display); stroke: none; }
+  }
+  @media (min-width: 1024px) {
+    .hero-copy { max-inline-size: min(46rem, 56vw); }
+  }
+
+  /* Intro (once per session) */
+  @keyframes rise { from { transform: translateY(105%); } }
+  @keyframes fade-rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes panel-in { from { transform: translateX(18%); opacity: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @keyframes fill-in { from { fill-opacity: 0; } }
+  @keyframes dot-drop { 0% { transform: translateY(-36px) scale(0.9); opacity: 0; } 70% { transform: translateY(3px) scale(1.04); opacity: 1; } 100% { transform: none; } }
+
+  :global(html.hero-intro) .word { animation: rise 640ms var(--ease-out) both; animation-delay: calc(var(--d) * 55ms); }
+  :global(html.hero-intro) .hero-rise { animation: fade-rise 640ms var(--ease-out) both; animation-delay: calc(var(--d) * 55ms + 80ms); }
+  :global(html.hero-intro) .hero-panel { animation: panel-in 760ms var(--ease-out) 60ms both; }
+  :global(html.hero-intro) .hero-stem { animation: draw 900ms var(--ease-in-out) 300ms both, fill-in 400ms ease 1000ms both; }
+  :global(html.hero-intro) .hero-dot { animation: dot-drop 560ms var(--ease-out) 1050ms both; }
+  :global(html.hero-intro) .emphasis-swash path { animation: draw 700ms var(--ease-out) 900ms both; }
+</style>
+
+<script>
+  // Optional, very subtle spark light that follows a precise pointer over the panel.
+  let cleanup: (() => void) | null = null;
+  function initHeroLight() {
+    cleanup?.();
+    cleanup = null;
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const panel = hero?.querySelector<HTMLElement>('.hero-panel');
+    if (!hero || !panel) return;
+    if (!matchMedia('(pointer: fine) and (min-width: 1024px)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = panel.getBoundingClientRect();
+        panel.style.setProperty('--lx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        panel.style.setProperty('--ly', `${((e.clientY - r.top) / r.height) * 100}%`);
+        panel.style.setProperty('--lo', '0.9');
+      });
+    };
+    const onLeave = () => panel.style.setProperty('--lo', '0.55');
+    hero.addEventListener('pointermove', onMove, { passive: true });
+    hero.addEventListener('pointerleave', onLeave);
+    cleanup = () => {
+      cancelAnimationFrame(raf);
+      hero.removeEventListener('pointermove', onMove);
+      hero.removeEventListener('pointerleave', onLeave);
+    };
+  }
+  document.addEventListener('astro:page-load', initHeroLight);
+  document.addEventListener('astro:before-swap', () => { cleanup?.(); cleanup = null; });
+</script>

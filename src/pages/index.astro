@@ -1,47 +1,31 @@
 ---
-// src/pages/index.astro
-// Home Order: Hero; Modernization Spotlight; Apt/Agile/Assured; Scene B (4 beats);
-// Services Bento; SDLC Stepper; Engagement Plans + Fit Finder; Statement + Values; CTA Band.
+// src/pages/index.astro — Home (plan §3.2). All copy lives in src/content/home.yaml.
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import ModernizationSpotlight from '../components/ModernizationSpotlight.astro';
-import PillarsScrollStory from '../components/PillarsScrollStory.astro';
-import MotionScrollStory from '../components/MotionScrollStory.astro';
-import ServicesIndex from '../components/ServicesIndex.astro';
-import SdlcStepper from '../components/SdlcStepper.astro';
-import EngagementFitSection from '../components/EngagementFitSection.astro';
-import StatementValuesSection from '../components/StatementValuesSection.astro';
+import Hero from '../components/home/Hero.astro';
+import ProofStrip from '../components/home/ProofStrip.astro';
+import ServicesBento from '../components/home/ServicesBento.astro';
+import WhyApt from '../components/home/WhyApt.astro';
+import Process from '../components/home/Process.astro';
+import Industries from '../components/home/Industries.astro';
+import TechStack from '../components/home/TechStack.astro';
+import Work from '../components/home/Work.astro';
+import Testimonials from '../components/home/Testimonials.astro';
 import CTABand from '../components/CTABand.astro';
+import { getHome, getServices } from '../lib/content';
+
+const home = await getHome();
+const services = await getServices();
 ---
 
-<Base
-  title="Apt Infosoft – Engineering Software Built to Last"
-  description="Our Vision is to help small and mid-sized enterprises reap the benefits of modern technology and globalization."
->
-  <!-- 1. Hero with Scene A 8s Pure SVG Loop -->
-  <Hero />
-
-  <!-- 2. Modernization Spotlight (Before/After Comparison) -->
-  <ModernizationSpotlight />
-
-  <!-- 3. Apt / Agile / Assured -->
-  <PillarsScrollStory />
-
-  <!-- 4. Scene B Scroll Story (4 Beats) -->
-  <MotionScrollStory />
-
-  <!-- 5. Services Index -->
-  <ServicesIndex />
-
-  <!-- 6. SDLC Stepper -->
-  <SdlcStepper />
-
-  <!-- 7. Engagement Plans + Fit Finder -->
-  <EngagementFitSection />
-
-  <!-- 8. Statement + Values -->
-  <StatementValuesSection />
-
-  <!-- 9. Action CTA Band -->
-  <CTABand />
+<Base title={home.meta.title} description={home.meta.description}>
+  <Hero hero={home.hero} />
+  <ProofStrip proof={home.proof} />
+  <ServicesBento intro={home.services} services={services} />
+  <WhyApt why={home.why} />
+  <Process process={home.process} />
+  <Industries industries={home.industries} />
+  <TechStack tech={home.tech} />
+  <Work work={home.work} />
+  <Testimonials testimonials={home.testimonials} />
+  <CTABand heading={home.cta.heading} text={home.cta.text} primary={home.cta.primary} />
 </Base>

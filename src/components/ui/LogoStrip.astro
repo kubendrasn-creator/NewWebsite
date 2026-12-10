@@ -1,0 +1,39 @@
+---
+// LogoStrip.astro — client logos. Until the owner supplies logos they have
+// permission to show, each slot is a neutral "Client logo" tile (never a real brand).
+import { isPlaceholder, placeholderHint } from '../../lib/placeholder';
+import { asset } from '../../utils/url';
+interface Props { label: string; logos: { name: string; src?: string }[] }
+const { label, logos } = Astro.props;
+---
+
+<div class="logo-strip">
+  <p class="text-small font-semibold text-fg-subtle">{label}</p>
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" role="list">
+    {logos.map((logo) =>
+      logo.src && !isPlaceholder(logo.name) ? (
+        <li class="logo-tile"><img src={asset(logo.src)} alt={logo.name} class="max-h-8 w-auto" loading="lazy" /></li>
+      ) : (
+        <li class="logo-tile ph" data-placeholder={placeholderHint(logo.name)}>
+          <span class="flex flex-col items-center gap-1.5">
+            <span class="text-small font-semibold tracking-wide">Client logo</span>
+            <span class="ph-marker-tag">Needs input</span>
+          </span>
+          <span class="sr-only">Placeholder: {placeholderHint(logo.name)}</span>
+        </li>
+      ),
+    )}
+  </ul>
+</div>
+
+<style>
+  .logo-tile {
+    display: grid;
+    place-items: center;
+    block-size: 72px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--line-strong);
+    background: var(--bg-sunken);
+    color: var(--fg-subtle);
+  }
+</style>

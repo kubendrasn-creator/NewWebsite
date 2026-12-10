@@ -121,7 +121,7 @@ export const siteContent = {
       id: 'apt',
       name: 'Apt',
       eyebrow: '01 / Tailored Precision',
-      description: 'No two businesses are alike. What is suitable for others may not be true for you. Apt InfoSoft believes in working closely with you to design solutions that are suitable, appropriate and relevant for your business needs.',
+      description: 'No two businesses are alike. What is suitable for others may not be true for you. APT Infosoft believes in working closely with you to design solutions that are suitable, appropriate and relevant for your business needs.',
       image: '1.jpg',
     },
     {
@@ -199,7 +199,7 @@ export const siteContent = {
       bulletPoints: [
         'Modern cloud-native platform re-architecture',
         'Significantly lower maintenance cost and technical debt',
-        'Business continuity with zero service disruption',
+        'Migration with minimal disruption',
       ],
       iconType: 'modernization',
     },
@@ -214,7 +214,7 @@ export const siteContent = {
       fullDescription: 'We undertake robust product functionality, security, and performance testing through a combination of manual and automated processes to ensure a high level of quality assurance.',
       bulletPoints: [
         'Robust product functionality testing',
-        'Application security and compliance verification',
+        'Application security testing',
         'Performance testing and automated regression suites',
       ],
       iconType: 'testing',
@@ -268,8 +268,8 @@ export const siteContent = {
     {
       id: 'reliability-and-scalability',
       title: 'Reliability and Scalability',
-      shortDescription: "Right technical talent to perform the right job is Apt-e-Soft's promise. Rely on us to provide you the right talent and a critical mass of high skilled technical manpower when needed.",
-      fullDescription: "Right technical talent to perform the right job is Apt-e-Soft's promise. Rely on us to provide you the right talent and a critical mass of high skilled technical manpower when needed. Our technology expertise and the industry domain knowledge are the key factors that fulfil your business objectives. We work with you closely to assimilate your business objectives and technology requirements so that we provide you the right solution by leveraging the incredibly large talent pool at our disposal. Our global delivery model is built to address both the depth and scale depending on your specific needs. So choosing Apt-e-soft is the apt thing to do for you.",
+      shortDescription: "Right technical talent to perform the right job is APT Infosoft's promise. Rely on us to provide you the right talent and a critical mass of high skilled technical manpower when needed.",
+      fullDescription: "Right technical talent to perform the right job is APT Infosoft's promise. Rely on us to provide you the right talent and a critical mass of high skilled technical manpower when needed. Our technology expertise and the industry domain knowledge are the key factors that fulfil your business objectives. We work with you closely to assimilate your business objectives and technology requirements so that we provide you the right solution by leveraging the incredibly large talent pool at our disposal. Our global delivery model is built to address both the depth and scale depending on your specific needs. So choosing APT Infosoft is the apt thing to do for you.",
     },
     {
       id: 'efficiency',
@@ -282,8 +282,8 @@ export const siteContent = {
     eyebrow: 'Know The Reasons Behind Our Success',
     title: 'Driving Efficiency through Globalization',
     paragraphs: [
-      'Apt InfoSoft focuses on providing high quality, reliable, world-class software development services for small and mid-sized enterprises (SME) leveraging the power of modern technology like cloud based services, along with the talent and cost-advantage of an off-shore delivery model. This helps companies significantly reduce their product ownership and maintenance costs giving them a competitive edge in the market.',
-      'Our Vision is to help small and mid-sized enterprises reap the benefits of modern technology and globalization. We understand that the business dynamics of SMEs are different from large enterprises. Business processes and technology solutions offered for big enterprises rarely suit the needs of SMEs. We at Apt InfoSoft work with you to chalk out a process, budget and timeline to suit the scale of your software development needs and help you achieve your product/application development goals in a cost-competitive manner.',
+      'APT Infosoft focuses on providing high quality, reliable, world-class software development services for small and mid-sized enterprises (SME) leveraging the power of modern technology like cloud based services, along with the talent and cost-advantage of an off-shore delivery model. This helps companies significantly reduce their product ownership and maintenance costs giving them a competitive edge in the market.',
+      'Our Vision is to help small and mid-sized enterprises reap the benefits of modern technology and globalization. We understand that the business dynamics of SMEs are different from large enterprises. Business processes and technology solutions offered for big enterprises rarely suit the needs of SMEs. We at APT Infosoft work with you to chalk out a process, budget and timeline to suit the scale of your software development needs and help you achieve your product/application development goals in a cost-competitive manner.',
     ],
     audienceHeading: 'Who can benefit from our engagement?',
     audienceItems: [

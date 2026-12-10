@@ -1,0 +1,78 @@
+---
+// home/Process.astro — 4 numbered stages, each with a named deliverable, threaded by
+// the Swash Line (pattern: 10Clouds 4-stage + deliverable; Linear numbered flow).
+import SectionHeader from '../ui/SectionHeader.astro';
+import Placeholder from '../ui/Placeholder.astro';
+import { url } from '../../utils/url';
+interface Props {
+  process: {
+    eyebrow: string; heading: string; intro: string;
+    steps: { name: string; text: string; deliverable: string }[];
+    link: { label: string; href: string };
+  };
+}
+const { process } = Astro.props;
+---
+
+<section id="process" class="section" aria-labelledby="process-heading">
+  <div class="container">
+    <SectionHeader id="process-heading" eyebrow={process.eyebrow} heading={process.heading} intro={process.intro} />
+    <div class="relative mt-14">
+      <svg class="process-line swash-draw" viewBox="0 0 1000 40" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M 12,30 C 180,34 300,10 500,10 C 700,10 820,6 988,20" />
+      </svg>
+      <ol class="grid gap-6 md:grid-cols-2 lg:grid-cols-4" role="list">
+        {process.steps.map((step, i) => (
+          <li class="step" data-reveal style={`--reveal-i:${i}`}>
+            <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-6 text-h3 font-bold text-fg"><span class="sr-only">Step {i + 1}: </span>{step.name}</h3>
+            <p class="mt-2 text-fg-muted">{step.text}</p>
+            <div class="deliverable mt-6">
+              <p class="text-micro font-semibold uppercase tracking-[0.12em] text-fg-subtle">You receive</p>
+              <Placeholder as="p" value={step.deliverable} class="mt-2 text-small font-medium text-fg" words={9} wordsPerLine={6} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <a href={url(process.link.href)} class="link mt-10 inline-block">{process.link.label} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .process-line { display: none; }
+  @media (min-width: 1024px) {
+    .process-line { display: block; position: absolute; inset-inline: 0; inset-block-start: 2px; block-size: 40px; inline-size: 100%; }
+    .process-line path { stroke: var(--line-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  }
+  .step { position: relative; display: flex; flex-direction: column; }
+  .step-num {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: 52px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--accent);
+    transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  }
+  /* Active state = spark (hover/focus within the step) */
+  .step:hover .step-num { border-color: var(--spark); color: var(--fg); }
+  .step:hover .step-num::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-end: -3px;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 60% 0 60% 60%;
+    rotate: -45deg;
+    background: var(--spark);
+  }
+  .deliverable { margin-block-start: auto; padding: 1rem; border-radius: var(--radius-md); background: var(--bg-alt); border: 1px solid var(--line); }
+</style>
