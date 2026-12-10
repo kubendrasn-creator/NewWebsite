@@ -1,6 +1,7 @@
 ---
 // src/components/Header.astro
-// Sticky header with transition:persist, unified .container, and primary button token.
+// Solid white header, 72px shrinking to 64px after 40px scroll, hairline bottom.
+// Nav links with sliding 2px underline on hover; one primary button "Contact Us"; unaltered logo.
 import { url, asset } from '../utils/url';
 
 const logoSrc = asset('logo.png');
@@ -11,7 +12,6 @@ const navItems = [
   { name: 'Why Apt',    path: '/why-apt'  },
   { name: 'About',      path: '/about'    },
   { name: 'Careers',    path: '/careers'  },
-  { name: 'Contact Us', path: '/contact'  },
 ];
 ---
 
@@ -21,7 +21,7 @@ const navItems = [
   transition:persist
 >
   <div class="container">
-    <div class="flex items-center justify-between h-20">
+    <div class="header-row flex items-center justify-between">
 
       <!-- Brand Logo (view-transition-name: brand-logo) -->
       <a
@@ -36,7 +36,7 @@ const navItems = [
           alt="Apt Infosoft"
           width="210"
           height="48"
-          class="h-9 w-auto object-contain max-w-[200px]"
+          class="h-8 sm:h-9 w-auto object-contain max-w-[200px]"
           loading="eager"
           decoding="async"
         />
@@ -44,7 +44,7 @@ const navItems = [
 
       <!-- Desktop Route Navigation -->
       <nav
-        class="hidden md:flex items-center gap-1"
+        class="hidden md:flex items-center gap-2"
         aria-label="Main navigation"
       >
         {navItems.map((item) => {
@@ -56,10 +56,8 @@ const navItems = [
               href={itemUrl}
               data-astro-prefetch="viewport"
               aria-current={isActive ? 'page' : undefined}
-              class={`nav-anchor-link px-3.5 py-2 rounded-full text-base font-semibold transition-colors ${
-                isActive
-                  ? 'bg-[#eef7fd] text-[#0070a8]'
-                  : 'text-[#003074] hover:text-[#0070a8]'
+              class={`nav-anchor-link px-3 py-2 text-base font-semibold transition-colors ${
+                isActive ? 'text-[#0070a8]' : 'text-[#003074] hover:text-[#0070a8]'
               }`}
             >
               {item.name}
@@ -68,25 +66,25 @@ const navItems = [
         })}
       </nav>
 
-      <!-- Desktop Actions (Contact CTA) -->
+      <!-- Desktop Primary CTA: Contact Us -->
       <div class="hidden sm:flex items-center">
         <a
           href={url('/contact')}
           data-astro-prefetch="viewport"
-          class="btn-primary"
+          class="btn-primary !py-2.5 !px-5"
         >
-          Talk to Us
+          Contact Us
         </a>
       </div>
 
-      <!-- Mobile Actions (Contact Button + Hamburger Menu Toggle) -->
+      <!-- Mobile Actions (Contact Us Button + Hamburger Menu Toggle) -->
       <div class="flex md:hidden items-center gap-2">
         <a
           href={url('/contact')}
           data-astro-prefetch="viewport"
-          class="btn-primary !py-2.5 !px-4"
+          class="btn-primary !py-2 !px-4"
         >
-          Contact
+          Contact Us
         </a>
 
         <button
@@ -124,9 +122,7 @@ const navItems = [
           data-astro-prefetch="viewport"
           aria-current={isActive ? 'page' : undefined}
           class={`mobile-nav-link flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-            isActive
-              ? 'bg-[#eef7fd] text-[#0070a8]'
-              : 'text-[#003074] hover:bg-[#eef7fd]'
+            isActive ? 'bg-[#eef7fd] text-[#0070a8]' : 'text-[#003074] hover:bg-[#eef7fd]'
           }`}
         >
           <span>{item.name}</span>
@@ -141,7 +137,7 @@ const navItems = [
         data-astro-prefetch="viewport"
         class="btn-primary w-full"
       >
-        Talk to Us
+        Contact Us
       </a>
     </div>
   </div>
@@ -198,21 +194,15 @@ const navItems = [
     desktopLinks.forEach((link) => {
       const href = link.getAttribute('href') || '';
       const linkPath = href.replace(/\/$/, '') || '/';
-      const isHome = linkPath.endsWith('/NewWebsite') || linkPath === '/';
-      let isActive = false;
-      if (isHome) {
-        isActive = currentPath === linkPath || currentPath === `${linkPath}/`;
-      } else {
-        isActive = currentPath === linkPath || currentPath.startsWith(linkPath + '/');
-      }
+      const isActive = currentPath === linkPath || currentPath.startsWith(linkPath + '/');
 
       if (isActive) {
         link.setAttribute('aria-current', 'page');
-        link.classList.add('bg-[#eef7fd]', 'text-[#0070a8]');
+        link.classList.add('text-[#0070a8]');
         link.classList.remove('text-[#003074]');
       } else {
         link.removeAttribute('aria-current');
-        link.classList.remove('bg-[#eef7fd]', 'text-[#0070a8]');
+        link.classList.remove('text-[#0070a8]');
         link.classList.add('text-[#003074]');
       }
     });
@@ -221,13 +211,7 @@ const navItems = [
     mobileLinks.forEach((link) => {
       const href = link.getAttribute('href') || '';
       const linkPath = href.replace(/\/$/, '') || '/';
-      const isHome = linkPath.endsWith('/NewWebsite') || linkPath === '/';
-      let isActive = false;
-      if (isHome) {
-        isActive = currentPath === linkPath || currentPath === `${linkPath}/`;
-      } else {
-        isActive = currentPath === linkPath || currentPath.startsWith(linkPath + '/');
-      }
+      const isActive = currentPath === linkPath || currentPath.startsWith(linkPath + '/');
 
       if (isActive) {
         link.setAttribute('aria-current', 'page');

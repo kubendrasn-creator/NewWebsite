@@ -1,21 +1,35 @@
 ---
 // src/components/StatementValuesSection.astro
-// Full-bleed #0070a8 band, white text, very large type.
-// Word highlight from >=4.5:1 dim white to 100% white, reaching 100% by the time the block is centered.
+// Full-bleed #0070a8 band with slanted top edge.
+// Scroll-fill from >=3:1 dim (#d6ecf7) to 100% white, with 6% opacity traced "i" watermark on the right.
 const statement = 'Trust is our biggest asset and it is the cornerstone of our business success.';
 const words = statement.split(' ');
+
+const TRACED_I_DOT =
+  'M 367.0,177.0 C 363.5,173.3 361.7,176.2 366.0,169.0 C 370.3,161.8 384.6,139.6 392.6,133.9 C 400.6,128.2 408.6,130.8 414.0,135.0 C 419.4,139.2 429.5,149.7 425.0,159.0 C 420.5,168.3 396.7,188.0 387.0,191.0 C 377.3,194.0 370.5,180.7 367.0,177.0 Z';
+const TRACED_I_STEM =
+  'M 243.0,333.0 C 243.0,333.0 162.3,398.2 144.0,411.0 C 125.7,423.8 133.0,410.0 133.0,410.0 C 133.0,410.0 171.7,368.2 192.0,351.0 C 212.3,333.8 239.8,316.5 255.0,307.0 C 270.2,297.5 268.7,295.5 283.0,294.0 C 297.3,292.5 341.0,298.0 341.0,298.0 C 341.0,298.0 186.7,475.0 153.0,516.0 C 119.3,557.0 139.0,544.0 139.0,544.0 C 139.0,544.0 140.0,562.3 158.0,557.0 C 176.0,551.7 210.3,537.3 247.0,512.0 C 283.7,486.7 378.0,405.0 378.0,405.0 L 382.0,413.0 C 382.0,413.0 319.7,473.0 292.5,496.0 C 265.3,519.0 244.6,537.6 219.0,551.0 C 193.4,564.4 154.2,572.4 138.7,576.1 C 123.2,579.8 130.1,579.9 126.0,573.0 C 121.9,566.1 113.4,548.7 114.0,535.0 C 114.6,521.3 121.2,508.8 129.7,490.6 C 138.2,472.4 146.1,452.3 165.0,426.0 C 183.9,399.7 243.0,333.0 243.0,333.0 Z';
 ---
 
 <section
   id="statement-values"
-  class="section-band bg-[#0070a8] text-white"
+  class="band band-slant-top text-white relative overflow-hidden"
+  style="--band-bg: #0070a8;"
   aria-label="Core Trust Statement"
 >
-  <div class="container">
+  <!-- 6% opacity cropped traced "i" watermark on the right -->
+  <div class="hidden md:block absolute right-[-4%] top-1/2 -translate-y-1/2 h-[115%] pointer-events-none" aria-hidden="true">
+    <svg viewBox="80 90 380 530" class="h-full w-auto" xmlns="http://www.w3.org/2000/svg">
+      <path d={TRACED_I_STEM} fill="rgba(255, 255, 255, 0.06)" />
+      <path d={TRACED_I_DOT} fill="rgba(255, 255, 255, 0.06)" />
+    </svg>
+  </div>
+
+  <div class="container relative z-10">
     <p
       id="statement-quote"
-      class="max-w-[26ch] text-white font-semibold tracking-[-0.025em]"
-      style="font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1;"
+      class="max-w-[24ch] text-white font-semibold tracking-[-0.025em]"
+      style="font-size: clamp(2rem, 4.2vw, 3.75rem); line-height: 1.08;"
     >
       {words.map((word, idx) => (
         <>
@@ -33,9 +47,8 @@ const words = statement.split(' ');
 </section>
 
 <style>
-  /* Dim state: #eef7fd (~4.99:1 on #0070a8, >= 4.5:1) -> Lit state: #ffffff (5.41:1) */
   .statement-word {
-    color: #e6f3fb;
+    color: #d6ecf7;
   }
   .statement-word.is-lit {
     color: #ffffff;
@@ -46,10 +59,6 @@ const words = statement.split(' ');
       color: #ffffff !important;
       transition: none;
     }
-  }
-  :global(html[data-motion="paused"]) .statement-word {
-    color: #ffffff !important;
-    transition: none;
   }
 </style>
 
@@ -67,14 +76,9 @@ const words = statement.split(' ');
     if (!section || !words.length) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isPaused = () =>
-      prefersReduced || document.documentElement.getAttribute('data-motion') === 'paused';
+    const setAllLit = () => words.forEach((w) => w.classList.add('is-lit'));
 
-    const setAllLit = () => {
-      words.forEach((w) => w.classList.add('is-lit'));
-    };
-
-    if (isPaused()) {
+    if (prefersReduced) {
       setAllLit();
       return;
     }
@@ -82,14 +86,9 @@ const words = statement.split(' ');
     let rafId: number | null = null;
     const update = () => {
       rafId = null;
-      if (isPaused()) {
-        setAllLit();
-        return;
-      }
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       const centerY = rect.top + rect.height * 0.5;
-      // Progress reaches 1.0 by the time the block center reaches 55% of viewport height (or when scrolled to bottom)
       const startY = vh * 0.95;
       const endY = vh * 0.55;
       const scrolledToBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;

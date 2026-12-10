@@ -48,6 +48,7 @@ const organizationSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Favicons & Web Manifest -->
@@ -73,16 +74,24 @@ const organizationSchema = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Font Family Plus Jakarta Sans -->
-    <style is:inline>
+    <!-- Font Family Plus Jakarta Sans (Variable 400-800, normal + italic) -->
+    <link rel="preload" as="font" type="font/woff2" href={asset('fonts/plus-jakarta-sans-latin.woff2')} crossorigin />
+    <style is:inline set:html={`
       @font-face {
         font-family: 'Plus Jakarta Sans';
         font-style: normal;
-        font-weight: 400 700;
+        font-weight: 400 800;
         font-display: swap;
-        src: local('Plus Jakarta Sans'), local('Inter');
+        src: url('${asset('fonts/plus-jakarta-sans-latin.woff2')}') format('woff2');
       }
-    </style>
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-style: italic;
+        font-weight: 400 800;
+        font-display: swap;
+        src: url('${asset('fonts/plus-jakarta-sans-latin-italic.woff2')}') format('woff2');
+      }
+    `}></style>
 
     <!-- Astro ClientRouter for View Transitions with fallback -->
     <ClientRouter fallback="animate" />
@@ -151,7 +160,7 @@ const organizationSchema = {
     <!-- Persistent Header across transitions -->
     <Header />
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="flex-1" style="view-transition-name: main-content;">
       <slot />
     </main>
 

@@ -102,24 +102,10 @@ test.describe('Apt Infosoft Verification Suite', () => {
     await expect(panelA).toBeHidden();
   });
 
-  test('Pause Motion toggle stops animations and persists state in sessionStorage', async ({ page }) => {
+  test('Reduced motion is respected and no pause-motion toggle is needed without infinite auto-animations', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
-    const pauseBtn = page.locator('#pause-motion-toggle');
-    await expect(pauseBtn).toBeVisible();
-    await expect(pauseBtn).toHaveText('Pause motion');
-
-    await pauseBtn.click();
-    await expect(pauseBtn).toHaveText('Resume motion');
-    await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused');
-
-    // Verify sessionStorage persistence
-    const storedState = await page.evaluate(() => sessionStorage.getItem('apt_motion_paused'));
-    expect(storedState).toBe('true');
-
-    // Click resume
-    await pauseBtn.click();
-    await expect(pauseBtn).toHaveText('Pause motion');
-    await expect(page.locator('html')).not.toHaveAttribute('data-motion');
+    await expect(page.locator('#pause-motion-toggle')).toHaveCount(0);
   });
 
   test('Click-to-copy button copies phone/email and announces via aria-live toast', async ({ page }) => {

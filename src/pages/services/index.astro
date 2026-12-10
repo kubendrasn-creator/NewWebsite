@@ -1,19 +1,10 @@
 ---
 // src/pages/services/index.astro
-// Sticky stacked card deck (desktop) of all six services with large bespoke illustrations;
-// vertical stack on mobile. Each card links directly to its dedicated scene page.
+// Uses ServicesIndex with alwaysShowSummary={true} so all first sentences are visible.
 import Base from '../../layouts/Base.astro';
-import { siteContent } from '../../content/site';
-import { url } from '../../utils/url';
-import ServiceEngineering from '../../components/illustrations/ServiceEngineering.astro';
-import ServiceCustomApp from '../../components/illustrations/ServiceCustomApp.astro';
-import ServiceSaaS from '../../components/illustrations/ServiceSaaS.astro';
-import ServiceModernization from '../../components/illustrations/ServiceModernization.astro';
-import ServiceTesting from '../../components/illustrations/ServiceTesting.astro';
-import ServiceAnalytics from '../../components/illustrations/ServiceAnalytics.astro';
+import ServicesIndex from '../../components/ServicesIndex.astro';
 import CTABand from '../../components/CTABand.astro';
-
-const services = siteContent.services;
+import { siteContent } from '../../content/site';
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
@@ -40,141 +31,8 @@ const breadcrumbSchema = {
   description="Explore our six core competencies: Product Engineering, Custom Application Development, Cloud SaaS, Application Modernization, QA & Testing, and Business Analytics."
   jsonLd={breadcrumbSchema}
 >
-  <section class="pt-44 pb-24 sm:pt-52 sm:pb-32 bg-white relative border-b border-[#d4e8f7]" style="padding-top: max(180px, calc(var(--header-h, 120px) + 4.5rem));">
-    <div class="container">
-      
-      <!-- Section Header -->
-      <div class="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eef7fd] text-[#0070a8] text-xs font-bold uppercase tracking-wider mb-4 border border-[#d4e8f7]">
-          <span>Core Competencies</span>
-        </span>
-        <h1 class="h1 text-[#003074] outline-none">
-          Practice Areas &amp; Services
-        </h1>
-        <p class="mt-4 text-base sm:text-lg text-[#003074]/80">
-          Standards-driven quality applications, modernization, and dedicated engineering.
-        </p>
-      </div>
-
-      <!-- Desktop Sticky Stacked Card Deck (`#services-deck`) -->
-      <div id="services-deck" class="hidden lg:block relative space-y-12 pb-24">
-        {services.map((svc, idx) => (
-          <div
-            class="service-card-stack sticky top-24 rounded-3xl bg-white border-2 border-[#d4e8f7] shadow-xl overflow-hidden p-10 transition-all duration-300"
-            data-cursor="view"
-            data-service-index={idx}
-            style={{ viewTransitionName: `service-card-${svc.slug}` }}
-          >
-            <div class="grid grid-cols-12 gap-10 items-center">
-              
-              <!-- Left Column: Details (7 cols) -->
-              <div class="col-span-7 space-y-6">
-                <div class="flex items-center gap-4">
-                  <span class="text-sm font-black tracking-widest text-[#0088cc] uppercase font-mono">
-                    Practice Area {svc.number}
-                  </span>
-                  <span class="h-1.5 w-1.5 rounded-full bg-[#0070a8]" />
-                  <span class="text-xs font-bold uppercase tracking-wider text-[#0070a8]">
-                    {svc.tagline}
-                  </span>
-                </div>
-
-                <h2 class="text-3xl lg:text-4xl font-black text-[#003074] leading-tight">
-                  <a href={url(`/services/${svc.slug}`)} class="hover:text-[#0088cc] transition-colors">
-                    {svc.title}
-                  </a>
-                </h2>
-
-                <p class="text-base text-[#003074]/85 leading-relaxed font-normal">
-                  {svc.summary}
-                </p>
-
-                {svc.bulletPoints && (
-                  <ul class="grid grid-cols-2 gap-3 pt-2">
-                    {svc.bulletPoints.map((pt) => (
-                      <li class="flex items-start gap-2 text-xs text-[#003074]/90 font-medium">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#0088cc] mt-1.5 shrink-0" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <div class="pt-4 flex items-center gap-4">
-                  <a
-                    href={url(`/services/${svc.slug}`)}
-                    data-astro-prefetch="hover"
-                    class="btn-primary"
-                  >
-                    <span>Explore Full Capability Scene</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </div>
-
-              <!-- Right Column: Bespoke SVG Scene (5 cols) -->
-              <div class="col-span-5 aspect-[4/3] rounded-2xl bg-[#eef7fd] border border-[#d4e8f7] flex items-center justify-center p-6 relative overflow-hidden">
-                {idx === 0 && <ServiceEngineering />}
-                {idx === 1 && <ServiceCustomApp />}
-                {idx === 2 && <ServiceSaaS />}
-                {idx === 3 && <ServiceModernization />}
-                {idx === 4 && <ServiceTesting />}
-                {idx === 5 && <ServiceAnalytics />}
-              </div>
-
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <!-- Mobile Vertical Stack (<1024px) -->
-      <div class="lg:hidden space-y-8">
-        {services.map((svc, idx) => (
-          <div
-            class="bento-conic-border p-8 rounded-2xl bg-white border border-[#d4e8f7] shadow-sm space-y-6"
-            style={{ viewTransitionName: `service-card-${svc.slug}` }}
-          >
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black tracking-widest text-[#0070a8] uppercase font-mono">
-                Practice Area {svc.number}
-              </span>
-              <span class="text-xs font-bold uppercase tracking-wider text-[#0070a8]">
-                {svc.tagline}
-              </span>
-            </div>
-
-            <div class="aspect-[16/9] rounded-xl bg-[#eef7fd] border border-[#d4e8f7] flex items-center justify-center p-4">
-              {idx === 0 && <ServiceEngineering />}
-              {idx === 1 && <ServiceCustomApp />}
-              {idx === 2 && <ServiceSaaS />}
-              {idx === 3 && <ServiceModernization />}
-              {idx === 4 && <ServiceTesting />}
-              {idx === 5 && <ServiceAnalytics />}
-            </div>
-
-            <h2 class="text-2xl font-black text-[#003074]">
-              {svc.title}
-            </h2>
-
-            <p class="text-sm text-[#003074]/85 leading-relaxed">
-              {svc.summary}
-            </p>
-
-            <a
-              href={url(`/services/${svc.slug}`)}
-              data-astro-prefetch="hover"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0070a8] hover:bg-[#003074]"
-            >
-              <span>Explore Capability Scene</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        ))}
-      </div>
-
-    </div>
-  </section>
-
-  <!-- CTA Band -->
+  <div style="padding-top: var(--header-h, 72px);">
+    <ServicesIndex alwaysShowSummary={true} headingAs="h1" />
+  </div>
   <CTABand />
 </Base>

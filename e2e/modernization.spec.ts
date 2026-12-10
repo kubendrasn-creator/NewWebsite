@@ -8,52 +8,17 @@ test.describe('Modernization Remap & Motion Story Verification', () => {
     await expect(link).toHaveAttribute('href', /\/services\/application-modernization\/?$/);
   });
 
-  test('Modernization Spotlight slider: keyboard, pointer, clip-path, a11y, no layout shift', async ({ page }) => {
+  test('Modernization Spotlight comparison is locked 50/50 in the middle with Legacy and Modern layers', async ({ page }) => {
     await page.goto('./');
     const spotlight = page.locator('#modernization-spotlight');
     await expect(spotlight).toBeVisible();
 
-    const range = spotlight.locator('input.spotlight-range');
-    await expect(range).toBeVisible();
-    await expect(range).toHaveAttribute('aria-label', 'Compare legacy and modern');
-    await expect(range).toHaveAttribute('aria-valuetext', '35% modern');
-
     const modernLayer = spotlight.locator('.spotlight-modern-layer');
-    const boxBefore = await spotlight.boundingBox();
-
-    // Check initial clip-path at 35%
-    const style35 = await spotlight.locator('.spotlight-compare').getAttribute('style');
-    expect(style35).toContain('--pos: 35');
-
-    // Keyboard: ArrowRight -> 36%, PageUp -> 46%, Home -> 0%, End -> 100%
-    await range.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(range).toHaveAttribute('aria-valuetext', '36% modern');
-
-    await page.keyboard.press('PageUp');
-    await expect(range).toHaveAttribute('aria-valuetext', '46% modern');
-
-    await page.keyboard.press('Home');
-    await expect(range).toHaveAttribute('aria-valuetext', '0% modern');
-    const clip0 = await modernLayer.evaluate((el) => getComputedStyle(el).clipPath);
-    expect(clip0).toContain('0%');
-
-    await page.keyboard.press('End');
-    await expect(range).toHaveAttribute('aria-valuetext', '100% modern');
-    const clip100 = await modernLayer.evaluate((el) => getComputedStyle(el).clipPath);
-    expect(clip100).toContain('100%');
-
-    // Pointer drag to middle (50%)
-    const rBox = await range.boundingBox();
-    expect(rBox).not.toBeNull();
-    await page.mouse.move(rBox!.x + rBox!.width * 0.25, rBox!.y + rBox!.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(rBox!.x + rBox!.width * 0.5, rBox!.y + rBox!.height / 2);
-    await page.mouse.up();
-
-    // Layout height stability
-    const boxAfter = await spotlight.boundingBox();
-    expect(Math.abs(boxAfter!.height - boxBefore!.height)).toBeLessThanOrEqual(1);
+    const clip50 = await modernLayer.evaluate((el) => getComputedStyle(el).clipPath);
+    expect(clip50).toContain('50%');
+    await expect(spotlight.getByText('Legacy', { exact: true })).toBeVisible();
+    await expect(spotlight.getByText('Modern', { exact: true })).toBeVisible();
+    await expect(spotlight.locator('input.spotlight-range')).toHaveCount(0);
   });
 
   test('Scene B scroll story has exactly 4 beats with verbatim captions', async ({ page }) => {
@@ -74,21 +39,15 @@ test.describe('Modernization Remap & Motion Story Verification', () => {
     }
   });
 
-  test('Services Bento layout at 1024, 1280, 1440', async ({ page }) => {
+  test('Services Index layout and displayed order at 1024, 1280, 1440', async ({ page }) => {
     for (const width of [1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('./');
 
-      const modTile = page.locator('.bento-tile-modernization');
-      const appDevTile = page.locator('.bento-tile-appdev');
-      const standardTile = page.locator('.bento-tile-standard').first();
-
-      const modBox = await modTile.boundingBox();
-      const appDevBox = await appDevTile.boundingBox();
-      const stdBox = await standardTile.boundingBox();
-
-      expect(modBox!.height).toBeGreaterThan(stdBox!.height * 1.3);
-      expect(appDevBox!.width).toBeGreaterThan(stdBox!.width * 1.5);
+      const rows = page.locator('#services-index .service-index-row');
+      await expect(rows).toHaveCount(6);
+      const preview = page.locator('#services-preview-panel');
+      await expect(preview).toBeVisible();
     }
   });
 
@@ -98,9 +57,8 @@ test.describe('Modernization Remap & Motion Story Verification', () => {
     await expect(page.locator('text=Your time')).toHaveCount(0);
   });
 
-  test('Application Modernization page renders static Modern hero and interactive comparison', async ({ page }) => {
+  test('Application Modernization page renders static Modern hero', async ({ page }) => {
     await page.goto('services/application-modernization/');
     await expect(page.locator('[aria-label="Modernized application architecture"] svg')).toBeVisible();
-    await expect(page.locator('#modernization-spotlight input.spotlight-range')).toBeVisible();
   });
 });

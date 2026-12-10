@@ -1,6 +1,7 @@
 ---
 // Footer.astro
-// Ice background (#eef7fd), normal colored logo.png, navy text >= 80% opacity, 16px contact & body text, real address block.
+// Restores the rich visual composition of the before footer (structured 12-col top row + giant "APT INFOSOFT" watermark motif)
+// on ice (#eef7fd) with hairline top, colored logo.png, navy text, no vision sentence, no Pause Motion button.
 import { siteContent } from '../content/site';
 import { url, asset } from '../utils/url';
 
@@ -8,11 +9,12 @@ const currentYear = new Date().getFullYear();
 const logoSrc = asset('logo.png');
 ---
 
-<footer class="bg-[#eef7fd] text-[#003074] pt-16 pb-12 border-t border-[#d4e8f7]">
+<footer class="bg-[#eef7fd] text-[#003074] pt-16 pb-10 border-t border-[#d4e8f7] overflow-hidden">
   <div class="container">
+
     <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#d4e8f7] items-start">
 
-      <!-- Logo + Positioning Subhead (5 cols) -->
+      <!-- Logo + Tagline (5 cols) -->
       <div class="md:col-span-5 space-y-4">
         <a href={url('/')} class="inline-block" aria-label="Apt Infosoft Home">
           <img
@@ -26,19 +28,19 @@ const logoSrc = asset('logo.png');
           />
         </a>
         <p class="text-base text-[#003074]/90 leading-relaxed max-w-sm">
-          {siteContent.hero.subhead}
+          Engineering software built to last.
         </p>
       </div>
 
-      <!-- Quick Nav Links (3 cols) -->
-      <div class="md:col-span-3 space-y-3">
-        <p class="text-base font-semibold text-[#003074]">
+      <!-- Quick Nav Links (4 cols) -->
+      <div class="md:col-span-4 space-y-3">
+        <p class="text-sm font-bold uppercase tracking-widest text-[#0070a8]">
           Navigation
         </p>
-        <ul class="space-y-2 text-base font-medium text-[#003074]/90">
+        <ul class="grid grid-cols-2 gap-2.5 text-base font-semibold text-[#003074]">
           {siteContent.nav.map((item) => (
             <li>
-              <a href={url(item.href)} class="text-[#003074]/90 hover:text-[#0070a8] hover:underline transition-colors">
+              <a href={url(item.href)} class="text-[#003074] hover:text-[#0070a8] hover:underline transition-colors">
                 {item.name}
               </a>
             </li>
@@ -46,52 +48,58 @@ const logoSrc = asset('logo.png');
         </ul>
       </div>
 
-      <!-- Direct Contact + Address (4 cols) -->
-      <div class="md:col-span-4 space-y-3">
-        <p class="text-base font-semibold text-[#003074]">
-          Contact
+      <!-- Direct Contact (3 cols) -->
+      <div class="md:col-span-3 space-y-3">
+        <p class="text-sm font-bold uppercase tracking-widest text-[#0070a8]">
+          Offices
         </p>
-        <div class="space-y-2 text-base text-[#003074]/90">
+        <div class="space-y-2 text-base text-[#003074]">
           <div class="flex items-center justify-between gap-2">
             <span>US: <a href="tel:+16783892238" class="text-[#003074] hover:text-[#0070a8] hover:underline">(+1) 678-389-2238</a></span>
-            <button type="button" class="click-to-copy-btn p-1.5 rounded hover:bg-white text-[#003074]/85 hover:text-[#0070a8] transition-colors" data-copy="+1-678-389-2238" aria-label="Copy US phone number">
+            <button type="button" class="click-to-copy-btn p-1.5 rounded hover:bg-white text-[#0070a8] transition-colors" data-copy="+1-678-389-2238" aria-label="Copy US phone number">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <span>IND: <a href="tel:+919902999224" class="text-[#003074] hover:text-[#0070a8] hover:underline">+91-9902999224</a></span>
-            <button type="button" class="click-to-copy-btn p-1.5 rounded hover:bg-white text-[#003074]/85 hover:text-[#0070a8] transition-colors" data-copy="+91-9902999224" aria-label="Copy India phone number">
+            <button type="button" class="click-to-copy-btn p-1.5 rounded hover:bg-white text-[#0070a8] transition-colors" data-copy="+91-9902999224" aria-label="Copy India phone number">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <a href="mailto:info@aptinfosoft.com" class="text-[#003074] hover:text-[#0070a8] hover:underline">info@aptinfosoft.com</a>
-            <button type="button" class="click-to-copy-btn p-1.5 rounded hover:bg-white text-[#003074]/85 hover:text-[#0070a8] transition-colors" data-copy="info@aptinfosoft.com" aria-label="Copy email address">
+            <button type="button" class="click-to-copy-btn p-1.5 rounded hover:bg-white text-[#0070a8] transition-colors" data-copy="info@aptinfosoft.com" aria-label="Copy email address">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
-          <p class="pt-2 text-base text-[#003074]/85 leading-relaxed">
-            {siteContent.contact.address.details}
-          </p>
         </div>
       </div>
 
     </div>
 
-    <!-- Bottom Copyright Line & Accessibility Controls -->
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-base text-[#003074]/85 pt-8">
-      <p>© 2017–{currentYear} Apt Infosoft. All rights reserved.</p>
-
-      <div class="flex items-center gap-4">
-        <button
-          id="pause-motion-toggle"
-          type="button"
-          aria-pressed="false"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#003074]/30 bg-white text-base font-semibold text-[#003074] hover:bg-[#d4e8f7]/40 transition-colors focus-visible:outline-2 focus-visible:outline-[#0070a8]"
+    <!-- Giant Wordmark Graphic Motif (restored from before footer) -->
+    <div class="pt-10 pb-6 text-center select-none overflow-hidden" aria-hidden="true" role="presentation">
+      <svg class="w-full h-14 sm:h-20 lg:h-28 overflow-visible" viewBox="0 0 1000 120" fill="none" aria-hidden="true">
+        <text
+          x="50%"
+          y="50%"
+          dominant-baseline="central"
+          text-anchor="middle"
+          fill="#d6ecf7"
+          font-size="110"
+          font-weight="700"
+          letter-spacing="4"
         >
-          <span id="pause-motion-text">Pause motion</span>
-        </button>
-      </div>
+          APT INFOSOFT
+        </text>
+      </svg>
     </div>
+
+    <!-- Bottom Copyright Line -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-base text-[#003074]/85 pt-6 border-t border-[#d4e8f7]">
+      <p>© 2017–{currentYear} Apt Infosoft. All rights reserved.</p>
+      <p class="text-[#003074]/80 hidden sm:block">Apt, Agile and Assured Solutions</p>
+    </div>
+
   </div>
 </footer>

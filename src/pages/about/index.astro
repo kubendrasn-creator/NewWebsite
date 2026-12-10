@@ -52,10 +52,13 @@ const breadcrumbSchema = {
           const words = p.split(/\s+/);
           return (
             <p class="text-xl sm:text-2xl font-semibold leading-relaxed tracking-tight text-[#0070a8]">
-              {words.map((word) => (
-                <span class="about-reveal-word transition-colors duration-150 inline-block mr-1.5">
-                  {word}
-                </span>
+              {words.map((word, idx) => (
+                <>
+                  <span class="about-reveal-word transition-colors duration-150 inline-block">
+                    {word}
+                  </span>
+                  {idx < words.length - 1 ? ' ' : ''}
+                </>
               ))}
             </p>
           );

@@ -54,8 +54,10 @@ export function initPage() {
       rafScroll = null;
       const y = window.scrollY || 0;
       if (headerEl) {
-        headerEl.classList.toggle('header-scrolled', y > 24);
-        headerEl.classList.toggle('header-top', y <= 24);
+        const scrolled = y > 40;
+        headerEl.classList.toggle('header-scrolled', scrolled);
+        headerEl.classList.toggle('header-top', !scrolled);
+        document.documentElement.style.setProperty('--header-h', scrolled ? '64px' : '72px');
       }
       if (progressBar) {
         const docH = document.documentElement.scrollHeight - window.innerHeight;

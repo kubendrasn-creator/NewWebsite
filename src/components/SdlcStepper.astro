@@ -1,6 +1,7 @@
 ---
 // src/components/SdlcStepper.astro
-// Horizontal four-step stepper on slanted (8deg) step shapes with active step filled brand-ink (#0070a8).
+// Four slanted (8deg) step shapes in a row; all labels navy at full opacity; active step filled #0070a8 with white text.
+// Click and ArrowLeft/ArrowRight change the active step; verbatim caption beneath.
 import { siteContent } from '../content/site';
 
 const stages = [
@@ -17,11 +18,9 @@ const stages = [
   aria-labelledby="sdlc-heading"
 >
   <div class="container space-y-10">
-    <div class="space-y-4">
-      <h2 id="sdlc-heading" class="h2 text-[#003074]">
-        Software Development Lifecycle
-      </h2>
-    </div>
+    <h2 id="sdlc-heading" class="h2 text-[#003074]">
+      Software Development Lifecycle
+    </h2>
 
     <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="list">
       {stages.map((stage, idx) => (
@@ -33,12 +32,12 @@ const stages = [
             class={`sdlc-step-btn w-full text-left px-6 py-5 transition-colors cursor-pointer ${
               idx === 0
                 ? 'bg-[#0070a8] text-white'
-                : 'bg-[#eef7fd] text-[#003074] hover:bg-[#d4e8f7]/60'
+                : 'bg-[#eef7fd] text-[#003074] hover:bg-[#d6ecf7]'
             }`}
             style="transform: skewX(-8deg); border-radius: 6px;"
           >
             <span class="block" style="transform: skewX(8deg);">
-              <span class={`block text-base font-semibold tabular-nums ${idx === 0 ? 'text-white/90' : 'text-[#0070a8]'}`}>
+              <span class={`sdlc-num block text-base font-semibold tabular-nums ${idx === 0 ? 'text-white' : 'text-[#0070a8]'}`}>
                 {stage.num}
               </span>
               <span class="block text-[18px] font-semibold mt-1">
@@ -50,7 +49,7 @@ const stages = [
       ))}
     </ol>
 
-    <p class="text-[17px] leading-[1.65] text-[#003074]">
+    <p class="text-[18px] leading-[1.65] text-[#003074]">
       {siteContent.delivery.methodology}
     </p>
   </div>
@@ -58,25 +57,41 @@ const stages = [
 
 <script>
   function initSdlcStepper() {
-    const btns = document.querySelectorAll<HTMLButtonElement>('.sdlc-step-btn');
+    const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('.sdlc-step-btn'));
     if (!btns.length) return;
-    btns.forEach((btn) => {
+
+    const activate = (targetIdx: number) => {
+      btns.forEach((b, idx) => {
+        const active = idx === targetIdx;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('bg-[#0070a8]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-[#eef7fd]', !active);
+        b.classList.toggle('text-[#003074]', !active);
+        const num = b.querySelector('.sdlc-num');
+        if (num) {
+          num.classList.toggle('text-white', active);
+          num.classList.toggle('text-[#0070a8]', !active);
+        }
+      });
+    };
+
+    btns.forEach((btn, idx) => {
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
-      btn.addEventListener('click', () => {
-        btns.forEach((b) => {
-          const active = b === btn;
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          b.classList.toggle('bg-[#0070a8]', active);
-          b.classList.toggle('text-white', active);
-          b.classList.toggle('bg-[#eef7fd]', !active);
-          b.classList.toggle('text-[#003074]', !active);
-          const num = b.querySelector('span > span:first-child');
-          if (num) {
-            num.classList.toggle('text-white/90', active);
-            num.classList.toggle('text-[#0070a8]', !active);
-          }
-        });
+      btn.addEventListener('click', () => activate(idx));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = (idx + 1) % btns.length;
+          activate(next);
+          btns[next].focus();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = (idx - 1 + btns.length) % btns.length;
+          activate(prev);
+          btns[prev].focus();
+        }
       });
     });
   }

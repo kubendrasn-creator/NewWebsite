@@ -76,7 +76,7 @@ const breadcrumbSchema = {
     <!-- Slanted decorative background ice band -->
     <div class="absolute inset-x-0 top-0 h-[40svh] bg-[#eef7fd] -skew-y-2 origin-top-left -z-10 pointer-events-none" />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12">
+    <div class="container w-full py-12">
       
       <!-- Breadcrumb Nav -->
       <nav aria-label="Breadcrumbs" class="mb-8">
@@ -101,7 +101,10 @@ const breadcrumbSchema = {
             <span>Practice Area {service.number} of {totalServices}</span>
           </div>
 
-          <h1 class="hero-headline text-[#003074] leading-[0.98]">
+          <h1
+            class="h1 text-[#003074]"
+            style={{ viewTransitionName: `service-title-${service.slug}` }}
+          >
             {service.title}
           </h1>
 
@@ -117,15 +120,15 @@ const breadcrumbSchema = {
             <a
               href={url('/contact')}
               data-astro-prefetch="hover"
-              class="magnetic-btn inline-flex items-center justify-center px-8 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-[#0070a8] hover:bg-[#003074] shadow-lg shadow-blue-900/15 transition-all duration-200"
+              class="btn-primary"
             >
               <span>Inquire About {service.shortTitle}</span>
-              <span class="ml-2" aria-hidden="true">→</span>
+              <span aria-hidden="true">→</span>
             </a>
 
             <a
               href={url('/services')}
-              class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm font-bold text-[#003074] bg-[#eef7fd] hover:bg-[#d4e8f7] transition-colors"
+              class="btn-secondary"
             >
               <span>All Practice Areas</span>
             </a>
@@ -134,8 +137,8 @@ const breadcrumbSchema = {
 
         <!-- Right Column: Large Bespoke Illustration Scene (5 cols) -->
         <div
-          class="lg:col-span-5 aspect-[4/3] rounded-3xl bg-[#eef7fd] border-2 border-[#d4e8f7] shadow-xl p-8 flex items-center justify-center relative overflow-hidden"
-          style={{ viewTransitionName: `service-card-${service.slug}` }}
+          class="lg:col-span-5 aspect-[4/3] rounded-2xl bg-[#eef7fd] flex items-center justify-center relative overflow-hidden"
+          style={{ viewTransitionName: 'service-preview-panel' }}
         >
           <div class="w-full h-full max-h-[300px] flex items-center justify-center">
             {service.slug === 'product-engineering' && <ServiceEngineering />}

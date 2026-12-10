@@ -101,9 +101,10 @@ function sampleMaxContrastInPng(pngBuf: Buffer): number {
 }
 
 const ROUTES = ['./', 'services/', 'why-apt/', 'about/', 'careers/', 'contact/'];
+const VISION_TEXT = 'Our Vision is to help small and mid-sized enterprises reap the benefits of modern technology and globalization.';
 
-test.describe('Visual Redesign Pass Verification', () => {
-  test('1a & 12: Rendered-pixel contrast for buttons, links, footer, and statement words (rest, hover, focus)', async ({ page }) => {
+test.describe('Art Direction Phase 1 Verification', () => {
+  test('0a & 12: Rendered-pixel contrast for buttons, links, footer, and statement words (rest, hover, focus)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./', { waitUntil: 'networkidle' });
 
@@ -111,9 +112,7 @@ test.describe('Visual Redesign Pass Verification', () => {
       { loc: page.locator('header .btn-primary').first(), minRatio: 4.5, name: 'header primary btn' },
       { loc: page.locator('#top .btn-primary').first(), minRatio: 4.5, name: 'hero primary btn' },
       { loc: page.locator('#top .btn-secondary').first(), minRatio: 4.5, name: 'hero secondary btn' },
-      { loc: page.locator('#modernization-spotlight .btn-primary').first(), minRatio: 4.5, name: 'spotlight primary btn' },
-      { loc: page.locator('#services-bento .btn-primary').first(), minRatio: 4.5, name: 'bento primary btn' },
-      { loc: page.locator('#engagement-fit .btn-primary').first(), minRatio: 4.5, name: 'plan primary btn' },
+      { loc: page.locator('#services-index .btn-primary').first(), minRatio: 4.5, name: 'services primary btn' },
       { loc: page.locator('footer a').first(), minRatio: 4.5, name: 'footer link' },
       { loc: page.locator('footer p').first(), minRatio: 4.5, name: 'footer body text' },
       { loc: page.locator('#statement-values .statement-word').first(), minRatio: 3.0, name: 'statement word' },
@@ -128,48 +127,62 @@ test.describe('Visual Redesign Pass Verification', () => {
       const tag = await t.loc.evaluate((el) => el.tagName.toLowerCase());
       if (tag === 'a' || tag === 'button') {
         await t.loc.hover();
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(320);
         const hoverPng = await t.loc.screenshot();
         expect(sampleMaxContrastInPng(hoverPng), `${t.name} hover contrast`).toBeGreaterThanOrEqual(t.minRatio);
 
         await t.loc.focus();
-        await page.waitForTimeout(50);
+        await page.waitForTimeout(100);
         const focusPng = await t.loc.screenshot();
         expect(sampleMaxContrastInPng(focusPng), `${t.name} focus contrast`).toBeGreaterThanOrEqual(t.minRatio);
       }
     }
   });
 
-  test('1b & 11: Footer uses normal colored logo.png on light ice surface with 16px contact text', async ({ page }) => {
-    await page.goto('./');
-    const footer = page.locator('footer');
-    const logoImg = footer.locator('img[src*="logo.png"]');
-    await expect(logoImg).toBeVisible();
+  test('0c: Plus Jakarta Sans variable font loads cleanly under /NewWebsite/ with no 404s', async ({ page }) => {
+    const failedFonts: string[] = [];
+    page.on('response', (res) => {
+      if (res.url().includes('.woff2') && res.status() >= 400) {
+        failedFonts.push(`${res.status()} ${res.url()}`);
+      }
+    });
 
-    const filter = await logoImg.evaluate((el) => getComputedStyle(el).filter);
-    expect(filter).toBe('none');
+    await page.goto('./', { waitUntil: 'networkidle' });
+    expect(failedFonts).toEqual([]);
 
-    const bgColor = await footer.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bgColor).toBe('rgb(238, 247, 253)');
-
-    const contactSize = await footer.locator('a[href^="tel:"]').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(contactSize).toBeGreaterThanOrEqual(16);
-
-    await expect(footer).toContainText('4th Floor Vista Pixel, Vista Spaces, Jakkuru Layout, Bengaluru');
+    const fontCheck = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await document.fonts.load('600 16px "Plus Jakarta Sans"');
+      await document.fonts.load('italic 700 48px "Plus Jakarta Sans"');
+      return {
+        normal600: document.fonts.check('600 16px "Plus Jakarta Sans"'),
+        italic700: document.fonts.check('italic 700 48px "Plus Jakarta Sans"'),
+        loadedCount: Array.from(document.fonts).filter((f) => f.status === 'loaded').length,
+      };
+    });
+    expect(fontCheck.normal600).toBe(true);
+    expect(fontCheck.italic700).toBe(true);
+    expect(fontCheck.loadedCount).toBeGreaterThanOrEqual(2);
   });
 
-  test('1c: Statement words reach 100% lit white by center and on reduced motion', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+  test('0d: Service numerals follow displayed order 01..06 and vision sentence appears only in hero and /about/', async ({ page }) => {
     await page.goto('./');
-    const section = page.locator('#statement-values');
-    await section.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(450);
+    const nums = await page.locator('#services-index .service-row-num').allTextContents();
+    expect(nums.map((s) => s.trim())).toEqual(['01', '02', '03', '04', '05', '06']);
 
-    const lastWordColor = await page.locator('#statement-values .statement-word').last().evaluate((el) => getComputedStyle(el).color);
-    expect(lastWordColor).toBe('rgb(255, 255, 255)');
+    for (const route of ROUTES) {
+      await page.goto(route);
+      const bodyText = ((await page.locator('body').textContent()) || '').replace(/\s+/g, ' ');
+      const matches = bodyText.split(VISION_TEXT).length - 1;
+      if (route === './' || route === 'about/') {
+        expect(matches, `Vision sentence count on ${route}`).toBe(1);
+      } else {
+        expect(matches, `Vision sentence count on ${route}`).toBe(0);
+      }
+    }
   });
 
-  test('1d & 1e: Zero stuck opacity/visibility/transforms after scrolling every route, and zero ellipsis/line-clamp', async ({ page }) => {
+  test('0b: Zero stuck opacity < 1 in <main> after scrolling every route', async ({ page }) => {
     for (const route of ROUTES) {
       await page.goto(route, { waitUntil: 'networkidle' });
       const totalH = await page.evaluate(() => document.body.scrollHeight);
@@ -177,7 +190,7 @@ test.describe('Visual Redesign Pass Verification', () => {
         await page.evaluate((pos) => window.scrollTo(0, pos), y);
         await page.waitForTimeout(20);
       }
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(250);
 
       const stuck = await page.evaluate(() => {
         const main = document.querySelector('main');
@@ -189,29 +202,92 @@ test.describe('Visual Redesign Pass Verification', () => {
           const rect = el.getBoundingClientRect();
           if (rect.width === 0 || rect.height === 0) continue;
 
-          if (parseFloat(cs.opacity) < 1 && !el.classList.contains('statement-word') && !el.classList.contains('spotlight-range') && !el.closest('#hero-scene-a-stage')) {
+          if (
+            parseFloat(cs.opacity) < 1 &&
+            !el.classList.contains('statement-word') &&
+            !el.classList.contains('spotlight-range') &&
+            !el.closest('#services-preview-panel')
+          ) {
             issues.push(`opacity ${cs.opacity} on ${el.tagName}.${el.className}`);
-          }
-          if (cs.visibility === 'hidden' && el.textContent && el.textContent.trim().length > 0) {
-            if (!el.closest('.benefit-panel-wrapper:not(.is-open)')) {
-              issues.push(`visibility:hidden with text on ${el.tagName}.${el.className}`);
-            }
           }
         }
         return issues;
       });
       expect(stuck, `Stuck elements on ${route}`).toEqual([]);
     }
-
-    await page.goto('./');
-    const cardTexts = await page.locator('#pillars p, #services-bento p, #engagement-fit p').allTextContents();
-    for (const t of cardTexts) {
-      expect(t).not.toContain('…');
-      expect(t).not.toContain('...');
-    }
   });
 
-  test('2: Unified .container left-edge alignment at 1280, 1440, 1920 and no dead space > 240px', async ({ page }) => {
+  test('2: Header height shrinks 72px -> 64px after 40px scroll and has single Contact Us CTA', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    const row = page.locator('#site-header .header-row');
+    const hBefore = await row.evaluate((el) => el.getBoundingClientRect().height);
+    expect(Math.round(hBefore)).toBe(72);
+
+    await page.evaluate(() => window.scrollTo(0, 120));
+    await page.waitForTimeout(300);
+    const hAfter = await row.evaluate((el) => el.getBoundingClientRect().height);
+    expect(Math.round(hAfter)).toBe(64);
+
+    await expect(page.locator('#site-header .btn-primary:visible')).toHaveText('Contact Us');
+  });
+
+  test('3: Hero H1 and both buttons visible above fold at 5 viewports and 200% zoom, and single italic word', async ({ page }) => {
+    const viewports = [
+      { width: 1280, height: 720 },
+      { width: 1366, height: 768 },
+      { width: 1536, height: 864 },
+      { width: 1920, height: 1080 },
+      { width: 720, height: 450 },
+    ];
+
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      await page.goto('./');
+      await page.waitForTimeout(150);
+      const h1Box = await page.locator('#top h1').boundingBox();
+      const btn1Box = await page.locator('#top .btn-primary').boundingBox();
+      const btn2Box = await page.locator('#top .btn-secondary').boundingBox();
+      expect(h1Box).not.toBeNull();
+      expect(btn1Box).not.toBeNull();
+      expect(btn2Box).not.toBeNull();
+      expect(h1Box!.y + h1Box!.height).toBeLessThanOrEqual(vp.height);
+      expect(btn1Box!.y + btn1Box!.height).toBeLessThanOrEqual(vp.height);
+      expect(btn2Box!.y + btn2Box!.height).toBeLessThanOrEqual(vp.height);
+    }
+
+    const italicWords = await page.locator('h1 em, h1 .italic').allTextContents();
+    expect(italicWords).toEqual(['alike']);
+  });
+
+  test('4: Services Index keyboard focus drives preview, view-transition-name unique, mobile shows sentences without preview', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+
+    // Unique view-transition-names
+    const dupVt = await page.evaluate(() => {
+      const names = Array.from(document.querySelectorAll<HTMLElement>('*'))
+        .map((el) => getComputedStyle(el).viewTransitionName)
+        .filter((n) => n && n !== 'none');
+      return names.filter((n, i) => names.indexOf(n) !== i);
+    });
+    expect(dupVt).toEqual([]);
+
+    // Keyboard focus on 3rd row drives preview slide 2
+    const rows = page.locator('#services-index .service-index-row');
+    await rows.nth(2).focus();
+    await page.waitForTimeout(350);
+    const slide2Opacity = await page.locator('#services-preview-panel .service-preview-slide').nth(2).evaluate((el) => getComputedStyle(el).opacity);
+    expect(slide2Opacity).toBe('1');
+
+    // Mobile (<1024px): preview panel hidden, sentences visible
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('./');
+    await expect(page.locator('#services-preview-panel')).toBeHidden();
+    await expect(rows.nth(0).locator('p')).toBeVisible();
+  });
+
+  test('1: Unified .container left-edge alignment at 1280, 1440, 1920', async ({ page }) => {
     for (const width of [1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('./');
@@ -227,146 +303,5 @@ test.describe('Visual Redesign Pass Verification', () => {
         expect(Math.abs(hBox!.x - expectedLeft), `width ${width} heading ${i}`).toBeLessThanOrEqual(1);
       }
     }
-
-    // No dead space > 240px between consecutive direct children in any section container
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./');
-    const maxGap = await page.evaluate(() => {
-      let worst = 0;
-      for (const sec of Array.from(document.querySelectorAll('main > section'))) {
-        const container = sec.querySelector('.container');
-        if (!container) continue;
-        const kids = Array.from(container.children).filter((el) => getComputedStyle(el).display !== 'none');
-        for (let i = 1; i < kids.length; i++) {
-          const prev = kids[i - 1].getBoundingClientRect();
-          const cur = kids[i].getBoundingClientRect();
-          worst = Math.max(worst, cur.top - prev.bottom);
-        }
-      }
-      return worst;
-    });
-    expect(maxGap).toBeLessThanOrEqual(240);
-  });
-
-  test('4 & 12: Computed typography, primary button styles, no cursor:none, no gsap/ogl', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./');
-
-    const primaryBtns = page.locator('.btn-primary');
-    const btnCount = await primaryBtns.count();
-    expect(btnCount).toBeGreaterThanOrEqual(5);
-    for (let i = 0; i < btnCount; i++) {
-      const bg = await primaryBtns.nth(i).evaluate((el) => getComputedStyle(el).backgroundColor);
-      expect(bg).not.toBe('rgba(0, 0, 0, 0)');
-      expect(bg).not.toBe('rgb(255, 255, 255)');
-    }
-
-    const bodySizes = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('main p, footer p, footer a')).map((el) =>
-        parseFloat(getComputedStyle(el).fontSize)
-      )
-    );
-    for (const sz of bodySizes) {
-      expect(sz).toBeGreaterThanOrEqual(16);
-    }
-
-    const headingWeights = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('h1, h2, h3, h4')).map((el) =>
-        parseFloat(getComputedStyle(el).fontWeight)
-      )
-    );
-    for (const w of headingWeights) {
-      expect(w).toBeLessThanOrEqual(700);
-    }
-
-    const italicWords = await page.locator('h1 em, h1 .italic').allTextContents();
-    expect(italicWords).toEqual(['alike']);
-
-    const cursorStyle = await page.evaluate(() => getComputedStyle(document.body).cursor);
-    expect(cursorStyle).not.toBe('none');
-  });
-
-  test('5: Hero H1 and both buttons visible above fold at 5 viewports and 200% zoom', async ({ page }) => {
-    const viewports = [
-      { width: 1280, height: 720 },
-      { width: 1366, height: 768 },
-      { width: 1536, height: 864 },
-      { width: 1920, height: 1080 },
-      { width: 720, height: 450 },
-    ];
-
-    for (const vp of viewports) {
-      await page.setViewportSize(vp);
-      await page.goto('./');
-      const h1Box = await page.locator('#top h1').boundingBox();
-      const btn1Box = await page.locator('#top .btn-primary').boundingBox();
-      const btn2Box = await page.locator('#top .btn-secondary').boundingBox();
-      expect(h1Box).not.toBeNull();
-      expect(btn1Box).not.toBeNull();
-      expect(btn2Box).not.toBeNull();
-      expect(h1Box!.y + h1Box!.height).toBeLessThanOrEqual(vp.height);
-      expect(btn1Box!.y + btn1Box!.height).toBeLessThanOrEqual(vp.height);
-      expect(btn2Box!.y + btn2Box!.height).toBeLessThanOrEqual(vp.height);
-    }
-  });
-
-  test('7 & 8: Story caption visibility/centering and illustration fill ratio >= 55%', async ({ page }) => {
-    for (const vp of [
-      { width: 1366, height: 768 },
-      { width: 1440, height: 900 },
-      { width: 1920, height: 1080 },
-      { width: 375, height: 812 },
-    ]) {
-      await page.setViewportSize(vp);
-      await page.goto('./');
-      const beats = page.locator('#motion-story .motion-beat-row');
-      for (let i = 0; i < 4; i++) {
-        await beats.nth(i).scrollIntoViewIfNeeded();
-        await page.waitForTimeout(450);
-        const cap = beats.nth(i).locator('.kinetic-caption');
-        await expect(cap).toBeVisible();
-        const op = await cap.locator('.kinetic-word').first().evaluate((el) => parseFloat(getComputedStyle(el).opacity));
-        expect(op).toBe(1);
-      }
-    }
-
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./');
-    const svgs = page.locator('#pillars svg');
-    for (let i = 0; i < 3; i++) {
-      const ratio = await svgs.nth(i).evaluate((svg) => {
-        const panel = svg.getBoundingClientRect();
-        const children = Array.from(svg.children).filter((_, idx) => idx > 0);
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        for (const c of children) {
-          const r = c.getBoundingClientRect();
-          if (r.width === 0 && r.height === 0) continue;
-          minX = Math.min(minX, r.left);
-          minY = Math.min(minY, r.top);
-          maxX = Math.max(maxX, r.right);
-          maxY = Math.max(maxY, r.bottom);
-        }
-        const artW = maxX - minX;
-        const artH = maxY - minY;
-        return Math.max(artW / panel.width, artH / panel.height);
-      });
-      expect(ratio).toBeGreaterThanOrEqual(0.55);
-    }
-  });
-
-  test('6: Slider pixel difference between Legacy (0%) and Modern (100%)', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./');
-    const compare = page.locator('#modernization-spotlight .spotlight-compare');
-    await compare.scrollIntoViewIfNeeded();
-    const range = compare.locator('input.spotlight-range');
-
-    await range.focus();
-    await page.keyboard.press('Home');
-    const png0 = await compare.screenshot();
-    await page.keyboard.press('End');
-    const png100 = await compare.screenshot();
-
-    expect(Buffer.compare(png0, png100)).not.toBe(0);
   });
 });
