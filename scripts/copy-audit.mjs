@@ -52,7 +52,7 @@ const FORBIDDEN_WORDS = [
   /\bmeet the team\b/i,
   /\bleadership team\b/i,
   /\bteam members\b/i,
-  /\bHealthcare\b/i,
+  // "Healthcare" allowed: confirmed by the owner as an industry served (checklist item 14).
   /\.NET\b/i,
   /\bMAUI\b/i,
   /\bAzure DevOps\b/i,

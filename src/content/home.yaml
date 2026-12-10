@@ -26,21 +26,14 @@ home:
     primary: { label: Start a project, href: /contact/ }
     secondary: { label: Explore services, href: "#services" }
 
-  # 2 ── PROOF STRIP ─ owner checklist items 9 and 10
+  # 2 ── KEY FACTS ─ owner: no client names, logos or project numbers can be
+  #      disclosed (checklist items 9–10), so this strip shows confirmed facts only.
   proof:
-    logosLabel: Selected clients
-    logos:                        # up to 8; add  src: /clients/name.svg  when supplied
-      - { name: "[NEEDS INPUT: client logo 1, SVG]" }
-      - { name: "[NEEDS INPUT: client logo 2, SVG]" }
-      - { name: "[NEEDS INPUT: client logo 3, SVG]" }
-      - { name: "[NEEDS INPUT: client logo 4, SVG]" }
-      - { name: "[NEEDS INPUT: client logo 5, SVG]" }
-      - { name: "[NEEDS INPUT: client logo 6, SVG]" }
     stats:
       - { value: "2016", label: Founded }                       # confirmed
       - { value: "6", label: Service practices }                # confirmed (6 services)
-      - { value: "[00+]", label: "[NEEDS INPUT: metric label, 2–4 words]" }
-      - { value: "[00+]", label: "[NEEDS INPUT: metric label, 2–4 words]" }
+      - { value: Onsite + offshore, label: Delivery model }     # old site
+      - { value: Healthcare, label: Industry experience }       # confirmed by owner (item 14)
 
   # 3 ── SERVICES ─ cards come from src/content/services/*.md
   services:
@@ -74,7 +67,7 @@ home:
           Our systems and processes are built so you get high-quality software
           that works as expected, always.
 
-  # 5 ── PROCESS ─ stages from the old site; deliverables = owner checklist item 18
+  # 5 ── PROCESS ─ stages from the old site; deliverables drafted by us (owner: "you decide", item 18)
   process:
     eyebrow: How we work
     heading: A clear path from first call to long-term support.
@@ -85,89 +78,22 @@ home:
     steps:
       - name: Discover
         text: We learn your business thoroughly before any work begins.
-        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+        deliverable: A requirements summary and a recommended approach.
       - name: Plan
         text: We agree the process, budget, timeline and engagement model to fit your scale.
-        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+        deliverable: A project plan with scope, milestones, timeline and engagement model.
       - name: Build
         text: Development and testing, manual and automated, across onshore and offshore teams.
-        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+        deliverable: Working, tested software, delivered in regular increments.
       - name: Support
         text: Maintenance, technical support and technical documentation after go-live.
-        deliverable: "[NEEDS INPUT: what the client receives after this stage, one line]"
+        deliverable: Maintenance, fixes and technical documentation for your team.
     link: { label: How we work, href: /why-apt/ }
 
-  # 6 ── INDUSTRIES ─ owner checklist item 14
-  industries:
-    eyebrow: Industries
-    heading: Where we've delivered.
-    intro: "[NEEDS INPUT: one sentence on the kinds of businesses you serve, 15–25 words]"
-    items:
-      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
-      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
-      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
-      - { name: "[NEEDS INPUT: industry name]", text: "[NEEDS INPUT: one sentence, 12–18 words]" }
+  # Industries, technology, case studies and testimonials were removed: the owner
+  # cannot disclose client work, and technology lists are optional (items 12–16).
 
-  # 7 ── TECHNOLOGY ─ owner checklist item 15
-  tech:
-    eyebrow: Technology
-    heading: The stack we work in.
-    intro: >-
-      Mobile, web and desktop applications, cloud platforms and data tooling,
-      chosen to fit your product, not our preferences.
-    groups:
-      - name: Front-end
-        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
-      - name: Back-end
-        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
-      - name: Mobile
-        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
-      - name: Cloud
-        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
-      - name: Data
-        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
-      - name: Testing
-        items: ["[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]", "[NEEDS INPUT: technology]"]
-
-  # 8 ── CASE STUDIES ─ owner checklist item 16
-  work:
-    eyebrow: Selected work
-    heading: Results, not just releases.
-    intro: "[NEEDS INPUT: one sentence introducing your case studies, 12–20 words]"
-    items:
-      - title: "[NEEDS INPUT: outcome headline, 6–10 words]"
-        client: "[NEEDS INPUT: client name or 'Confidential client']"
-        industry: "[NEEDS INPUT: industry]"
-        service: Application Modernization
-        metric: { value: "[00%]", label: "[NEEDS INPUT: result label, 3–5 words]" }
-        image: "Project screenshot or product photo, 16:9"
-      - title: "[NEEDS INPUT: outcome headline, 6–10 words]"
-        client: "[NEEDS INPUT: client name or 'Confidential client']"
-        industry: "[NEEDS INPUT: industry]"
-        service: Product Engineering
-        metric: { value: "[00×]", label: "[NEEDS INPUT: result label, 3–5 words]" }
-        image: "Project screenshot or product photo, 16:9"
-      - title: "[NEEDS INPUT: outcome headline, 6–10 words]"
-        client: "[NEEDS INPUT: client name or 'Confidential client']"
-        industry: "[NEEDS INPUT: industry]"
-        service: Testing
-        metric: { value: "[00+]", label: "[NEEDS INPUT: result label, 3–5 words]" }
-        image: "Project screenshot or product photo, 16:9"
-
-  # 9 ── TESTIMONIALS ─ owner checklist item 12
-  testimonials:
-    eyebrow: In our clients' words
-    items:
-      - quote: "[NEEDS INPUT: client testimonial, 30–40 words]"
-        name: "[NEEDS INPUT: full name]"
-        role: "[NEEDS INPUT: job title]"
-        company: "[NEEDS INPUT: company, or industry if anonymous]"
-      - quote: "[NEEDS INPUT: client testimonial, 30–40 words]"
-        name: "[NEEDS INPUT: full name]"
-        role: "[NEEDS INPUT: job title]"
-        company: "[NEEDS INPUT: company, or industry if anonymous]"
-
-  # 10 ── FINAL CTA
+  # 6 ── FINAL CTA
   cta:
     heading: Have a project in mind?
     text: >-

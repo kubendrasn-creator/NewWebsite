@@ -94,7 +94,7 @@ export default function ContactForm() {
         <h3 class="text-2xl font-black text-[#003074] tracking-tight">{sent ? 'Message received' : 'Finish in your email app'}</h3>
         <p class="text-sm sm:text-base text-[#003074]/80 max-w-md mx-auto leading-relaxed">
           {sent
-            ? "Thank you for reaching out. We'll get back to you to arrange a call."
+            ? "Thank you for reaching out. Our engineering leadership will review your enquiry and reply within 24 hours to arrange a call."
             : 'Your email app should have opened with your message. Press Send there to reach us at info@aptinfosoft.com.'}
         </p>
         <button

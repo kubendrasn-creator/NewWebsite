@@ -323,6 +323,11 @@ h3, h4 { text-wrap: balance; }
 }
 
 @layer components {
+  /* Logo: the dark variant (public/logo-dark.png, generated from logo.png) swaps in with the theme. */
+  .logo-dark { display: none; }
+  html[data-theme='dark'] .logo-light { display: none; }
+  html[data-theme='dark'] .logo-dark { display: inline-block; }
+
 /* ── 6. Layout primitives ─────────────────────────────────────────────────── */
 .section { padding-block: var(--section-y); }
 

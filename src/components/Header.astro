@@ -1,6 +1,6 @@
 ---
 // Header.astro — sticky site header (plan §3.5).
-// Services ▾ (simple 6-item panel, not a mega menu) · Industries · Work · How we work
+// Services ▾ (simple 6-item panel, not a mega menu) · How we work
 // · About · Careers · theme toggle · one primary CTA ("Start a project").
 // Persisted across ClientRouter navigations; active state is re-synced by script.
 import { url, asset } from '../utils/url';
@@ -9,10 +9,8 @@ import ThemeToggle from './ui/ThemeToggle.astro';
 
 const services = await getServices();
 
-// Industries & Work are Home sections until their pages ship in Phase 2.
+// No Industries/Work items: the owner cannot disclose client work (checklist 9–16).
 const navItems = [
-  { name: 'Industries', href: `${url('/')}#industries`, match: null },
-  { name: 'Work', href: `${url('/')}#work`, match: null },
   { name: 'How we work', href: url('/why-apt'), match: url('/why-apt') },
   { name: 'About', href: url('/about'), match: url('/about') },
   { name: 'Careers', href: url('/careers'), match: url('/careers') },
@@ -23,15 +21,8 @@ const navItems = [
   <div class="container">
     <div class="flex h-[var(--header-h)] items-center justify-between gap-4">
       <a href={url('/')} class="logo-link shrink-0" aria-label="APT Infosoft home">
-        <img
-          src={asset('logo.png')}
-          alt="APT Infosoft"
-          width="500"
-          height="115"
-          class="logo-img h-9 w-auto"
-          loading="eager"
-          decoding="async"
-        />
+        <img src={asset('logo.png')} alt="APT Infosoft" width="500" height="115" class="logo-img logo-light h-9 w-auto" loading="eager" decoding="async" />
+        <img src={asset('logo-dark.png')} alt="APT Infosoft" width="500" height="115" class="logo-img logo-dark h-9 w-auto" loading="eager" decoding="async" />
       </a>
 
       <nav class="hidden lg:block" aria-label="Main">
@@ -122,8 +113,6 @@ const navItems = [
     transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
   }
   .site-header.is-scrolled { border-block-end-color: var(--line); box-shadow: var(--elev-1); }
-
-  :global(html[data-theme='dark']) .logo-img { filter: brightness(0) invert(1); }
 
   .nav-link {
     position: relative;

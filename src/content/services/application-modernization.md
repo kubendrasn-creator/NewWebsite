@@ -1,5 +1,5 @@
 ---
-# Phase 1 reference page: fully drafted from confirmed old-site copy.
+# Phase 1 reference page: drafted from confirmed old-site copy.
 # Draft = needs owner approval. "[NEEDS INPUT: …]" = placeholder.
 status: draft
 order: 1
@@ -21,15 +21,10 @@ deliverables:
   - title: Move to the cloud
     text: Where it fits, we transition your product to the cloud, reducing upfront infrastructure investment.
   - title: Testing at every step
-    text: Functional, security and performance testing, manual and automated, so the new system works as expected.
+    text: Functional and performance testing, plus application security and compliance verification, so the new system works as expected.
   - title: Support after go-live
     text: Our onshore and offshore teams handle maintenance, technical support and technical documentation.
-tech:
-  - "[NEEDS INPUT: legacy technology you migrate from]"
-  - "[NEEDS INPUT: legacy technology you migrate from]"
-  - "[NEEDS INPUT: platform you migrate to]"
-  - "[NEEDS INPUT: platform you migrate to]"
-  - "[NEEDS INPUT: platform you migrate to]"
+tech: []        # optional — owner: technology lists not required (item 15)
 faqs:
   - q: Will the migration disrupt our business?
     a: >-
@@ -45,12 +40,6 @@ faqs:
     a: >-
       Yes, that is our focus. We shape the process, budget and timeline to the
       scale of your software needs.
-  - q: Which technologies do you migrate from and to?
-    a: "[NEEDS INPUT: answer naming typical source and target platforms, about 40 words]"
-relatedWork:
-  title: "[NEEDS INPUT: modernization case study headline, 6–10 words]"
-  metric: { value: "[00%]", label: "[NEEDS INPUT: result label, 3–5 words]" }
-  industry: "[NEEDS INPUT: industry]"
 meta:
   title: Application Modernization & Migration Services | APT Infosoft
   description: >-

@@ -7,7 +7,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 company:
   name: APT Infosoft                      # confirmed by owner
-  legalName: "[NEEDS INPUT: registered legal company name, e.g. APT Infosoft Pvt. Ltd.]"
+  legalName: APT Infosoft Pvt. Ltd.          # owner: "keep the company name" (as on LinkedIn)
   tagline: Apt, Agile and Assured Solutions   # confirmed by owner
   founded: 2016                           # confirmed by owner
   metaDescription: >-
@@ -46,13 +46,11 @@ company:
     - name: LinkedIn
       url: https://in.linkedin.com/company/apt-infosoft-pvt-ltd
 
-  # Footer registration details — owner checklist item 2
-  legal:
-    cin: "[NEEDS INPUT: CIN, 21 characters]"
-    gstin: "[NEEDS INPUT: GSTIN, 15 characters]"
-    registeredOffice: "[NEEDS INPUT: registered office address, one line]"
+  # Footer: owner chose to show only the company name and the Bengaluru address
+  # (no CIN, GSTIN or separate registered office) — checklist item 2.
 
-  # Engagement models — from the old site (owner checklist item 17 confirms they're current)
+  # Engagement models — from the old site — shown as drafted; owner to confirm
+  # they are still current before launch (checklist item 17)
   engagementModels:
     - name: Time & Material
       summary: >-

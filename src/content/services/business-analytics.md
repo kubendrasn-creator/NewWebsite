@@ -8,9 +8,9 @@ summary: >-
   We bring dispersed data islands together and build enterprise-wide
   reporting and analytics, so you can analyze data and build and validate models.
 challenges:
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
+  - Data sits in separate systems that do not talk to each other.
+  - Reports take too long to put together by hand.
+  - Decisions are made without a clear view of business metrics.
 deliverables:
   - title: Enterprise-wide reporting
     text: Reporting that brings dispersed data islands into one view.
@@ -18,14 +18,16 @@ deliverables:
     text: Tools to analyze your current data and business metrics.
   - title: Model building and validation
     text: Building and validating models using technology and statistical tools.
-tech:
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
+tech: []        # optional — owner: technology lists not required (item 15)
 faqs:
-  - q: "[NEEDS INPUT: common client question]"
-    a: "[NEEDS INPUT: short answer, about 40 words]"
+  - q: Can you work with data spread across several systems?
+    a: >-
+      Yes. We help eliminate dispersed data islands and build enterprise-wide
+      reporting, so you can analyze current data in one place.
+  - q: Do you work with small and mid-sized businesses?
+    a: >-
+      Yes, that is our focus. We shape the process, budget and timeline to the
+      scale of your software needs.
 meta:
   title: Business Reporting & Analytics | APT Infosoft
   description: >-

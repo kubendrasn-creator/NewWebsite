@@ -26,8 +26,8 @@ const { process } = Astro.props;
           <li class="step" data-reveal style={`--reveal-i:${i}`}>
             <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3 class="mt-6 text-h3 font-bold text-fg"><span class="sr-only">Step {i + 1}: </span>{step.name}</h3>
-            <p class="mt-2 text-fg-muted">{step.text}</p>
-            <div class="deliverable mt-6">
+            <p class="mt-2 mb-6 text-fg-muted">{step.text}</p>
+            <div class="deliverable">
               <p class="text-micro font-semibold uppercase tracking-[0.12em] text-fg-subtle">You receive</p>
               <Placeholder as="p" value={step.deliverable} class="mt-2 text-small font-medium text-fg" words={9} wordsPerLine={6} />
             </div>

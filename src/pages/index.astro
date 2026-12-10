@@ -6,10 +6,6 @@ import ProofStrip from '../components/home/ProofStrip.astro';
 import ServicesBento from '../components/home/ServicesBento.astro';
 import WhyApt from '../components/home/WhyApt.astro';
 import Process from '../components/home/Process.astro';
-import Industries from '../components/home/Industries.astro';
-import TechStack from '../components/home/TechStack.astro';
-import Work from '../components/home/Work.astro';
-import Testimonials from '../components/home/Testimonials.astro';
 import CTABand from '../components/CTABand.astro';
 import { getHome, getServices } from '../lib/content';
 
@@ -23,9 +19,5 @@ const services = await getServices();
   <ServicesBento intro={home.services} services={services} />
   <WhyApt why={home.why} />
   <Process process={home.process} />
-  <Industries industries={home.industries} />
-  <TechStack tech={home.tech} />
-  <Work work={home.work} />
-  <Testimonials testimonials={home.testimonials} />
   <CTABand heading={home.cta.heading} text={home.cta.text} primary={home.cta.primary} />
 </Base>

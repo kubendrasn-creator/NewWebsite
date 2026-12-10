@@ -8,9 +8,9 @@ summary: >-
   We develop new applications and maintain existing ones, delivering
   standards-driven, quality software across mobile, web and desktop.
 challenges:
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
+  - Off-the-shelf software does not fit the way your business works.
+  - An existing application needs a team to maintain and extend it.
+  - You need an application that works across mobile, web or desktop.
 deliverables:
   - title: Mobile applications
     text: Applications for mobile devices, built on standards-driven architecture.
@@ -18,17 +18,20 @@ deliverables:
     text: Web applications designed around your business needs.
   - title: Desktop applications
     text: Standalone Windows applications where a desktop tool is the right fit.
-tech:
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
+tech: []        # optional — owner: technology lists not required (item 15)
 faqs:
   - q: Can you take over maintenance of an application we already have?
     a: >-
       Yes. We develop new applications and maintain existing ones.
-  - q: "[NEEDS INPUT: common client question]"
-    a: "[NEEDS INPUT: short answer, about 40 words]"
+  - q: Which platforms do you build for?
+    a: >-
+      Mobile, web and desktop. We choose the platform that fits how your users
+      work, using standards-driven software architecture.
+  - q: How is a custom application project priced?
+    a: >-
+      We work on Time & Material or Fixed Price. Fixed Price suits clear
+      requirements with milestone deliverables; Time & Material suits evolving
+      scope. We can also agree a single blended rate for all resources.
 meta:
   title: Custom Application Development | APT Infosoft
   description: >-

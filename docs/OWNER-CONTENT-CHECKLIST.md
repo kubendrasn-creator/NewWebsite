@@ -1,113 +1,67 @@
-# APT Infosoft website: content we need from you
+# APT Infosoft website: content checklist
 
-The new website preview uses two kinds of content:
+Thank you for your answers. This page records what you told us, what we did with it, and the few things still open.
 
-- **Draft text** that we wrote from facts you have already confirmed, such as the services, the engagement models and the company history. It looks finished, but you still need to approve the wording.
-- **Placeholders**: empty slots for things we must not make up, such as numbers, client logos, testimonials, project results and team photos. In the preview, switch on **"Show placeholder markers"** (in the banner at the top) to see every one.
+The preview uses two kinds of content:
 
-Each item below says what we need and how long it should be. The site layout is already sized for these lengths.
+- **Draft text** that we wrote from facts you confirmed or from the old website. It looks finished, but you still approve the final wording.
+- **Placeholders**: empty slots for things we must not make up. After your answers, **the Home page and the six service pages have no placeholders left**. A few will appear on pages built next, such as the privacy policy. Switch on **"Show placeholder markers"** in the top banner to see them.
 
 ---
 
-## Already received ✅ (no action needed)
+## Confirmed by you ✅
 
-- Company name: **APT Infosoft**
+- Company name: **APT Infosoft**. Name in the footer: **APT Infosoft Pvt. Ltd.**
 - Tagline: "Apt, Agile and Assured Solutions"
 - Year founded: **2016**
-- Phones: US (+1) 678-389-2238 · India +91-9902999224
-- Emails: info@aptinfosoft.com · sales@aptinfosoft.com
+- Phones: US (+1) 678-389-2238 (**US is phone only, no office address**) · India +91-9902999224
+- Emails: info@aptinfosoft.com · sales@aptinfosoft.com. **Website enquiries go to both.**
 - Address: 4th Floor Vista Pixel, Vista Spaces, Jakkuru Layout, Bengaluru, Karnataka 560092
 - LinkedIn: https://in.linkedin.com/company/apt-infosoft-pvt-ltd
-- Careers: show "Send us your CV" when there are no openings
-- Contact form: no pricing and no online booking. We get back to the visitor to arrange a call.
-- Design direction: A, "Calligraphic"
-- Dark mode: follows the visitor's device setting, with a small sun/moon button
+- Industry experience: **Healthcare**
+- Design direction A, "Calligraphic". Dark mode follows the device setting, with a small sun/moon button.
+- Contact form: no pricing and no online booking. **No named contact person**; the page stays general.
+- Careers: no open roles. Show "Send us your CV for future roles". **CVs go to info@aptinfosoft.com.**
+- We may rewrite existing text to be clearer and more focused on results. You approve the final wording.
+- Wording decisions:
+  - "Zero service disruption": **keep the old site's wording**, "minimal disruption".
+  - "Security and compliance verification": **approved**.
+  - "We'll reply within 24 hours": **approved**.
+  - "Engineering leadership": **approved**.
+
+## Decided by you: not on the website
+
+- **No client names, logos, testimonials, project numbers or case studies.** Your clients don't allow us to name them.
+  - What we changed: Home shows only confirmed facts (founded 2016, 6 services, onsite + offshore delivery, Healthcare). The "Work" and "Industries" menu items and sections are removed.
+- **No team, leadership profiles or team photos.**
+- **No certifications, partnerships or awards** for now.
+- **No CIN, GSTIN or separate registered office** in the footer. It shows only the company name and the Bengaluru address.
+
+## Left to us ("you decide"), done as draft for your approval
+
+- **Logo:** you don't have a source file. We made a dark-mode version from the current logo: "infosoft" turns white and "APT" stays blue. A sharper vector version can be redrawn later if you want one.
+- **Services:** we kept all 6, with **Application Modernization as the lead service**. Strong IT-services sites lead with one flagship service, and Modernization has the most detailed content from the old site.
+- **3 reasons clients choose APT:** written under Apt / Agile / Assured, from your old site's wording.
+- **What the client receives at each stage:**
+  - Discover: a requirements summary and a recommended approach.
+  - Plan: a project plan with scope, milestones, timeline and engagement model.
+  - Build: working, tested software, delivered in regular increments.
+  - Support: maintenance, fixes and technical documentation for your team.
+- **Service pages:** typical client problems and common questions written for all 6, using only what the old site says you do.
+- **Technology lists:** you asked if they're required. **They're not**, so we left them off. If you ever want them, send names grouped by area and they'll appear on the service pages.
+- **3 reasons to work at APT** (Careers page) and the **company story** (About page): we'll draft these when we build those pages next.
 
 ---
 
-## Part 1: Needed now
+## Still open
 
-We need these for the first preview review.
-
-1. **Logo source file**: AI, EPS, SVG or PDF. Please also send a white (reversed) version for dark backgrounds if you have one.
-2. **Legal details for the footer** (exact text):
-   - Legal company name, e.g. "APT Infosoft Pvt. Ltd."
-   - CIN
-   - GSTIN
-   - Registered office address, if it differs from the Bengaluru address above
-3. **Confirm the 6 services**:
-   - Product Engineering
-   - Custom Application Development
-   - Cloud / Software as a Service
-   - Application Modernization
-   - Testing
-   - Business Analytics
-
-   Should any be added, merged or removed? Should Application Modernization stay the lead service on the home page?
-4. **Home page headline**: approve the draft headline in the preview, or send your own. *7–9 words*, plus one supporting sentence of *about 20 words*.
-5. **Show the team on the website?** Yes or no. If yes, see item 20.
-
----
-
-## Part 2: Needed before launch
-
-### Company facts
-6. Is there a US office address, or is it a US phone number only?
-7. Which email should website enquiries go to: info@ only, or both info@ and sales@?
-8. Your privacy policy (text or link). Do you also want a Terms of Use page? If yes, please send the text.
-
-### Home page
-9. **Client logos** you have written permission to show. *Up to 8, as SVG or high-resolution PNG.*
-10. **3–4 key numbers**, e.g. projects delivered, team size, countries served. *A number plus a 2–4-word label each.* They must be true and current.
-11. **3 reasons clients choose APT.** *A title of 3–5 words plus 1–2 sentences each.* We'll present them under Apt / Agile / Assured.
-12. **2 client testimonials** you may quote. *30–40 words each, plus the person's name, job title and company* (or "anonymous" plus their industry).
-
-### Services (one page each)
-13. For each service, review our draft description and add:
-    - 3 typical client problems (one line each)
-    - 3–5 things you deliver (a title plus one sentence each)
-    - 3–5 common client questions with short answers (*about 40 words each*)
-
-### Industries
-14. **4–6 industries** you have genuinely worked in. *A name plus one sentence each.*
-
-### Technology
-15. **Technologies the team uses**, grouped by area: front-end, back-end, mobile, cloud, data, testing. *Names only, 5–10 per group.*
-
-### Case studies
-16. **2–3 project stories.** For each one:
-    - The problem (2–3 sentences)
-    - What we did (3–5 steps)
-    - The results (up to 3 measurable results)
-    - Industry, services used, technologies, project length, team size
-    - The client's name, or "anonymous"
-    - A client quote if you have one (*30–40 words*)
-    - One image or screenshot (*16:9, landscape*), if the client allows it
-
-### How we work
-17. Are both engagement models still current?
-    - **Time & Material**, including the single blended rate option
-    - **Fixed Price**, paid by milestones
-18. What does the client receive at the end of each stage (Discover → Plan → Build → Support)? *One line per stage.*
-
-### About
-19. **Company story**: approve our draft or send your own. *120–180 words.*
-20. **Leadership** (only if you answered yes to item 5): name, role, a *40–60-word* bio, a square photo and a LinkedIn link for each person. *2–4 people.*
-21. **Team or office photos**: *2–3 landscape (16:9) photos of your real team or office.* No stock photos.
-22. **Certifications, partnerships or awards**, e.g. Microsoft or AWS partner. *The name plus the badge file*, and confirmation that you are allowed to display it.
-
-### Careers
-23. Are any jobs open right now? If yes, for each one: title, location, full-time or contract, 5–8 responsibilities and 5–8 requirements.
-24. Which email address should receive CVs?
-25. **3 reasons to work at APT.** *One sentence each.*
-
-### Contact
-26. Should the contact page name a specific person for project enquiries (name, role, photo), or stay general?
-
-### Wording approval
-27. May we rewrite the existing text so it is clearer and focused on results for clients? You approve the final wording. (Yes / No)
-28. For each phrase below, choose **approve**, **change** or **remove**:
-    - "Zero service disruption" (the old site said "minimal disruptions")
-    - "Security and compliance verification"
-    - "We'll reply within 24 hours"
-    - "Engineering leadership"
+1. **Home headline:** choose one, or send your own. The preview currently shows option A.
+   - A. "No two businesses are alike. Neither is our software." let it only be 
+   - B. "Software built to fit your business, not a template."
+   - C. "From legacy systems to new products, engineered to last."
+   - D. "Apt software for growing businesses, built and supported end to end."
+2. **Engagement models:** you asked to keep these as they are for now. Before launch, please confirm that both are still offered: yes 
+   - **Time & Material**, including the single blended rate option
+   - **Fixed Price**, paid by milestones
+3. **Privacy policy:** the old website doesn't have one (we checked). Please send your privacy policy text. Otherwise the page stays a placeholder and the site can't launch. Let us know if you also want a Terms of Use page.then privacy policy is not there we must create i guess 
+4. **Approve the draft text** on Home and the six service pages, in the preview.

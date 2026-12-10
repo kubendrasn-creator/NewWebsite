@@ -1,19 +1,27 @@
 ---
-// home/ProofStrip.astro — client logos + key numbers directly under the hero
-// (pattern: Thoughtworks client strip, 10Clouds stat strip).
-import LogoStrip from '../ui/LogoStrip.astro';
+// home/ProofStrip.astro — confirmed key facts directly under the hero (pattern:
+// 10Clouds stat strip). No client logos or project numbers: the owner cannot
+// disclose client work (checklist items 9–10).
 import StatBlock from '../ui/StatBlock.astro';
 interface Props {
-  proof: { logosLabel: string; logos: { name: string; src?: string }[]; stats: { value: string; label: string }[] };
+  proof: { stats: { value: string; label: string }[] };
 }
 const { proof } = Astro.props;
 ---
 
-<section class="border-y border-line bg-bg-alt py-12 sm:py-14" aria-label="Clients and key facts">
-  <div class="container grid gap-10 lg:grid-cols-12 lg:items-center">
-    <div class="lg:col-span-7"><LogoStrip label={proof.logosLabel} logos={proof.logos} /></div>
-    <dl class="grid grid-cols-2 gap-x-6 gap-y-8 lg:col-span-5 lg:border-l lg:border-line lg:pl-10">
-      {proof.stats.map((s) => <StatBlock value={s.value} label={s.label} />)}
+<section class="border-y border-line bg-bg-alt py-10 sm:py-12" aria-label="Key facts">
+  <div class="container">
+    <dl class="facts grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+      {proof.stats.map((s) => (
+        <StatBlock value={s.value} label={s.label} class={/^\d/.test(s.value) ? '' : 'stat-word'} />
+      ))}
     </dl>
   </div>
 </section>
+
+<style>
+  @media (min-width: 1024px) {
+    .facts > :global(* + *) { border-inline-start: 1px solid var(--line); padding-inline-start: 2rem; }
+  }
+  .facts :global(.stat-word .stat-value) { font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem); line-height: 1.15; padding-block-start: 0.35em; }
+</style>

@@ -23,6 +23,25 @@
 - **Display font: Plus Jakarta Sans only.** No Mona Sans.
 - **Founded 2016** (the code currently says 2017; correct it).
 
+## Revisions from the owner's checklist answers (Dec 2026) [C]
+
+These override the sitemap, Home order and roadmap below where they conflict.
+
+- **No client work is published:** no client logos, testimonials, project numbers or case studies.
+  - `/work/` and `/industries/` are dropped from the sitemap, along with the Work and Industries nav items.
+  - Home order is now: Hero → key facts → Services → Why APT → Process → CTA.
+  - The key-facts strip shows confirmed facts only.
+- **No team, team photos or certifications.** The About page will have no leadership section.
+- **Healthcare** is the one confirmed industry. It appears as a key fact.
+- **Technology lists are optional and off.** The tech-stack section is removed and service pages show no tech chips.
+- **Footer legal line:** "APT Infosoft Pvt. Ltd." plus the Bengaluru address only (no CIN, GSTIN or registered office).
+- **Logo:** there's no source file. `public/logo-dark.png` was generated from `logo.png` for dark mode.
+- **Approved phrases:** "within 24 hours", "engineering leadership" and "security and compliance verification".
+- **Still uses the old site's wording:** "minimal disruption".
+- **Privacy:** the old site has no policy. It stays a placeholder until the owner sends text; this blocks launch.
+- **Engagement models:** kept as drafted, pending owner confirmation.
+- **Careers:** "Send us your CV for future roles", sent to info@.
+
 ## Context
 
 The owner wants a full redesign and content refresh. It should be designed to the standard of leading IT-services sites, borrowing their **structure and patterns, not their look or wording**.

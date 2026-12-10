@@ -15,7 +15,8 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const full = path.join(dir, d.name);
     if (d.isDirectory()) return walk(full);
-    return /\.(ya?ml|md)$/.test(d.name) ? [full] : [];
+    // README.md is the editing guide: its placeholder examples are not content.
+    return /\.(ya?ml|md)$/.test(d.name) && d.name !== 'README.md' ? [full] : [];
   });
 }
 

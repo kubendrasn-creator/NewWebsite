@@ -8,9 +8,9 @@ summary: >-
   We help you move your product to the cloud or build new web applications
   as SaaS, on cloud platforms such as Microsoft Azure.
 challenges:
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
+  - Buying and running IT infrastructure ties up capital up front.
+  - An on-premise product is hard to scale as demand grows.
+  - Customers expect to use your software from anywhere.
 deliverables:
   - title: Cloud transition
     text: A systematic approach to moving your existing product to the cloud.
@@ -20,14 +20,20 @@ deliverables:
     text: No expensive IT infrastructure to buy and maintain up front.
   - title: Scalable, pay-as-you-go running cost
     text: Capacity that scales with demand, paid for as you use it.
-tech:
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
+tech: []        # optional — owner: technology lists not required (item 15)
 faqs:
-  - q: "[NEEDS INPUT: common client question]"
-    a: "[NEEDS INPUT: short answer, about 40 words]"
+  - q: Can you move our existing product to the cloud?
+    a: >-
+      Yes. We take a systematic approach to transitioning existing products to
+      the cloud, and we also build new web applications as SaaS from the start.
+  - q: What are the benefits of the SaaS model?
+    a: >-
+      Lower upfront investment, because there is no expensive infrastructure to
+      buy and maintain, and running costs that scale with use.
+  - q: Do you work with small and mid-sized businesses?
+    a: >-
+      Yes, that is our focus. We shape the process, budget and timeline to the
+      scale of your software needs.
 meta:
   title: Cloud SaaS Development | APT Infosoft
   description: >-

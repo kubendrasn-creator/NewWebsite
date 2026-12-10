@@ -52,32 +52,32 @@ test.describe('Themes', () => {
 });
 
 test.describe('Placeholder system', () => {
-  test('markers are off by default and the switch reveals them', async ({ page }) => {
+  test('markers are off by default and the switch toggles them', async ({ page }) => {
     await page.goto('./');
     const html = page.locator('html');
     await expect(html).not.toHaveAttribute('data-show-markers', '');
-    const tag = page.locator('.ph-marker-tag').first();
-    await expect(tag).toBeHidden();
-
     const sw = page.getByRole('switch', { name: 'Show placeholder markers' });
     await expect(sw).toHaveAttribute('aria-checked', 'false');
     await sw.click();
     await expect(sw).toHaveAttribute('aria-checked', 'true');
     await expect(html).toHaveAttribute('data-show-markers', '');
-    await expect(page.locator('.ph-marker-tag').first()).toBeVisible();
   });
 
-  test('placeholders are announced honestly and never use lorem ipsum', async ({ page }) => {
-    await page.goto('./');
-    expect(await page.locator('.sr-only', { hasText: 'Placeholder:' }).count()).toBeGreaterThan(5);
-    await expect(page.locator('body')).not.toContainText(/lorem ipsum/i);
-    // Client logo slots are neutral tiles, never real brands
-    await expect(page.locator('.logo-tile').first()).toContainText('Client logo');
+  test('no raw placeholder text or lorem ipsum is visible', async ({ page }) => {
+    for (const path of ['./', './services/application-modernization/']) {
+      await page.goto(path);
+      await expect(page.locator('body')).not.toContainText(/lorem ipsum/i);
+      await expect(page.locator('body')).not.toContainText('[NEEDS INPUT');
+    }
   });
 
-  test('stat placeholders show [00+], never sample numbers', async ({ page }) => {
+  test('key facts show only confirmed facts (no client logos or invented numbers)', async ({ page }) => {
     await page.goto('./');
-    await expect(page.locator('[data-placeholder="stat"]').first()).toContainText('[00+]');
+    const facts = page.locator('[aria-label="Key facts"]');
+    await expect(facts).toContainText('2016');
+    await expect(facts).toContainText('Healthcare');
+    await expect(page.locator('.logo-tile')).toHaveCount(0);
+    await expect(page.locator('[data-placeholder="stat"]')).toHaveCount(0);
   });
 });
 
@@ -118,7 +118,7 @@ test.describe('Service page template', () => {
     await expect(page.locator('h1')).toHaveText('Application Modernization');
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
     await expect(page.locator('#deliver li')).toHaveCount(4);
-    await expect(page.locator('details[name="faq"]')).toHaveCount(4);
+    await expect(page.locator('details[name="faq"]')).toHaveCount(3);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     const types = ld.flatMap((t) => {
       const j = JSON.parse(t);

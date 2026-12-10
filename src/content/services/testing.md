@@ -8,9 +8,9 @@ summary: >-
   End-to-end quality assurance: functionality, security and performance
   testing through a combination of manual and automated processes.
 challenges:
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
-  - "[NEEDS INPUT: typical client problem, one line]"
+  - Defects reach users after a release.
+  - Manual testing alone slows down every release.
+  - Security and performance are checked late, or not at all.
 deliverables:
   - title: Functionality testing
     text: Robust testing of product functionality against your requirements.
@@ -20,14 +20,17 @@ deliverables:
     text: Checking that your software performs under realistic load.
   - title: Manual and automated testing
     text: A combination of manual and automated processes for high quality assurance.
-tech:
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
-  - "[NEEDS INPUT: technology used for this service]"
+tech: []        # optional — owner: technology lists not required (item 15)
 faqs:
-  - q: "[NEEDS INPUT: common client question]"
-    a: "[NEEDS INPUT: short answer, about 40 words]"
+  - q: Do you use manual or automated testing?
+    a: >-
+      Both. We combine manual and automated processes to test functionality,
+      security and performance, for a high level of quality assurance.
+  - q: How is a testing project priced?
+    a: >-
+      We work on Time & Material or Fixed Price. Fixed Price suits clear
+      requirements with milestone deliverables; Time & Material suits evolving
+      scope. We can also agree a single blended rate for all resources.
 meta:
   title: Software Testing & QA Services | APT Infosoft
   description: >-
