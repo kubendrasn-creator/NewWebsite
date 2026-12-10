@@ -2,7 +2,7 @@
 // Lightweight page lifecycle for Astro ClientRouter. No animation libraries.
 //  • [data-reveal]  → lean-forward entrance (CSS in global.css) when scrolled into view
 //  • .swash-draw    → Swash Line stroke draws when scrolled into view
-//  • legacy handlers (About accordion, copy buttons, Why Apt tabs) until Phase 2
+//  • copy-to-clipboard buttons on the contact page
 // Reduced motion: CSS shows everything in its final state; observers still mark
 // elements so nothing can stay hidden.
 
@@ -40,70 +40,36 @@ function initReveal() {
   pageCleanups.push(() => io.disconnect());
 }
 
-function initLegacy() {
-  // About accordion
-  document.querySelectorAll<HTMLButtonElement>('.benefit-card-toggle').forEach((btn) => {
-    const panel = document.getElementById(btn.getAttribute('aria-controls') || '');
-    const chevron = btn.querySelector('.benefit-chevron');
-    if (!panel) return;
-    const onToggle = () => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      panel.classList.toggle('is-open', open);
-      chevron?.classList.toggle('is-open', open);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') onToggle();
-    };
-    btn.addEventListener('click', onToggle);
-    btn.addEventListener('keydown', onKey);
-    pageCleanups.push(() => {
-      btn.removeEventListener('click', onToggle);
-      btn.removeEventListener('keydown', onKey);
-    });
-  });
-
-  // Copy-to-clipboard with live-region feedback
+// Copy-to-clipboard (contact page) with visible + live-region feedback.
+// The confirmation word comes from the button's data-done attribute (ui.yaml → copy.done).
+function initCopy() {
   document.querySelectorAll<HTMLButtonElement>('.click-to-copy-btn').forEach((btn) => {
+    const original = btn.textContent;
+    let timer: number | undefined;
     const onCopy = async () => {
-      const val = btn.getAttribute('data-copy-value') || btn.getAttribute('data-copy') || '';
+      const val = btn.getAttribute('data-copy') || '';
       if (!val) return;
       try {
         await navigator.clipboard.writeText(val);
+        const done = btn.getAttribute('data-done') || '';
         const toast = document.getElementById('a11y-toast');
-        if (toast) toast.textContent = `Copied ${val} to clipboard`;
+        if (toast) toast.textContent = `${done}: ${val}`;
+        if (done) {
+          btn.textContent = done;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => { btn.textContent = original; }, 1800);
+        }
       } catch {}
     };
     btn.addEventListener('click', onCopy);
-    pageCleanups.push(() => btn.removeEventListener('click', onCopy));
-  });
-
-  // Why Apt engagement-model tabs
-  const tabButtons = document.querySelectorAll<HTMLButtonElement>('.why-apt-tab-btn');
-  const tabPanels = document.querySelectorAll<HTMLElement>('.why-apt-tab-panel');
-  tabButtons.forEach((btn) => {
-    const targetId = btn.getAttribute('data-tab-target');
-    if (!targetId) return;
-    const onClick = () => {
-      tabButtons.forEach((b) => {
-        const active = b === btn;
-        b.setAttribute('aria-selected', String(active));
-        b.classList.toggle('bg-[#0070a8]', active);
-        b.classList.toggle('text-white', active);
-        b.classList.toggle('bg-white', !active);
-        b.classList.toggle('text-[#003074]', !active);
-      });
-      tabPanels.forEach((p) => p.classList.toggle('hidden', p.id !== targetId));
-    };
-    btn.addEventListener('click', onClick);
-    pageCleanups.push(() => btn.removeEventListener('click', onClick));
+    pageCleanups.push(() => { btn.removeEventListener('click', onCopy); window.clearTimeout(timer); });
   });
 }
 
 function initPage() {
   destroyPage();
   initReveal();
-  initLegacy();
+  initCopy();
 }
 
 let hasNavigated = false;

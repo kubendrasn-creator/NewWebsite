@@ -5,7 +5,6 @@
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import PreviewBanner from '../components/ui/PreviewBanner.astro';
 import { getCompany } from '../lib/content';
 import { IS_PREVIEW } from '../config/env';
 import { asset, url } from '../utils/url';
@@ -15,11 +14,6 @@ interface Props {
   title?: string;
   description?: string;
   jsonLd?: object | object[];
-  /**
-   * Pages not yet rebuilt on the token system (Phase 2) render light-only and
-   * keep their fixed-header spacing.
-   */
-  legacy?: boolean;
 }
 
 const company = await getCompany();
@@ -27,7 +21,6 @@ const {
   title = `${company.name} — ${company.tagline}`,
   description = company.metaDescription,
   jsonLd,
-  legacy = false,
 } = Astro.props;
 
 const site = Astro.site!;
@@ -55,7 +48,7 @@ const organizationSchema = {
 ---
 
 <!doctype html>
-<html lang="en" data-theme-lock={legacy ? 'light' : undefined}>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -64,24 +57,20 @@ const organizationSchema = {
     {IS_PREVIEW && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
 
-    <!-- Theme + marker state before first paint (no flash). Re-applied on every
+    <!-- Theme before first paint (no flash). Re-applied on every
          ClientRouter swap so the incoming document never renders in the wrong theme. -->
     <script is:inline>
       (function () {
         function apply(doc) {
           var d = doc.documentElement;
-          var t = d.getAttribute('data-theme-lock');
-          var m = false;
+          var t = null;
           try {
-            if (!t) t = localStorage.getItem('apt-theme');
-            m = localStorage.getItem('apt-markers') === 'on';
+            t = localStorage.getItem('apt-theme');
           } catch (e) {}
           if (t !== 'light' && t !== 'dark') {
             t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
           d.setAttribute('data-theme', t);
-          if (m) d.setAttribute('data-show-markers', '');
-          else d.removeAttribute('data-show-markers');
           d.classList.add('js-reveal');
         }
         apply(document);
@@ -127,10 +116,9 @@ const organizationSchema = {
     </a>
     <div id="a11y-toast" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-    {IS_PREVIEW && <PreviewBanner />}
     <Header />
 
-    <main id="main-content" class:list={['flex-1', legacy && 'legacy-main']} style="view-transition-name: main-content;">
+    <main id="main-content" class="flex-1" style="view-transition-name: main-content;">
       <slot />
     </main>
 
@@ -139,11 +127,7 @@ const organizationSchema = {
     <script>
       import '../scripts/theme';
       import '../scripts/motion';
+      import '../scripts/scrollbar';
     </script>
   </body>
 </html>
-
-<style is:global>
-  /* Legacy pages were laid out under a fixed header; pull them up under the sticky one. */
-  .legacy-main { margin-top: calc(var(--header-h) * -1); }
-</style>

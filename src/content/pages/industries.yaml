@@ -1,0 +1,35 @@
+# INDUSTRIES (/industries/) — owner confirmed Healthcare only (checklist item 14).
+# To add a sector later, copy the Healthcare block under "sectors" and edit it.
+# "services" lists service file names from src/content/services/.
+# No compliance claims (e.g. HIPAA) unless the owner confirms them.
+page:
+  status: draft
+  meta:
+    title: Industries | Healthcare software | APT Infosoft
+    description: >-
+      Software modernization, applications, testing and reporting for
+      healthcare businesses that can't afford their systems to stop.
+  hero:
+    eyebrow: Industries
+    heading: Software for businesses that can't afford to stop.
+    intro: >-
+      Some sectors feel the cost of ageing software more than others. Here is
+      where we've worked, and how our services apply.
+  problemsLabel: What we often see
+  servicesLabel: Services that help
+  sectors:
+    - id: healthcare
+      name: Healthcare
+      summary: >-
+        Healthcare businesses run on software that has to keep working while it
+        changes. Downtime and data errors affect people, not just reports.
+      problems:
+        - Ageing systems that are hard to update safely
+        - Information spread across separate tools
+        - Little tolerance for defects after a release
+      services: [application-modernization, application-development, testing, business-analytics]
+  more:
+    heading: Your industry isn't listed? We start with the problem, not the sector.
+    text: >-
+      Tell us about your business and the software it depends on. If we're not
+      the right fit, we'll say so.

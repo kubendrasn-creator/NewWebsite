@@ -1,0 +1,87 @@
+---
+// MigrationPath — Application Modernization. "Today" → "After the move", joined by a
+// Swash Line that draws on scroll, with the numbered steps along the route below.
+import type { Signature } from '../../../lib/content';
+type Data = Extract<Signature, { type: 'migration' }>;
+interface Props { data: Data }
+const { data } = Astro.props;
+---
+
+<div class="mig">
+  <div class="mig-row">
+    <div class="mig-side is-before" data-reveal>
+      <p class="mig-label">{data.beforeLabel}</p>
+      <ul role="list" class="mt-4 grid gap-3">
+        {data.before.map((b) => <li class="mig-item"><span class="mig-x" aria-hidden="true"></span>{b}</li>)}
+      </ul>
+    </div>
+
+    <div class="mig-bridge" aria-hidden="true">
+      <svg class="swash-draw mig-curve" viewBox="0 0 200 80" preserveAspectRatio="none" fill="none">
+        <path d="M 4,62 C 46,64 70,58 100,40 C 130,22 156,16 196,18" />
+      </svg>
+      <svg class="swash-draw mig-curve-v" viewBox="0 0 40 120" preserveAspectRatio="none" fill="none">
+        <path d="M 14,4 C 12,40 30,70 24,116" />
+      </svg>
+      <span class="mig-spark"></span>
+    </div>
+
+    <div class="mig-side is-after" data-reveal style="--reveal-i:2">
+      <p class="mig-label">{data.afterLabel}</p>
+      <ul role="list" class="mt-4 grid gap-3">
+        {data.after.map((a) => <li class="mig-item"><span class="mig-tick" aria-hidden="true"></span>{a}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <ol class="mig-steps" role="list">
+    {data.steps.map((s, i) => (
+      <li class="mig-step" data-reveal style={`--reveal-i:${i}`}>
+        <span class="mig-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h3 class="mt-4 text-h3 font-bold text-fg"><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+        <p class="mt-1.5 text-small text-fg-muted">{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .mig-row { display: grid; gap: 0.75rem; align-items: stretch; }
+  @media (min-width: 900px) { .mig-row { grid-template-columns: 1fr minmax(8rem, 0.55fr) 1fr; gap: 0; } }
+
+  .mig-side { padding: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); border-radius: var(--radius-lg); }
+  .is-before { border: 1.5px dashed var(--line-strong); color: var(--fg-muted); background: var(--bg); }
+  .is-after { background: var(--bg-brand); color: var(--fg-on-brand); box-shadow: var(--elev-3), var(--rim); }
+  .mig-label { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .is-before .mig-label { color: var(--fg-subtle); }
+  .is-after .mig-label { color: var(--fg-on-brand-muted); }
+  .mig-item { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 550; }
+  .is-after .mig-item { color: var(--fg-on-brand); }
+
+  .mig-x { position: relative; flex: none; inline-size: 14px; block-size: 14px; margin-block-start: 0.3em; opacity: 0.7; }
+  .mig-x::before, .mig-x::after { content: ''; position: absolute; inset: 50% auto auto 0; inline-size: 14px; block-size: 1.5px; background: currentColor; rotate: 45deg; }
+  .mig-x::after { rotate: -45deg; }
+  .mig-tick { flex: none; inline-size: 9px; block-size: 9px; margin-block-start: 0.45em; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); }
+
+  .mig-bridge { position: relative; display: grid; align-items: center; justify-items: center; min-block-size: 5rem; }
+  .mig-curve { display: none; }
+  .mig-curve-v { inline-size: 40px; block-size: 5rem; }
+  /* No non-scaling-stroke here: combined with pathLength it cuts the drawn line short in Chromium. */
+  .mig-curve path, .mig-curve-v path { stroke: var(--accent-display); stroke-width: 2.5; stroke-linecap: round; }
+  .mig-spark { position: absolute; inset-block-end: 0.5rem; inset-inline-start: calc(50% + 4px); inline-size: 12px; block-size: 12px; border-radius: 60% 0 60% 60%; rotate: 135deg; background: var(--spark); opacity: 0; transition: opacity var(--dur-2) var(--ease-out) 900ms; }
+  .swash-draw.is-in ~ .mig-spark { opacity: 1; }
+  @media (min-width: 900px) {
+    .mig-bridge { justify-items: stretch; }
+    .mig-curve { display: block; inline-size: 100%; block-size: 6rem; }
+    .mig-curve-v { display: none; }
+    .mig-spark { inset-block-end: auto; inset-block-start: calc(50% - 2.1rem); inset-inline-start: auto; inset-inline-end: -4px; rotate: 45deg; }
+  }
+
+  .mig-steps { position: relative; display: grid; gap: 1.75rem; margin-block-start: clamp(2.5rem, 2rem + 2vw, 3.5rem); padding-block-start: 2rem; border-block-start: 1px solid var(--line); }
+  @media (min-width: 640px) { .mig-steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .mig-steps { grid-template-columns: repeat(4, 1fr); } }
+  .mig-num { display: inline-grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--bg); font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--accent); }
+  .mig-step:last-child .mig-num { border-color: var(--spark); }
+
+  @media (prefers-reduced-motion: reduce) { .mig-spark { opacity: 1; transition: none; } }
+</style>

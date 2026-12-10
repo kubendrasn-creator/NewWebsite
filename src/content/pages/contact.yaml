@@ -1,0 +1,25 @@
+# CONTACT (/contact/) — form labels and messages live in ui.yaml → form.
+# Owner: no pricing, no booking calendar, no named contact person.
+page:
+  status: draft
+  meta:
+    title: Contact APT Infosoft | Start a project
+    description: >-
+      Tell us about your project. Call our US or India number, email us, or use
+      the form, and we'll reply within 24 hours to arrange a call.
+  # ⚑ "within 24 hours" and "engineering leadership" were approved by the owner
+  hero:
+    eyebrow: Contact
+    heading: Tell us what needs to change.
+    intro: >-
+      A few lines are enough to start. Our engineering leadership reads every
+      enquiry and replies within 24 hours to arrange a call.
+  form:
+    heading: Start a project
+    intro: No pricing forms and no booking calendar. Just describe the problem.
+    privacy: We use these details only to reply to your enquiry.
+  direct:
+    heading: Prefer to talk directly?
+    phonesLabel: Call
+    emailsLabel: Email
+    officeLabel: Office

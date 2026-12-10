@@ -1,102 +1,97 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # HOME PAGE content — top to bottom in the order the sections appear.
 #
-# Draft copy (plain text) was written only from facts already confirmed by the
-# owner or published on the old aptinfosoft.com site. It still needs approval.
-# "[NEEDS INPUT: …]" = placeholder. Each one says what is needed and how long.
+# Positioning (approved direction 1): modernize without stopping the business.
+# Every line is new copy written from confirmed facts. It still needs the
+# owner's approval (see docs/COPY-DECK.md). ⚑ marks lines the owner must confirm.
 # ─────────────────────────────────────────────────────────────────────────────
 home:
   status: draft
 
   meta:
-    title: APT Infosoft — Software engineering for small and mid-sized enterprises
+    title: APT Infosoft | Modernize your software without stopping the business
     description: >-
-      Product engineering, custom applications, cloud SaaS, application
-      modernization, testing and business analytics for small and mid-sized
-      enterprises.
+      APT Infosoft helps small and mid-sized businesses replace ageing software
+      in planned stages, then builds, tests and supports what comes next.
 
-  # 1 ── HERO ─ owner checklist item 4 (headline 7–9 words, subhead ~20 words)
+  # 1 ── HERO
   hero:
-    eyebrow: Software engineering since 2016
-    headline: No two businesses are alike. Neither is our software.
-    emphasis: alike              # word in the headline drawn with the swash underline
+    eyebrow: Software modernization and engineering since 2016
+    headline: Modern software, without stopping the business you run.   # ⚑
+    emphasis: Modern            # word drawn with the swash underline
     subhead: >-
-      We design, build, modernize and test software for small and mid-sized
-      enterprises, pairing modern technology with an onsite-offshore delivery model.
+      We rebuild, extend and test the systems your business depends on, in
+      stages, with one accountable team from plan to support.
     primary: { label: Start a project, href: /contact/ }
-    secondary: { label: Explore services, href: "#services" }
+    secondary: { label: See how a migration works, href: /services/application-modernization/ }
 
-  # 2 ── KEY FACTS ─ owner: no client names, logos or project numbers can be
-  #      disclosed (checklist items 9–10), so this strip shows confirmed facts only.
+  # 2 ── KEY FACTS ─ confirmed facts only (no client names or project numbers)
   proof:
     stats:
-      - { value: "2016", label: Founded }                       # confirmed
-      - { value: "6", label: Service practices }                # confirmed (6 services)
-      - { value: Onsite + offshore, label: Delivery model }     # old site
-      - { value: Healthcare, label: Industry experience }       # confirmed by owner (item 14)
+      - { value: "2016", label: Founded }
+      - { value: "6", label: Services, one team }
+      - { value: Onsite + offshore, label: Delivery model }
+      - { value: Healthcare, label: Industry experience }
 
   # 3 ── SERVICES ─ cards come from src/content/services/*.md
   services:
-    eyebrow: What we do
-    heading: Six practices. One team that owns the outcome.
+    eyebrow: Services
+    heading: Modernize first. Build, test and measure around it.
     intro: >-
-      From a first prototype to a legacy system that needs a new
-      platform, we cover the full software lifecycle.
+      Modernization is our lead service. The other five cover what tends to come
+      with it: new products and apps, cloud hosting, testing and reporting.
+    allLabel: All services
 
-  # 4 ── WHY APT ─ text from the original Apt / Agile / Assured pillars
+  # 4 ── WHY APT ─ the tagline, "Apt, Agile and Assured Solutions"
   why:
     eyebrow: Why APT Infosoft
-    heading: Apt, Agile and Assured, by design.
+    heading: Apt, Agile, Assured. Three promises in our name.
     intro: >-
-      Our name is our working method. Every engagement is shaped by three
-      commitments.
+      Our tagline is how we judge our own work. Each word is a promise you can
+      hold us to.
     items:
       - name: Apt
-        title: Built for your business, not a template.
+        title: Sized for your business, not a template.
         text: >-
-          What suits others may not suit you. We work closely with you to design
-          solutions that are suitable, appropriate and relevant to your needs.
+          Small and mid-sized businesses don't run like large enterprises. We fit
+          the process, budget and timeline to you, not the other way round.
       - name: Agile
-        title: Keeping pace with change.
+        title: Ready for what changes next.
         text: >-
-          Technology goes out of date quickly. We track changes in technology and
-          in your business, so solutions meet today's needs and tomorrow's.
+          Technology ages quickly, and so do business needs. We plan for where
+          you're heading as well as where you are today.
       - name: Assured
-        title: Works the first time, and every time.
+        title: Works on day one, and long after.   # ⚑
         text: >-
-          Our systems and processes are built so you get high-quality software
-          that works as expected, always.
+          Each release is tested before it reaches you, and the team that built
+          it stays on to maintain and support it.
 
-  # 5 ── PROCESS ─ stages from the old site; deliverables drafted by us (owner: "you decide", item 18)
+  # 5 ── PROCESS ─ also shown on /how-we-work/
   process:
     eyebrow: How we work
-    heading: A clear path from first call to long-term support.
+    heading: Four stages. Something to review at the end of each.
     intro: >-
-      We follow the typical software development lifecycle (SDLC) as well as the
-      agile methodology for software development, with onshore and offshore
-      teams working as one.
+      We plan the whole lifecycle up front and deliver in short, reviewable
+      steps, with onshore and offshore teams working as one.
+    deliverableLabel: You receive
     steps:
       - name: Discover
-        text: We learn your business thoroughly before any work begins.
-        deliverable: A requirements summary and a recommended approach.
+        text: We learn how your business and current systems work before proposing anything.
+        deliverable: A written summary of goals, constraints and a recommended approach.
       - name: Plan
-        text: We agree the process, budget, timeline and engagement model to fit your scale.
-        deliverable: A project plan with scope, milestones, timeline and engagement model.
+        text: We agree scope, budget, timeline and the engagement model that fits.
+        deliverable: A project plan with milestones you sign off.
       - name: Build
-        text: Development and testing, manual and automated, across onshore and offshore teams.
-        deliverable: Working, tested software, delivered in regular increments.
+        text: We develop and test in increments, onshore and offshore.
+        deliverable: Working, tested software at each milestone.
       - name: Support
-        text: Maintenance, technical support and technical documentation after go-live.
-        deliverable: Maintenance, fixes and technical documentation for your team.
-    link: { label: How we work, href: /why-apt/ }
+        text: After go-live we maintain the system and answer technical questions.
+        deliverable: Ongoing maintenance, support and technical documentation.
+    link: { label: See how we work, href: /how-we-work/ }
 
-  # Industries, technology, case studies and testimonials were removed: the owner
-  # cannot disclose client work, and technology lists are optional (items 12–16).
-
-  # 6 ── FINAL CTA
+  # 6 ── CLOSING CTA ─ ⚑ "within 24 hours" was approved by the owner
   cta:
-    heading: Have a project in mind?
+    heading: Tell us what needs to change.
     text: >-
-      Tell us what you're building, or what's holding you back. We'll get back
-      to you to arrange a call.
-    primary: { label: Start a project, href: /contact/ }
+      A few lines about the system or the idea are enough. Our engineering
+      leadership reviews every enquiry and replies within 24 hours to arrange a call.

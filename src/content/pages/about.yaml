@@ -1,0 +1,64 @@
+# ABOUT (/about/) — owner: no team section. Story is draft copy for approval.
+page:
+  status: draft
+  meta:
+    title: About APT Infosoft | Software engineering for growing businesses
+    description: >-
+      APT Infosoft is a Bengaluru software company, founded in 2016, that helps
+      small and mid-sized businesses modernize, build and test their software.
+  hero:
+    eyebrow: About us
+    heading: Engineering help sized for growing businesses.
+    intro: >-
+      APT Infosoft was founded in 2016 to give small and mid-sized enterprises
+      the kind of software engineering larger companies take for granted.
+
+  story:
+    eyebrow: Our story
+    heading: Different scale. Different needs.
+    paragraphs:
+      - >-
+        Large enterprises have a playbook for software: big teams, long
+        programmes and budgets to match. Small and mid-sized businesses rarely
+        fit it, yet they depend on their software just as much.
+      - >-
+        We set up APT Infosoft in Bengaluru to close that gap. We plan the
+        process, budget and timeline around the business in front of us, and
+        pair current technology, including cloud services, with an
+        onsite-offshore team to keep costs in proportion.
+      # ⚑ drafted from the old site's vision statement; owner to confirm it sounds like them
+      - >-
+        Our aim has stayed the same since day one: help smaller businesses gain
+        the benefits of modern technology and global delivery, without the cost
+        and overhead that usually come with them.
+
+  audience:
+    eyebrow: Who we help
+    heading: Four situations. One team for each.
+    items:
+      - title: Your software is showing its age
+        text: It still runs the business, but it's costly to keep and hard to change.
+        service: application-modernization
+      - title: You have a product idea
+        text: You want to test it with real users before committing to a full build.
+        service: product-engineering
+      - title: Your team works around its tools
+        text: Off-the-shelf software covers most of the job, and people do the rest by hand.
+        service: application-development
+      - title: You can't see your numbers clearly
+        text: Data sits in separate systems, so every report is a manual exercise.
+        service: business-analytics
+
+  where:
+    eyebrow: Where we are
+    heading: Based in Bengaluru. Reachable from the US.
+    text: >-
+      Our team works from Bengaluru, India. Clients in the United States can
+      call us on a US number.
+    officeLabel: Office
+    phoneLabel: Phone
+
+  cta:
+    heading: See if we're the right fit.
+    text: >-
+      Tell us what you're working on. If we can't help, we'll say so.

@@ -1,0 +1,21 @@
+# SERVICES INDEX (/services/) — cards come from src/content/services/*.md
+page:
+  status: draft
+  meta:
+    title: Services | Modernization, product, apps, cloud, testing, analytics | APT Infosoft
+    description: >-
+      Six services for small and mid-sized businesses: application
+      modernization, product engineering, custom applications, cloud SaaS,
+      testing and business analytics.
+  hero:
+    eyebrow: Services
+    heading: Six services. One team accountable for all of them.
+    intro: >-
+      Start with the one that matches the problem in front of you. Not sure
+      which that is? Describe the problem and we'll point you to the right place.
+  fitLabel: Start here if
+  cta:
+    heading: Not sure where to start?
+    text: >-
+      Describe what's slowing you down. We'll tell you which service fits, or
+      whether you need one at all.

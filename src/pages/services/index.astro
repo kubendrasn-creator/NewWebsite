@@ -1,39 +1,80 @@
 ---
-// src/pages/services/index.astro
-// Uses ServicesIndex with alwaysShowSummary={true} so all first sentences are visible.
+// src/pages/services/index.astro — Services index.
+// Copy: src/content/pages/services.yaml; cards from src/content/services/*.md.
 import Base from '../../layouts/Base.astro';
-import ServicesIndex from '../../components/ServicesIndex.astro';
+import PageHero from '../../components/ui/PageHero.astro';
 import CTABand from '../../components/CTABand.astro';
-import { siteContent } from '../../content/site';
+import { getPage, getServices, getUi } from '../../lib/content';
+import { url } from '../../utils/url';
 
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": siteContent.meta.url
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Practice Areas & Services",
-      "item": `${siteContent.meta.url}services/`
-    }
-  ]
+const page = await getPage('servicesIndex');
+const services = await getServices();
+const ui = await getUi();
+const site = Astro.site!;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui.nav.home, item: new URL(url('/'), site).toString() },
+    { '@type': 'ListItem', position: 2, name: ui.service.breadcrumbServices, item: new URL(url('/services'), site).toString() },
+  ],
 };
 ---
 
-<Base
-  legacy
-  title="Practice Areas & Services – Apt Infosoft"
-  description="Explore our six core competencies: Product Engineering, Custom Application Development, Cloud SaaS, Application Modernization, QA & Testing, and Business Analytics."
-  jsonLd={breadcrumbSchema}
->
-  <div style="padding-top: var(--header-h, 72px);">
-    <ServicesIndex alwaysShowSummary={true} headingAs="h1" />
-  </div>
-  <CTABand />
+<Base title={page.meta.title} description={page.meta.description} jsonLd={jsonLd}>
+  <PageHero eyebrow={page.hero.eyebrow} heading={page.hero.heading} intro={page.hero.intro} />
+
+  <section class="section" aria-label={page.hero.eyebrow}>
+    <div class="container">
+      <ol class="svc-list" role="list">
+        {services.map((s, i) => (
+          <li class:list={['svc-row group', s.data.featured && 'is-featured']} data-reveal style={`--reveal-i:${i % 3}`}>
+            <span class="svc-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="svc-main">
+              <h2 class="svc-name">
+                <a href={url(`/services/${s.id}`)} class="stretched">{s.data.title}</a>
+              </h2>
+              <p class="mt-1 font-semibold text-accent">{s.data.subtitle}</p>
+              <p class="mt-3 text-fg-muted">{s.data.summary}</p>
+            </div>
+            <p class="svc-fit">
+              <span class="svc-fit-label">{page.fitLabel}</span>
+              {s.data.fit.charAt(0).toLowerCase() + s.data.fit.slice(1)}
+            </p>
+            <span class="svc-arrow" aria-hidden="true">→</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CTABand heading={page.cta.heading} text={page.cta.text} note />
 </Base>
+
+<style>
+  .svc-list { border-block-start: 1px solid var(--line-strong); }
+  .svc-row {
+    position: relative;
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-block: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+    border-block-end: 1px solid var(--line);
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+  @media (min-width: 900px) { .svc-row { grid-template-columns: 3.5rem 1.4fr 1fr 2.5rem; align-items: start; padding-inline: 1rem; } }
+  .svc-row:hover, .svc-row:focus-within { background: var(--surface-hover); }
+  .svc-num { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 600; color: var(--fg-subtle); padding-block-start: 0.6rem; }
+  .is-featured .svc-num { color: var(--spark); }
+  .svc-name { font-size: var(--text-h2); line-height: 1.15; }
+  .svc-name a { color: var(--fg); }
+  .stretched::after { content: ''; position: absolute; inset: 0; }
+  .svc-fit { align-self: center; padding: 1rem 1.25rem; border-radius: var(--radius-md); background: var(--bg-alt); border: 1px solid var(--line); color: var(--fg); font-weight: 550; }
+  .svc-fit-label { display: block; margin-block-end: 0.25rem; font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-subtle); }
+  .svc-arrow { display: none; }
+  @media (min-width: 900px) {
+    .svc-arrow { display: block; align-self: center; font-size: 1.75rem; color: var(--accent); transition: transform var(--dur-2) var(--ease-out); }
+    .svc-row:hover .svc-arrow { transform: translateX(6px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .svc-row:hover .svc-arrow { transform: none; } }
+</style>

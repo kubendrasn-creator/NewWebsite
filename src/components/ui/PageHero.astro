@@ -1,0 +1,39 @@
+---
+// PageHero.astro — compact hero for inner pages: eyebrow, H1, intro, optional slot
+// for buttons. Same brand treatment as the service hero (faint swash "i").
+import Placeholder from './Placeholder.astro';
+import { TRACED_I_DOT, TRACED_I_STEM, TRACED_I_VIEWBOX } from '../../brand/swash';
+interface Props { eyebrow: string; heading: string; intro?: string; center?: boolean }
+const { eyebrow, heading, intro, center = false } = Astro.props;
+---
+
+<section class:list={['page-hero', center && 'text-center']} aria-labelledby="page-title">
+  <svg class="page-mark" viewBox={TRACED_I_VIEWBOX} aria-hidden="true">
+    <path d={TRACED_I_STEM} class="page-stem" />
+    <path d={TRACED_I_DOT} class="page-dot" />
+  </svg>
+  <div class="container relative">
+    <div class:list={['max-w-4xl', center && 'mx-auto']}>
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 id="page-title" class:list={['page-title mt-5', center && 'mx-auto']}>{heading}</h1>
+      {intro && <Placeholder as="p" value={intro} class:list={['mt-6 max-w-2xl text-lead text-fg-muted', center && 'mx-auto']} />}
+      {Astro.slots.has('default') && <div class:list={['mt-9 flex flex-wrap gap-3', center && 'justify-center']}><slot /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(3rem, 2.4rem + 3vw, 5rem) clamp(3.5rem, 2.8rem + 4vw, 6rem);
+    border-block-end: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--bg-alt), var(--bg));
+  }
+  .page-title { font-size: var(--text-h1); font-weight: 780; max-inline-size: 20ch; }
+  .page-mark { position: absolute; z-index: -1; inset-block-start: 8%; inset-inline-end: 4%; block-size: 100%; opacity: 0.08; }
+  .page-stem { fill: var(--accent-display); }
+  .page-dot { fill: var(--spark); }
+  @media (max-width: 767.98px) { .page-mark { opacity: 0.05; inset-inline-end: -30%; } }
+</style>

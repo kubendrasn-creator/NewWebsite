@@ -1,139 +1,107 @@
 ---
-// src/pages/about/index.astro
+// src/pages/about/index.astro — story (draft + one owner placeholder), who we help,
+// what the name stands for, where we are. No team section (owner decision).
+// Copy: src/content/pages/about.yaml (+ home.yaml → why for Apt / Agile / Assured).
 import Base from '../../layouts/Base.astro';
-import { siteContent } from '../../content/site';
+import PageHero from '../../components/ui/PageHero.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Placeholder from '../../components/ui/Placeholder.astro';
+import WhyApt from '../../components/home/WhyApt.astro';
 import CTABand from '../../components/CTABand.astro';
+import { getCompany, getHome, getPage, getServices, getUi } from '../../lib/content';
+import { url } from '../../utils/url';
 
-const { about } = siteContent;
+const page = await getPage('about');
+const home = await getHome();
+const company = await getCompany();
+const services = await getServices();
+const ui = await getUi();
+const site = Astro.site!;
+const byId = new Map(services.map((s) => [s.id, s]));
+for (const a of page.audience.items) {
+  if (!byId.has(a.service)) throw new Error(`about.yaml: audience item "${a.title}" links to unknown service "${a.service}".`);
+}
+const office = company.offices[0];
 
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": siteContent.meta.url
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "About Us",
-      "item": `${siteContent.meta.url}about/`
-    }
-  ]
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui.nav.home, item: new URL(url('/'), site).toString() },
+    { '@type': 'ListItem', position: 2, name: page.hero.eyebrow, item: new URL(url('/about'), site).toString() },
+  ],
 };
 ---
 
-<Base
-  legacy
-  title="About Us – Driving Efficiency Through Globalization | Apt Infosoft"
-  description="Apt Infosoft provides high quality, reliable, world-class software development services for small and mid-sized enterprises (SME)."
-  jsonLd={breadcrumbSchema}
->
-  <!-- Hero Section -->
-  <section class="pt-44 pb-20 sm:pt-52 sm:pb-24 bg-[#eef7fd]/50 border-b border-[#d4e8f7] text-center" style="padding-top: max(180px, calc(var(--header-h, 120px) + 4.5rem));">
-    <div class="container">
-      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#0070a8] text-xs font-bold uppercase tracking-wider mb-4 border border-[#d4e8f7]">
-        <span class="w-2 h-2 rounded-full bg-[#0088cc]"></span>
-        <span>{about.eyebrow}</span>
-      </span>
-      <h1 class="h1 text-[#003074] mb-6">
-        {about.title}
-      </h1>
+<Base title={page.meta.title} description={page.meta.description} jsonLd={jsonLd}>
+  <PageHero eyebrow={page.hero.eyebrow} heading={page.hero.heading} intro={page.hero.intro} />
+
+  <!-- Story -->
+  <section class="section" aria-labelledby="story-heading">
+    <div class="container grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHeader id="story-heading" eyebrow={page.story.eyebrow} heading={page.story.heading} />
+      </div>
+      <div class="story lg:col-span-7 lg:col-start-6" data-reveal style="--reveal-i:1">
+        {page.story.paragraphs.map((p) => <Placeholder as="p" value={p} class="text-lead text-fg" wordsPerLine={11} />)}
+      </div>
     </div>
   </section>
 
-  <!-- Narrative Section with Scroll-Linked Text Fill -->
-  <section class="py-24 bg-white border-b border-[#d4e8f7]" id="about-narrative">
-    <div class="container space-y-10">
-      <div class="p-8 sm:p-12 rounded-3xl bg-[#eef7fd]/30 border border-[#d4e8f7] shadow-xl shadow-blue-900/5 space-y-8">
-        {about.paragraphs.map((p) => {
-          const words = p.split(/\s+/);
+  <WhyApt why={home.why} />
+
+  <!-- Who we help -->
+  <section class="section" aria-labelledby="audience-heading">
+    <div class="container">
+      <SectionHeader id="audience-heading" eyebrow={page.audience.eyebrow} heading={page.audience.heading} intro={page.audience.intro} />
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2" role="list">
+        {page.audience.items.map((a, i) => {
+          const s = byId.get(a.service)!;
           return (
-            <p class="text-xl sm:text-2xl font-semibold leading-relaxed tracking-tight text-[#0070a8]">
-              {words.map((word, idx) => (
-                <>
-                  <span class="about-reveal-word transition-colors duration-150 inline-block">
-                    {word}
-                  </span>
-                  {idx < words.length - 1 ? ' ' : ''}
-                </>
-              ))}
-            </p>
+            <li class="aud" data-reveal style={`--reveal-i:${i % 2}`}>
+              <h3 class="text-h3 font-bold text-fg">{a.title}</h3>
+              <p class="mt-2 text-fg-muted">{a.text}</p>
+              <a href={url(`/services/${s.id}`)} class="link mt-5 inline-block">{s.data.title} <span aria-hidden="true">→</span></a>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   </section>
 
-  <!-- Who can benefit from our engagement? (Bug Fix A: Independently Expandable Cards) -->
-  <section class="py-24 bg-[#eef7fd]/40 border-b border-[#d4e8f7]">
-    <div class="container">
-      <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#0070a8] text-xs font-bold uppercase tracking-wider border border-[#d4e8f7]">
-          <span>Strategic Engagement</span>
-        </span>
-        <h2 class="text-3xl sm:text-5xl font-black text-[#003074] tracking-tight">
-          {about.audienceHeading}
-        </h2>
+  <!-- Where we are -->
+  <section class="section bg-bg-alt" aria-labelledby="where-heading">
+    <div class="container grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-6">
+        <SectionHeader id="where-heading" eyebrow={page.where.eyebrow} heading={page.where.heading} intro={page.where.text} />
       </div>
-
-      <!-- Grid with items-start ensures cards expand independently without shifting others -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        {about.audienceItems.map((item) => (
-          <div class="rounded-3xl bg-white border border-[#d4e8f7] shadow-lg shadow-blue-900/5 overflow-hidden transition-all duration-300 hover:border-[#0088cc]/60">
-            <!-- Header Toggle Button -->
-            <button
-              type="button"
-              class="benefit-card-toggle w-full p-6 sm:p-8 flex items-center justify-between text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0070a8]"
-              aria-expanded="false"
-              aria-controls={`benefit-panel-${item.id}`}
-            >
-              <div class="flex items-center gap-4">
-                <span class="w-12 h-12 rounded-2xl bg-[#eef7fd] text-[#0070a8] border border-[#d4e8f7] font-black text-xl flex items-center justify-center shrink-0">
-                  {item.letter}
-                </span>
-                <h3 class="text-xl sm:text-2xl font-bold text-[#003074]">
-                  {item.title}
-                </h3>
-              </div>
-
-              <!-- Animated SVG Chevron -->
-              <div class="benefit-chevron w-8 h-8 rounded-full bg-[#eef7fd] text-[#0070a8] flex items-center justify-center shrink-0 ml-4">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </button>
-
-            <!-- Collapsible Panel Wrapper (Bug Fix A) -->
-            <div id={`benefit-panel-${item.id}`} class="benefit-panel-wrapper overflow-hidden">
-              <div class="overflow-hidden min-h-0 px-6 pb-8 sm:px-8 sm:pb-8 pt-4 space-y-6 border-t border-transparent transition-colors">
-                <p class="text-base sm:text-lg text-[#003074]/85 leading-relaxed">
-                  {item.description}
-                </p>
-
-                <div class="space-y-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-[#0070a8] block">
-                    Relevant Services:
-                  </span>
-                  <div class="flex flex-wrap gap-2">
-                    {item.matchedServices.map((svc) => (
-                      <span class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-[#eef7fd] text-[#003074] border border-[#d4e8f7]">
-                        {svc}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <dl class="where lg:col-span-5 lg:col-start-8" data-reveal style="--reveal-i:1">
+        <div>
+          <dt>{page.where.officeLabel}</dt>
+          <dd>
+            <address class="not-italic">{office.lines.map((l) => <>{l}<br /></>)}{office.country} {office.postalCode}</address>
+          </dd>
+        </div>
+        <div>
+          <dt>{page.where.phoneLabel}</dt>
+          <dd>
+            <ul role="list" class="grid gap-1">
+              {company.phones.map((p) => <li><a href={`tel:${p.tel}`} class="hover:text-accent"><span class="font-semibold">{p.region}</span>&ensp;{p.number}</a></li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
     </div>
   </section>
 
-  <CTABand />
+  <CTABand heading={page.cta.heading} text={page.cta.text} note />
 </Base>
+
+<style>
+  .story :global(p + p) { margin-block-start: 1.1em; }
+  .aud { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--elev-1), var(--rim); }
+  .aud .link { margin-block-start: auto; padding-block-start: 1.25rem; }
+  .where { display: grid; gap: 1.5rem; padding: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+  .where dt { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-subtle); margin-block-end: 0.4rem; }
+  .where dd { color: var(--fg); }
+</style>

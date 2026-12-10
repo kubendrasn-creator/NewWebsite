@@ -5,9 +5,15 @@ import type { Service } from '../../lib/content';
 import { url } from '../../utils/url';
 import { TRACED_I_DOT, TRACED_I_STEM, TRACED_I_VIEWBOX, SWASH_UNDERLINE } from '../../brand/swash';
 
-interface Props { service: Service; variant?: 'feature' | 'default'; class?: string; index?: number }
-const { service, variant = 'default', class: className = '', index = 0 } = Astro.props;
-const { shortTitle, summary, deliverables, outcome } = service.data;
+interface Props {
+  service: Service;
+  labels: { featuredEyebrow: string; cta: string };
+  variant?: 'feature' | 'default';
+  class?: string;
+  index?: number;
+}
+const { service, labels, variant = 'default', class: className = '', index = 0 } = Astro.props;
+const { shortTitle, summary, approach, hero } = service.data;
 const href = url(`/services/${service.id}`);
 ---
 
@@ -19,7 +25,7 @@ const href = url(`/services/${service.id}`);
     </svg>
   )}
   <div class="relative flex h-full flex-col">
-    {variant === 'feature' && <p class="eyebrow !text-fg-on-brand">Featured practice</p>}
+    {variant === 'feature' && <p class="eyebrow !text-fg-on-brand">{labels.featuredEyebrow}</p>}
     <h3 class:list={['card-title', variant === 'feature' && 'mt-4']}>
       <a href={href} class="stretched">
         {shortTitle}
@@ -28,16 +34,16 @@ const href = url(`/services/${service.id}`);
     <svg class="title-swash" viewBox="0 0 200 16" fill="none" preserveAspectRatio="none" aria-hidden="true">
       <path d={SWASH_UNDERLINE} pathLength="1" />
     </svg>
-    <p class="card-text mt-3">{variant === 'feature' ? outcome : summary}</p>
+    <p class="card-text mt-3">{variant === 'feature' ? hero.headline : summary}</p>
     {variant === 'feature' && (
       <ul class="mt-6 grid gap-2 sm:grid-cols-2">
-        {deliverables.map((d) => (
+        {approach.items.map((d) => (
           <li class="flex items-start gap-2.5 text-small"><span class="tick" aria-hidden="true"></span>{d.title}</li>
         ))}
       </ul>
     )}
     <span class="card-cta mt-auto pt-6" aria-hidden="true">
-      {variant === 'feature' ? `Explore ${shortTitle.toLowerCase()}` : 'Learn more'}
+      {labels.cta}
       <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </span>
   </div>

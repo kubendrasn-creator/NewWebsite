@@ -1,0 +1,107 @@
+# HOW WE WORK (/how-we-work/) — replaces /why-apt/. The four stages come from
+# home.yaml → process. Engagement models come from company.yaml.
+# This page holds the single site-wide FAQ. Answers marked ⚑ were drafted without
+# owner input and deliberately avoid specific promises; owner to confirm or sharpen.
+page:
+  status: draft
+  meta:
+    title: How we work | Process, engagement models and FAQ | APT Infosoft
+    description: >-
+      How a project with APT Infosoft runs: four stages, onsite-offshore
+      delivery, Time & Material or Fixed Price, and answers to common questions.
+  hero:
+    eyebrow: How we work
+    heading: A clear process, on terms that fit the project.
+    intro: >-
+      What working with us looks like, from the first call to long-term
+      support, and the two ways you can pay for it.
+
+  delivery:
+    eyebrow: Delivery model
+    heading: Close when it helps. Offshore when it scales.
+    intro: >-
+      Onshore and offshore teams work as one group, so you get people nearby
+      when it matters and cost-effective capacity in Bengaluru for the rest.
+    items:   # ⚑ owner to confirm which work typically happens onsite
+      - title: Onsite
+        text: Working alongside your team where being in the room matters, such as discovery and handover.
+      - title: Offshore, Bengaluru
+        text: Development, testing, maintenance and technical documentation from our Bengaluru office.
+
+  engagement:
+    eyebrow: Engagement models
+    heading: Two ways to pay. Both open to adjustment.
+    intro: >-
+      Pick the model that matches how well the scope is known today. We can
+      adapt either one to suit your situation.
+    bestForLabel: Suits
+
+  faq:
+    eyebrow: FAQ
+    heading: Common questions. Straight answers.
+    groups:
+      - topic: Timelines
+        items:
+          - q: How long does a project take?
+            a: >-
+              It depends on the scope. We agree a timeline during planning,
+              broken into milestones you can track.
+          - q: How soon can you start?   # ⚑
+            a: >-
+              It depends on the size of the project and our current
+              commitments. We'll give you a confirmed start date as part of
+              the project plan.
+      - topic: Engagement
+        items:
+          - q: Time & Material or Fixed Price, which should we choose?
+            a: >-
+              Fixed Price suits clear, stable requirements. Time & Material suits
+              scope that will change. If you're unsure, we'll recommend one after
+              the discovery stage.
+          - q: Do you work with small and mid-sized businesses?
+            a: >-
+              Yes, they're our focus. We size the process, budget and timeline to
+              your business rather than to an enterprise template.
+      - topic: Communication
+        items:
+          - q: How will we know how the project is going?
+            a: >-
+              Through the milestones in your project plan. At each one you
+              review working software, not just a status report. We agree how
+              often we report between milestones, and in which tools, during
+              planning.
+          - q: Who do we talk to day to day?   # ⚑
+            a: >-
+              A named contact on our side, agreed during planning, who keeps
+              track of the project and brings in the right people when needed.
+      - topic: Code and intellectual property
+        items:
+          - q: Who owns the code we pay for?
+            a: >-
+              Ownership of the code and intellectual property is written into
+              the contract for each project, and agreed with you before any
+              work starts. Ask us about it on the first call.
+          - q: Will you sign a non-disclosure agreement?   # ⚑
+            a: >-
+              Yes. If you'd like one in place before sharing details of your
+              business or systems, tell us when you get in touch.
+      - topic: Getting started
+        items:
+          - q: What happens after we get in touch?   # ⚑ 24 hours approved by owner
+            a: >-
+              Our engineering leadership reviews your enquiry and replies within
+              24 hours to arrange a call. Discovery starts from there.
+          - q: What do you need from us to begin?
+            a: >-
+              Time with the people who know the business and the current system.
+              We learn how you work before we propose anything.
+          - q: Do you support the software after launch?
+            a: >-
+              Yes. Maintenance, technical support and technical documentation
+              continue after go-live, from the same team.
+
+  cta:
+    heading: Ready to talk it through?
+    text: >-
+      Tell us about the project. We'll suggest a model and a first step, with
+      no obligation.

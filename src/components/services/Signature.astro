@@ -1,0 +1,31 @@
+---
+// services/Signature.astro — renders the one visual module unique to each service.
+// The module type and every label come from the service's content file
+// (src/content/services/<slug>.md → signature). Add a type here and in
+// src/content.config.ts to create a new one.
+import SectionHeader from '../ui/SectionHeader.astro';
+import MigrationPath from './signature/MigrationPath.astro';
+import Lifecycle from './signature/Lifecycle.astro';
+import PlatformGrid from './signature/PlatformGrid.astro';
+import ArchitectureLayers from './signature/ArchitectureLayers.astro';
+import QualityPipeline from './signature/QualityPipeline.astro';
+import DataJourney from './signature/DataJourney.astro';
+import type { Signature } from '../../lib/content';
+
+interface Props { signature: Signature }
+const { signature: sig } = Astro.props;
+---
+
+<section class="section signature" aria-labelledby="signature-heading" data-signature={sig.type}>
+  <div class="container">
+    <SectionHeader id="signature-heading" eyebrow={sig.eyebrow} heading={sig.heading} intro={sig.intro} />
+    <div class="mt-12">
+      {sig.type === 'migration' && <MigrationPath data={sig} />}
+      {sig.type === 'lifecycle' && <Lifecycle data={sig} />}
+      {sig.type === 'platforms' && <PlatformGrid data={sig} />}
+      {sig.type === 'layers' && <ArchitectureLayers data={sig} />}
+      {sig.type === 'pipeline' && <QualityPipeline data={sig} />}
+      {sig.type === 'data-journey' && <DataJourney data={sig} />}
+    </div>
+  </div>
+</section>

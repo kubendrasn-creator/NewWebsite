@@ -1,0 +1,93 @@
+---
+// src/pages/industries/index.astro — one page for all sectors (owner confirmed
+// Healthcare only). Add sectors in src/content/pages/industries.yaml.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import CTABand from '../../components/CTABand.astro';
+import { getPage, getServices, getUi } from '../../lib/content';
+import { url } from '../../utils/url';
+
+const page = await getPage('industries');
+const services = await getServices();
+const ui = await getUi();
+const site = Astro.site!;
+const byId = new Map(services.map((s) => [s.id, s]));
+
+for (const sector of page.sectors) {
+  for (const id of sector.services) {
+    if (!byId.has(id)) throw new Error(`industries.yaml: sector "${sector.id}" lists unknown service "${id}". Use a file name from src/content/services/.`);
+  }
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui.nav.home, item: new URL(url('/'), site).toString() },
+    { '@type': 'ListItem', position: 2, name: page.hero.eyebrow, item: new URL(url('/industries'), site).toString() },
+  ],
+};
+---
+
+<Base title={page.meta.title} description={page.meta.description} jsonLd={jsonLd}>
+  <PageHero eyebrow={page.hero.eyebrow} heading={page.hero.heading} intro={page.hero.intro} />
+
+  {page.sectors.map((sector) => (
+    <section id={sector.id} class="section" aria-labelledby={`${sector.id}-heading`}>
+      <div class="container">
+        <article class="sector" data-reveal>
+          <div class="sector-head">
+            <span class="sector-mark" aria-hidden="true"></span>
+            <h2 id={`${sector.id}-heading`} class="sector-name">{sector.name}</h2>
+            <p class="mt-5 max-w-xl text-lead text-fg-on-brand-muted">{sector.summary}</p>
+          </div>
+          <div class="sector-body">
+            <div>
+              <h3 class="sector-label">{page.problemsLabel}</h3>
+              <ul role="list" class="mt-4 grid gap-3">
+                {sector.problems.map((p) => (
+                  <li class="flex items-start gap-3 font-medium text-fg"><span class="sector-dot" aria-hidden="true"></span>{p}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 class="sector-label">{page.servicesLabel}</h3>
+              <ul role="list" class="mt-4 grid gap-2">
+                {sector.services.map((id) => {
+                  const s = byId.get(id)!;
+                  return (
+                    <li>
+                      <a href={url(`/services/${s.id}`)} class="sector-link">
+                        <span>
+                          <span class="block font-semibold text-fg">{s.data.title}</span>
+                          <span class="block text-small text-fg-muted">{s.data.subtitle}</span>
+                        </span>
+                        <span aria-hidden="true" class="text-accent">→</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  ))}
+
+  <CTABand heading={page.more.heading} text={page.more.text} note />
+</Base>
+
+<style>
+  .sector { display: grid; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--elev-2), var(--rim); }
+  @media (min-width: 1024px) { .sector { grid-template-columns: 0.9fr 1.3fr; } }
+  .sector-head { position: relative; padding: clamp(2rem, 1.4rem + 2.5vw, 3.5rem); background: var(--bg-brand); color: var(--fg-on-brand); }
+  .sector-name { font-size: var(--text-display, var(--text-h1)); line-height: 1; font-weight: 800; font-style: italic; letter-spacing: -0.04em; color: var(--fg-on-brand) !important; }
+  .sector-mark { display: block; inline-size: 14px; block-size: 14px; margin-block-end: 1.5rem; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); }
+  .sector-body { display: grid; gap: 2.5rem; padding: clamp(2rem, 1.4rem + 2.5vw, 3.5rem); }
+  @media (min-width: 768px) { .sector-body { grid-template-columns: 1fr 1fr; } }
+  .sector-label { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-subtle); }
+  .sector-dot { flex: none; margin-block-start: 0.5em; inline-size: 8px; block-size: 8px; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); }
+  .sector-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--line); transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out); }
+  .sector-link:hover { border-color: var(--line-strong); background: var(--surface-hover); }
+</style>

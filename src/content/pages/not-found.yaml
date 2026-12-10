@@ -1,0 +1,14 @@
+# 404 PAGE
+page:
+  status: draft
+  meta:
+    title: Page not found | APT Infosoft
+    description: The page you were looking for isn't here.
+  hero:
+    eyebrow: Error 404
+    heading: This page has moved, or never existed.
+    intro: The link may be out of date. One of these will get you back on track.
+  links:
+    - { label: Go to the home page, href: /, style: solid }
+    - { label: Browse services, href: /services/, style: ghost }
+    - { label: Contact us, href: /contact/, style: ghost }

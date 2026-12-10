@@ -2,18 +2,17 @@
 // Footer.astro — company facts come from src/content/company.yaml.
 // Legal line: company name + Bengaluru address only (owner, checklist item 2).
 import { url, asset } from '../utils/url';
-import { getCompany, getServices } from '../lib/content';
+import { getCompany, getServices, getUi } from '../lib/content';
 import { SWASH_UNDERLINE } from '../brand/swash';
 
 const company = await getCompany();
 const services = await getServices();
 const year = new Date().getFullYear();
+const { nav, footer } = await getUi();
 
 const companyLinks = [
-  { name: 'How we work', href: url('/why-apt') },
-  { name: 'About', href: url('/about') },
-  { name: 'Careers', href: url('/careers') },
-  { name: 'Contact', href: url('/contact') },
+  ...nav.items.map((i) => ({ name: i.label, href: url(i.href) })),
+  { name: footer.contactHeading, href: url('/contact') },
 ];
 ---
 
@@ -25,7 +24,7 @@ const companyLinks = [
           <img src={asset('logo.png')} alt="APT Infosoft" width="500" height="115" class="logo-img logo-light h-11 w-auto" loading="lazy" decoding="async" />
           <img src={asset('logo-dark.png')} alt="APT Infosoft" width="500" height="115" class="logo-img logo-dark h-11 w-auto" loading="lazy" decoding="async" />
         </a>
-        <p class="mt-5 max-w-xs text-small text-fg-muted">{company.tagline}. Software engineering for small and mid-sized enterprises since {company.founded}.</p>
+        <p class="mt-5 max-w-xs text-small text-fg-muted">{footer.blurb}</p>
         <ul class="mt-6 flex gap-2">
           {company.social.map((s) => (
             <li>
@@ -39,19 +38,19 @@ const companyLinks = [
 
       <nav class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8" aria-label="Footer">
         <div>
-          <h2 class="footer-h">Services</h2>
+          <h2 class="footer-h">{footer.servicesHeading}</h2>
           <ul class="footer-list">
             {services.map((s) => <li><a href={url(`/services/${s.id}`)}>{s.data.shortTitle}</a></li>)}
           </ul>
         </div>
         <div>
-          <h2 class="footer-h">Company</h2>
+          <h2 class="footer-h">{footer.companyHeading}</h2>
           <ul class="footer-list">
             {companyLinks.map((l) => <li><a href={l.href}>{l.name}</a></li>)}
           </ul>
         </div>
         <div class="col-span-2 sm:col-span-1">
-          <h2 class="footer-h">Contact</h2>
+          <h2 class="footer-h">{footer.contactHeading}</h2>
           <ul class="footer-list">
             {company.phones.map((p) => (
               <li><a href={`tel:${p.tel}`}><span class="text-fg-subtle">{p.short}</span>&ensp;{p.number}</a></li>
@@ -74,10 +73,10 @@ const companyLinks = [
 
     <div class="mt-6 grid gap-4 text-small text-fg-muted lg:grid-cols-[1fr_auto] lg:items-end">
       <dl class="legal grid gap-x-8 gap-y-2 sm:grid-cols-[auto_1fr]">
-        <div><dt>Company</dt><dd>{company.legalName}</dd></div>
-        <div><dt>Office</dt><dd>{company.offices[0].lines.join(', ')} {company.offices[0].postalCode}</dd></div>
+        <div><dt>{footer.companyLabel}</dt><dd>{company.legalName}</dd></div>
+        <div><dt>{footer.officeLabel}</dt><dd>{company.offices[0].lines.join(', ')} {company.offices[0].postalCode}</dd></div>
       </dl>
-      <p class="lg:text-right">© {company.founded}–{year} {company.name}. All rights reserved.</p>
+      <p class="lg:text-right">© {company.founded}–{year} {company.name}. {footer.rights}</p>
     </div>
   </div>
 </footer>

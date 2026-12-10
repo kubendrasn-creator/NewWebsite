@@ -1,47 +1,68 @@
 ---
+# Voice: practical, operational, talks about "your team". Draft = needs owner approval.
 status: draft
 order: 3
 title: Custom Application Development
 shortTitle: Custom Applications
-outcome: Mobile, web and desktop applications built to standards, at a cost that fits.
+subtitle: Web, mobile and desktop apps built around your process
 summary: >-
-  We develop new applications and maintain existing ones, delivering
-  standards-driven, quality software across mobile, web and desktop.
-challenges:
-  - Off-the-shelf software does not fit the way your business works.
-  - An existing application needs a team to maintain and extend it.
-  - You need an application that works across mobile, web or desktop.
-deliverables:
-  - title: Mobile applications
-    text: Applications for mobile devices, built on standards-driven architecture.
-  - title: Web applications
-    text: Web applications designed around your business needs.
-  - title: Desktop applications
-    text: Standalone Windows applications where a desktop tool is the right fit.
-tech: []        # optional — owner: technology lists not required (item 15)
-faqs:
-  - q: Can you take over maintenance of an application we already have?
-    a: >-
-      Yes. We develop new applications and maintain existing ones.
-  - q: Which platforms do you build for?
-    a: >-
-      Mobile, web and desktop. We choose the platform that fits how your users
-      work, using standards-driven software architecture.
-  - q: How is a custom application project priced?
-    a: >-
-      We work on Time & Material or Fixed Price. Fixed Price suits clear
-      requirements with milestone deliverables; Time & Material suits evolving
-      scope. We can also agree a single blended rate for all resources.
+  Applications shaped to the way your team works, on web, mobile or desktop,
+  plus ongoing care for the apps you already run.
+fit: Off-the-shelf software makes your team work around it.
+
+hero:
+  headline: Software that fits the way your team works.
+  subhead: >-
+    When packaged tools force workarounds, we build the application around your
+    process instead, on web, mobile or desktop, and keep it running.
+
+problem:
+  eyebrow: The problem
+  heading: Workarounds cost time. They're easy to stop noticing.
+  items:
+    - title: Spreadsheets doing an app's job
+      text: Critical work lives in files that break, get duplicated and depend on one person who knows how they work.
+    - title: Tools that almost fit
+      text: Packaged software covers most of the job, and your team fills the gap by hand every day.
+    - title: An app nobody looks after
+      text: The original developer has moved on, and every change to the application feels like a risk.
+
+approach:
+  eyebrow: How we approach it
+  heading: Built around your process. Looked after once it's live.
+  items:
+    - title: Start from the work itself
+      text: We map how the job actually gets done before designing a single screen.
+    - title: Pick the platform that fits
+      text: Web, mobile or desktop, chosen for where and how your people do their work.
+    - title: Build to clear standards
+      text: Consistent architecture and coding standards, so the application stays easy to extend later.
+    - title: Take over what you have
+      text: We maintain and extend applications you already run, as well as building new ones.
+
+signature:
+  type: platforms
+  eyebrow: Where it runs
+  heading: One team. Whichever platform suits the work.
+  intro: Choose a platform to see what it's good for.
+  examplesLabel: For example
+  tiles:
+    - title: Web
+      text: Browser-based applications your team and customers can reach from anywhere.
+      examples: [Customer portals, Internal dashboards, Ordering and booking]
+    - title: Mobile
+      text: Apps for phones and tablets, for people who work away from a desk.
+      examples: [Field visits, Inspections, Customer apps]
+    - title: Desktop
+      text: Standalone Windows applications where a desktop tool is the better fit.
+      examples: [Offline tools, Heavy data entry, Back-office tasks]
+    - title: Existing apps
+      text: Maintenance, fixes and new features for software you already depend on.
+      examples: [Bug fixes, New features, Platform updates]
+
 meta:
-  title: Custom Application Development | APT Infosoft
+  title: Custom Application Development | Web, mobile, desktop | APT Infosoft
   description: >-
-    Mobile, web and desktop applications built to standards. Custom application
-    development and maintenance from APT Infosoft.
+    Web, mobile and desktop applications built around how your team works, plus
+    maintenance and new features for the applications you already run.
 ---
-
-We specialize in developing new applications and maintaining existing ones.
-Our experience helps us understand your business needs and deliver
-standards-driven, quality applications at low cost.
-
-We can meet your development needs across multiple platforms with
-standards-driven software architecture.

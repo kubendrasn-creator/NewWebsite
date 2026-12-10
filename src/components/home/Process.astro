@@ -6,12 +6,13 @@ import Placeholder from '../ui/Placeholder.astro';
 import { url } from '../../utils/url';
 interface Props {
   process: {
-    eyebrow: string; heading: string; intro: string;
+    eyebrow: string; heading: string; intro: string; deliverableLabel: string;
     steps: { name: string; text: string; deliverable: string }[];
     link: { label: string; href: string };
   };
+  showLink?: boolean;
 }
-const { process } = Astro.props;
+const { process, showLink = true } = Astro.props;
 ---
 
 <section id="process" class="section" aria-labelledby="process-heading">
@@ -28,14 +29,14 @@ const { process } = Astro.props;
             <h3 class="mt-6 text-h3 font-bold text-fg"><span class="sr-only">Step {i + 1}: </span>{step.name}</h3>
             <p class="mt-2 mb-6 text-fg-muted">{step.text}</p>
             <div class="deliverable">
-              <p class="text-micro font-semibold uppercase tracking-[0.12em] text-fg-subtle">You receive</p>
+              <p class="text-micro font-semibold uppercase tracking-[0.12em] text-fg-subtle">{process.deliverableLabel}</p>
               <Placeholder as="p" value={step.deliverable} class="mt-2 text-small font-medium text-fg" words={9} wordsPerLine={6} />
             </div>
           </li>
         ))}
       </ol>
     </div>
-    <a href={url(process.link.href)} class="link mt-10 inline-block">{process.link.label} <span aria-hidden="true">→</span></a>
+    {showLink && <a href={url(process.link.href)} class="link mt-10 inline-block">{process.link.label} <span aria-hidden="true">→</span></a>}
   </div>
 </section>
 
@@ -43,7 +44,7 @@ const { process } = Astro.props;
   .process-line { display: none; }
   @media (min-width: 1024px) {
     .process-line { display: block; position: absolute; inset-inline: 0; inset-block-start: 2px; block-size: 40px; inline-size: 100%; }
-    .process-line path { stroke: var(--line-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .process-line path { stroke: var(--line-strong); stroke-width: 2; }
   }
   .step { position: relative; display: flex; flex-direction: column; }
   .step-num {

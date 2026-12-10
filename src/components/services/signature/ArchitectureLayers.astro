@@ -1,0 +1,56 @@
+---
+// ArchitectureLayers — Cloud SaaS. The stack from what customers see down to the
+// servers, as slanted slabs (the 8° brand lean) revealed one after another.
+import type { Signature } from '../../../lib/content';
+type Data = Extract<Signature, { type: 'layers' }>;
+interface Props { data: Data }
+const { data } = Astro.props;
+const n = data.layers.length;
+---
+
+<ol class="layers" role="list">
+  {data.layers.map((l, i) => (
+    <li class="layer" data-reveal style={`--reveal-i:${i}; --depth:${i / Math.max(1, n - 1)}`}>
+      <div class="slab" aria-hidden="true">
+        <span class="slab-face"><span class="slab-num">{String(i + 1).padStart(2, '0')}</span></span>
+      </div>
+      <div class="layer-copy">
+        <h3 class="text-h3 font-bold text-fg"><span class="sr-only">Layer {i + 1}: </span>{l.title}</h3>
+        <p class="mt-1.5 text-fg-muted">{l.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .layers { display: grid; gap: 0.75rem; max-inline-size: 60rem; }
+  .layer { display: grid; grid-template-columns: minmax(5.5rem, 0.5fr) 1.6fr; gap: clamp(1rem, 0.5rem + 2vw, 2.5rem); align-items: center; }
+  @media (min-width: 768px) { .layer { grid-template-columns: minmax(12rem, 0.9fr) 1.4fr; } }
+
+  .slab { position: relative; block-size: 4.25rem; }
+  @media (min-width: 768px) { .slab { block-size: 5rem; margin-inline-end: calc((1 - var(--depth)) * 2.5rem); } }
+  .slab-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-md);
+    transform: skewX(calc(var(--slant) * -1));
+    background: color-mix(in oklch, var(--accent-display) calc(25% + var(--depth) * 75%), var(--bg-alt));
+    border: 1px solid color-mix(in oklch, var(--accent-display) 40%, transparent);
+    box-shadow: var(--elev-2), var(--rim);
+  }
+  .slab-num { transform: skewX(var(--slant)); padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--surface); font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 700; color: var(--fg); }
+  .layer:last-child .slab-face::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.85rem;
+    inset-inline-end: 0.9rem;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 60% 0 60% 60%;
+    rotate: -45deg;
+    background: var(--spark);
+  }
+</style>

@@ -11,8 +11,8 @@ company:
   tagline: Apt, Agile and Assured Solutions   # confirmed by owner
   founded: 2016                           # confirmed by owner
   metaDescription: >-
-    APT Infosoft designs, builds, modernizes and tests software for small and
-    mid-sized enterprises, with an onsite-offshore delivery model.
+    APT Infosoft helps small and mid-sized businesses replace ageing software
+    without stopping work, then builds, tests and supports what comes next.
 
   # Confirmed by owner
   phones:
@@ -54,11 +54,11 @@ company:
   engagementModels:
     - name: Time & Material
       summary: >-
-        Resourced to your scope, skills and timeline, with the right people for
-        each role. We can also agree a single blended rate for all resources.
-      bestFor: Evolving scope
+        You pay for the time and skills the project uses, with the right people
+        on each task. We can also agree one blended rate for the whole team.
+      bestFor: Scope that will change
     - name: Fixed Price
       summary: >-
-        Full execution details agreed before kick-off, with deliverables at
-        agreed milestones. Scope changes are planned case by case.
-      bestFor: Clear requirements
+        One agreed price, with the plan and milestone deliverables set before
+        work starts. Changes to scope are planned and priced separately.
+      bestFor: Clear, stable requirements

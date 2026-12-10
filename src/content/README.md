@@ -14,7 +14,7 @@ touch the design files to change wording.
 - **Draft text** is written only from facts the owner has confirmed. It looks finished but still needs the owner's approval (`status: draft`). When approved, change it to `status: approved`.
 - **Placeholders** look like `"[NEEDS INPUT: client testimonial, 30–40 words]"`. They mark anything that would otherwise be made up. Replace the whole thing, brackets included, with the real content. Numbers that are still missing look like `"[00+]"`.
 
-To see placeholders on the preview site, switch on **Show placeholder markers** in the banner at the top.
+To list any placeholders that remain, run `pnpm placeholders`. The production build fails while any are left.
 
 ## Rules that keep the site working
 

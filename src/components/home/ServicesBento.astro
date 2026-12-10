@@ -5,8 +5,10 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import ServiceCard from '../ui/ServiceCard.astro';
 import type { Service } from '../../lib/content';
 import { url } from '../../utils/url';
-interface Props { intro: { eyebrow: string; heading: string; intro: string }; services: Service[] }
+import { getUi } from '../../lib/content';
+interface Props { intro: { eyebrow: string; heading: string; intro: string; allLabel: string }; services: Service[] }
 const { intro, services } = Astro.props;
+const { cards } = await getUi();
 const featured = services.find((s) => s.data.featured) ?? services[0];
 const rest = services.filter((s) => s !== featured);
 ---
@@ -15,11 +17,11 @@ const rest = services.filter((s) => s !== featured);
   <div class="container">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <SectionHeader id="services-heading" eyebrow={intro.eyebrow} heading={intro.heading} intro={intro.intro} />
-      <a href={url('/services')} class="link mb-1" data-reveal>All services <span aria-hidden="true">→</span></a>
+      <a href={url('/services')} class="link mb-1" data-reveal>{intro.allLabel} <span aria-hidden="true">→</span></a>
     </div>
     <div class="bento mt-12">
-      <ServiceCard service={featured} variant="feature" class="bento-feature" />
-      {rest.map((s, i) => <ServiceCard service={s} index={i + 1} class={`bento-${i + 1}`} />)}
+      <ServiceCard service={featured} labels={cards} variant="feature" class="bento-feature" />
+      {rest.map((s, i) => <ServiceCard service={s} labels={cards} index={i + 1} class={`bento-${i + 1}`} />)}
     </div>
   </div>
 </section>

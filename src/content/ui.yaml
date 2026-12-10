@@ -1,0 +1,73 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# INTERFACE COPY — navigation, buttons, form labels and messages used on every
+# page. Change the words after the colon; keep the keys and indentation.
+# ─────────────────────────────────────────────────────────────────────────────
+ui:
+  nav:
+    services: Services
+    allServices: All services
+    items:
+      - { label: Industries, href: /industries/ }
+      - { label: How we work, href: /how-we-work/ }
+      - { label: About, href: /about/ }
+      - { label: Careers, href: /careers/ }
+    startProject: { label: Start a project, href: /contact/ }
+    openMenu: Open menu
+    closeMenu: Close menu
+    home: Home
+
+  footer:
+    blurb: >-
+      Apt, Agile and Assured Solutions. Software modernization and engineering
+      for small and mid-sized businesses, since 2016.
+    servicesHeading: Services
+    companyHeading: Company
+    contactHeading: Contact
+    companyLabel: Company
+    officeLabel: Office
+    rights: All rights reserved.
+
+  # Closing call to action used at the foot of most pages
+  cta:
+    primary: { label: Start a project, href: /contact/ }
+    sideEyebrow: Prefer email or phone?
+    engagementNote: { label: "Time & Material or Fixed Price: see how we work", href: /how-we-work/ }
+
+  # Service cards on Home and /services/
+  cards:
+    featuredEyebrow: Lead service
+    cta: See the service
+
+  # Labels on every service page
+  service:
+    breadcrumbServices: Services
+    secondaryCta: See the approach
+    faqHeading: Questions about this service
+    relatedHeading: Related work
+    nextLabel: Next service
+
+  # Contact form. ⚑ "within 24 hours" and "engineering leadership" were approved by the owner.
+  form:
+    name: Your name
+    email: Work email
+    subject: What's it about? (optional)
+    message: What do you need help with?
+    required: required
+    submit: Send enquiry
+    submitting: Sending…
+    successTitle: Thanks, we've got it.
+    successText: >-
+      Our engineering leadership will review your enquiry and reply within
+      24 hours to arrange a call.
+    mailtoTitle: One more step
+    mailtoText: >-
+      Your email app has opened with your message. Press Send there to reach us.
+    again: Send another enquiry
+    errorMissing: Please add your name, email and a short message.
+    errorFailed: Your message didn't go through. Please try again, or email info@aptinfosoft.com.
+    errorNetwork: We couldn't connect. Check your connection, or email info@aptinfosoft.com.
+    mailSubject: Project enquiry from the APT Infosoft website
+
+  copy:
+    label: Copy
+    done: Copied

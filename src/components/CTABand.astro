@@ -1,20 +1,19 @@
 ---
 // CTABand.astro — closing twin-card CTA: "Start a project" + direct contact.
+// Copy: heading/text come from each page's content file; labels from ui.yaml → cta.
+// `note` adds the one-line engagement-model link (used on service pages).
 import { url } from '../utils/url';
-import { getCompany } from '../lib/content';
+import { getCompany, getUi } from '../lib/content';
 import { TRACED_I_DOT, TRACED_I_STEM, TRACED_I_VIEWBOX } from '../brand/swash';
 
 interface Props {
-  heading?: string;
-  text?: string;
-  primary?: { label: string; href: string };
+  heading: string;
+  text: string;
+  note?: boolean;
 }
 const company = await getCompany();
-const {
-  heading = 'Have a project in mind?',
-  text = "Tell us what you're building, or what's holding you back. We'll get back to you to arrange a call.",
-  primary = { label: 'Start a project', href: '/contact/' },
-} = Astro.props;
+const { cta } = await getUi();
+const { heading, text, note = false } = Astro.props;
 const sales = company.emails.find((e) => e.label === 'Sales') ?? company.emails[0];
 ---
 
@@ -29,13 +28,18 @@ const sales = company.emails.find((e) => e.label === 'Sales') ?? company.emails[
         <div class="relative max-w-xl">
           <h2 id="cta-heading" class="!text-fg-on-brand">{heading}</h2>
           <p class="mt-4 text-lead text-fg-on-brand-muted">{text}</p>
-          <a href={url(primary.href)} class="btn btn-inverse mt-8">
-            {primary.label}<span class="btn-arrow" aria-hidden="true">→</span>
+          <a href={url(cta.primary.href)} class="btn btn-inverse mt-8">
+            {cta.primary.label}<span class="btn-arrow" aria-hidden="true">→</span>
           </a>
+          {note && (
+            <p class="mt-6 text-small">
+              <a href={url(cta.engagementNote.href)} class="cta-note">{cta.engagementNote.label} <span aria-hidden="true">→</span></a>
+            </p>
+          )}
         </div>
       </div>
       <div class="cta-side" data-reveal style="--reveal-i:1">
-        <p class="eyebrow">Prefer email or phone?</p>
+        <p class="eyebrow">{cta.sideEyebrow}</p>
         <a href={`mailto:${sales.address}`} class="mt-4 block text-h3 font-bold text-fg break-words hover:text-accent">{sales.address}</a>
         <ul class="mt-5 grid gap-2 text-small">
           {company.phones.map((p) => (
@@ -59,6 +63,8 @@ const sales = company.emails.find((e) => e.label === 'Sales') ?? company.emails[
   }
   .cta-mark { position: absolute; z-index: -1; inset-block-start: 8%; inset-inline-end: 3%; block-size: 96%; color: oklch(100% 0 0 / 0.08); }
   .cta-dot { fill: var(--spark); }
+  .cta-note { color: var(--fg-on-brand); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent); text-underline-offset: 0.25em; }
+  .cta-note:hover { text-decoration-color: var(--spark); }
   .cta-side {
     padding: clamp(2rem, 1.2rem + 2vw, 3rem);
     border-radius: var(--radius-lg);

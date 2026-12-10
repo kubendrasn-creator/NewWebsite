@@ -3,12 +3,17 @@ import { test, expect } from '@playwright/test';
 const ROUTES = [
   './',
   'services/',
-  'why-apt/',
+  'how-we-work/',
+  'industries/',
   'about/',
   'careers/',
   'contact/',
   'services/application-modernization/',
+  'services/product-engineering/',
+  'services/application-development/',
+  'services/saas/',
   'services/testing/',
+  'services/business-analytics/',
 ];
 
 test.describe('Apt Infosoft Verification Suite', () => {
@@ -52,59 +57,14 @@ test.describe('Apt Infosoft Verification Suite', () => {
     expect(headlineBox!.y).toBeGreaterThan(headerBottom + 15);
   });
 
-  test('About accordion cards: independent expansion and 0px leakage when closed', async ({ page, isMobile }) => {
+  test('About page links each audience situation to a service and has no team section', async ({ page }) => {
     await page.goto('about/');
-    
-    // Check all 4 panels are initially collapsed and hidden
-    const toggles = page.locator('.benefit-card-toggle');
-    expect(await toggles.count()).toBe(4);
-
+    const cards = page.locator('.aud');
+    await expect(cards).toHaveCount(4);
     for (let i = 0; i < 4; i++) {
-      const toggle = toggles.nth(i);
-      const isExpanded = await toggle.getAttribute('aria-expanded');
-      expect(isExpanded).toBe('false');
-
-      const panelId = await toggle.getAttribute('aria-controls');
-      expect(panelId).not.toBeNull();
-      const panel = page.locator(`#${panelId}`);
-      // Panel must be hidden (display: none or 0 height)
-      await expect(panel).toBeHidden();
+      await expect(cards.nth(i).locator('a[href*="/services/"]')).toBeVisible();
     }
-
-    const getDocY = async (loc: any) => {
-      const box = await loc.boundingBox();
-      const scrollY = await page.evaluate(() => window.scrollY);
-      return box ? box.y + scrollY : 0;
-    };
-
-    // Scroll into view first so no auto-scroll interferes
-    const toggleA = toggles.nth(0);
-    const cardB = toggles.nth(1);
-    await toggleA.scrollIntoViewIfNeeded();
-
-    const yBBefore = await getDocY(cardB);
-
-    // Click Card A
-    const panelIdA = await toggleA.getAttribute('aria-controls');
-    expect(panelIdA).not.toBeNull();
-    const panelA = page.locator(`#${panelIdA}`);
-
-    await toggleA.click();
-    await expect(toggleA).toHaveAttribute('aria-expanded', 'true');
-    await expect(panelA).toBeVisible();
-
-    // In a multi-column CSS grid with items-start, Card B height or y-position does not shift
-    // (single-column on phones, where expanding A must push B down)
-    if (!isMobile) {
-      const yBAfter = await getDocY(cardB);
-      expect(Math.abs(yBAfter - yBBefore)).toBeLessThanOrEqual(1);
-    }
-
-    // Keyboard support: Pressing Escape on Card A closes it
-    await toggleA.focus();
-    await page.keyboard.press('Escape');
-    await expect(toggleA).toHaveAttribute('aria-expanded', 'false');
-    await expect(panelA).toBeHidden();
+    await expect(page.locator('body')).not.toContainText(/meet the team|leadership team/i);
   });
 
   test('Reduced motion is respected and no pause-motion toggle is needed without infinite auto-animations', async ({ page }) => {
@@ -130,16 +90,11 @@ test.describe('Apt Infosoft Verification Suite', () => {
     await expect(toast).toContainText('Copied');
   });
 
-  test('Careers role cards show only designated opening status and mailto button', async ({ page }) => {
+  test('Careers invites CVs for future roles by email to info@', async ({ page }) => {
     await page.goto('careers/');
-    const noDev = page.locator('text=No Openings in Development');
-    const noTest = page.locator('text=No Openings in Testing');
-    await expect(noDev).toBeVisible();
-    await expect(noTest).toBeVisible();
-
-    const mailtoBtn = page.locator('a[href^="mailto:info@aptinfosoft.com?subject=Resume"]').first();
-    await expect(mailtoBtn).toBeVisible();
-    await expect(mailtoBtn).toHaveText('Send your resume');
+    const cv = page.locator('a[href="mailto:info@aptinfosoft.com"]').first();
+    await expect(cv).toBeVisible();
+    await expect(cv).toContainText('Email your CV');
   });
 
   test('Footer displays correct copyright range © 2016–{current build year}', async ({ page }) => {

@@ -1,0 +1,33 @@
+# CAREERS (/careers/) — owner: no open roles; "send your CV for future roles";
+# CVs go to info@aptinfosoft.com (taken from company.yaml).
+page:
+  status: draft
+  meta:
+    title: Careers | Send your CV | APT Infosoft
+    description: >-
+      No open roles at APT Infosoft right now. Send your CV for future software
+      development and testing roles in Bengaluru.
+  # ⚑ owner to confirm CVs are kept on file for future roles
+  hero:
+    eyebrow: Careers
+    heading: No open roles today. Tell us you're interested.
+    intro: >-
+      We don't have vacancies at the moment, but we keep CVs on file for future
+      roles in software development and testing.
+
+  reasons:   # drafted by us (owner: "you fill") — owner to approve
+    eyebrow: Why APT
+    heading: Three reasons to work here.
+    items:
+      - title: See the whole lifecycle
+        text: Projects run from discovery to support, so you see how software is planned, built, tested and maintained.
+      - title: Work on varied problems
+        text: Six services mean anything from a first prototype to moving a legacy system onto a new platform.
+      - title: Your work is visible
+        text: In a focused company, what you build matters and your ideas reach the people who make decisions.
+
+  cv:
+    heading: Send us your CV. We'll be in touch when a role opens.
+    text: >-
+      Email your CV with a few lines about the work you'd like to do.
+    button: Email your CV

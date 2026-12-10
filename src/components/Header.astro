@@ -1,20 +1,15 @@
 ---
 // Header.astro — sticky site header (plan §3.5).
-// Services ▾ (simple 6-item panel, not a mega menu) · How we work
-// · About · Careers · theme toggle · one primary CTA ("Start a project").
+// Services ▾ (simple 6-item panel, not a mega menu) · Industries · How we work
+// · About · Careers · theme toggle · one primary CTA. Labels: src/content/ui.yaml → nav.
 // Persisted across ClientRouter navigations; active state is re-synced by script.
 import { url, asset } from '../utils/url';
-import { getServices } from '../lib/content';
+import { getServices, getUi } from '../lib/content';
 import ThemeToggle from './ui/ThemeToggle.astro';
 
 const services = await getServices();
-
-// No Industries/Work items: the owner cannot disclose client work (checklist 9–16).
-const navItems = [
-  { name: 'How we work', href: url('/why-apt'), match: url('/why-apt') },
-  { name: 'About', href: url('/about'), match: url('/about') },
-  { name: 'Careers', href: url('/careers'), match: url('/careers') },
-];
+const { nav } = await getUi();
+const navItems = nav.items.map((i) => ({ name: i.label, href: url(i.href), match: url(i.href) }));
 ---
 
 <header id="site-header" class="site-header" transition:persist>
@@ -36,7 +31,7 @@ const navItems = [
               data-disclosure-trigger
               data-match={url('/services')}
             >
-              Services
+              {nav.services}
               <svg class="chev size-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 4.5 3 3 3-3" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
             <div id="services-panel" class="services-panel" hidden data-disclosure-panel>
@@ -45,13 +40,13 @@ const navItems = [
                   <li>
                     <a href={url(`/services/${s.id}`)} class="panel-link" data-nav-link>
                       <span class="block font-semibold text-fg">{s.data.shortTitle}</span>
-                      <span class="block text-small text-fg-muted leading-snug">{s.data.outcome}</span>
+                      <span class="block text-small text-fg-muted leading-snug">{s.data.subtitle}</span>
                     </a>
                   </li>
                 ))}
               </ul>
               <div class="mt-2 border-t border-line pt-3 px-3">
-                <a href={url('/services')} class="link text-small" data-nav-link>All services <span aria-hidden="true">→</span></a>
+                <a href={url('/services')} class="link text-small" data-nav-link>{nav.allServices} <span aria-hidden="true">→</span></a>
               </div>
             </div>
           </li>
@@ -65,15 +60,17 @@ const navItems = [
 
       <div class="flex items-center gap-1.5 sm:gap-2">
         <ThemeToggle />
-        <a href={url('/contact')} class="btn btn-solid btn-sm hidden sm:inline-flex" data-nav-link>
-          Start a project
+        <a href={url(nav.startProject.href)} class="btn btn-solid btn-sm hidden sm:inline-flex" data-nav-link>
+          {nav.startProject.label}
         </a>
         <button
           type="button"
           class="menu-btn lg:hidden"
           aria-expanded="false"
           aria-controls="mobile-nav"
-          aria-label="Menu"
+          aria-label={nav.openMenu}
+          data-label-open={nav.openMenu}
+          data-label-close={nav.closeMenu}
           data-menu-toggle
         >
           <span class="bar"></span><span class="bar"></span>
@@ -84,19 +81,19 @@ const navItems = [
 
   <div id="mobile-nav" class="mobile-nav lg:hidden" hidden>
     <nav class="container pb-6 pt-2" aria-label="Mobile">
-      <p class="eyebrow mb-2 mt-2">Services</p>
+      <p class="eyebrow mb-2 mt-2">{nav.services}</p>
       <ul class="mb-4 grid gap-0.5">
         {services.map((s) => (
           <li><a href={url(`/services/${s.id}`)} class="mobile-link" data-nav-link>{s.data.shortTitle}</a></li>
         ))}
-        <li><a href={url('/services')} class="mobile-link text-accent" data-nav-link>All services →</a></li>
+        <li><a href={url('/services')} class="mobile-link text-accent" data-nav-link>{nav.allServices} →</a></li>
       </ul>
       <ul class="grid gap-0.5 border-t border-line pt-3">
         {navItems.map((item) => (
           <li><a href={item.href} class="mobile-link" data-nav-link data-match={item.match ?? undefined}>{item.name}</a></li>
         ))}
       </ul>
-      <a href={url('/contact')} class="btn btn-solid mt-5 w-full" data-nav-link>Start a project</a>
+      <a href={url(nav.startProject.href)} class="btn btn-solid mt-5 w-full" data-nav-link>{nav.startProject.label}</a>
     </nav>
   </div>
 </header>
@@ -199,6 +196,8 @@ const navItems = [
     const btn = document.querySelector('[data-menu-toggle]');
     const nav = document.getElementById('mobile-nav');
     btn?.setAttribute('aria-expanded', String(open));
+    const label = btn?.getAttribute(open ? 'data-label-close' : 'data-label-open');
+    if (label) btn?.setAttribute('aria-label', label);
     nav?.toggleAttribute('hidden', !open);
   }
 

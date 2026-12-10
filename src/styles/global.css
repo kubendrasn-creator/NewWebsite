@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-@import "./legacy.css";
 
 /*
   APT Infosoft brand system ("Calligraphic", direction A)
@@ -278,6 +277,35 @@ html {
   scroll-padding-top: calc(var(--header-h) + var(--banner-h) + 16px);
 }
 
+/* Overlay scrollbar (src/scripts/scrollbar.ts). The native page scrollbar is
+   hidden so no gutter strip is reserved; a slim translucent thumb is drawn
+   over the page and fades in while scrolling or near the right edge. */
+html.sb-custom { scrollbar-width: none; }
+html.sb-custom::-webkit-scrollbar { display: none; }
+.sb {
+  position: fixed;
+  inset-block: 2px;
+  inset-inline-end: 0;
+  inline-size: 12px;
+  z-index: 90;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.sb.is-visible, .sb:hover { opacity: 1; }
+.sb-thumb {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 3px;
+  inline-size: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-display) 55%, transparent);
+  transition: inline-size var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  cursor: default;
+  touch-action: none;
+}
+.sb:hover .sb-thumb, .sb-thumb:active { inline-size: 8px; background: color-mix(in srgb, var(--accent-display) 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .sb, .sb-thumb { transition: none; } }
+
 body {
   font-size: var(--text-body);
   line-height: 1.65;
@@ -323,6 +351,35 @@ h3, h4 { text-wrap: balance; }
 }
 
 @layer components {
+  /* Contact form island (src/components/islands/ContactForm.tsx) */
+  .cf { display: grid; gap: 1.25rem; }
+  .cf-row { display: grid; gap: 1.25rem; }
+  @media (min-width: 640px) { .cf-row { grid-template-columns: 1fr 1fr; } }
+  .cf-field { display: grid; gap: 0.45rem; }
+  .cf-label { font-size: var(--text-small); font-weight: 650; color: var(--fg); }
+  .cf-req { color: var(--accent); }
+  .cf-input {
+    inline-size: 100%;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  .cf-input:hover { border-color: var(--fg-subtle); }
+  .cf-input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklch, var(--focus) 28%, transparent); }
+  .cf-area { resize: vertical; min-block-size: 8rem; }
+  .cf-hp { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+  .cf-submit { justify-self: start; }
+  .cf-error { padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid color-mix(in oklch, var(--danger, oklch(55% 0.2 27)) 55%, transparent); background: color-mix(in oklch, var(--danger, oklch(55% 0.2 27)) 10%, var(--bg)); color: var(--fg); font-weight: 600; font-size: var(--text-small); }
+  .cf-done { display: grid; justify-items: center; gap: 0.85rem; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--bg-alt); }
+  .cf-done-mark { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 999px; background: var(--bg-brand); color: var(--fg-on-brand); box-shadow: 0 0 0 6px color-mix(in oklch, var(--spark) 30%, transparent); }
+  .cf-done-mark svg { inline-size: 26px; block-size: 26px; }
+  .cf-done-title { font-size: var(--text-h3); font-weight: 750; color: var(--fg); }
+  .cf-done-text { color: var(--fg-muted); max-inline-size: 44ch; }
+
   /* Logo: the dark variant (public/logo-dark.png, generated from logo.png) swaps in with the theme. */
   .logo-dark { display: none; }
   html[data-theme='dark'] .logo-light { display: none; }

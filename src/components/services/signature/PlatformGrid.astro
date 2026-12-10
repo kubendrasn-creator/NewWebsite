@@ -1,0 +1,78 @@
+---
+// PlatformGrid — Custom Application Development. One tile per platform; hovering or
+// focusing a tile opens its examples (CSS only). On touch screens and under reduced
+// motion the examples are always open. Content is always in the accessibility tree.
+import type { Signature } from '../../../lib/content';
+type Data = Extract<Signature, { type: 'platforms' }>;
+interface Props { data: Data }
+const { data } = Astro.props;
+const icons: Record<number, string> = {
+  0: 'M3 4h18v16H3zM3 8h18M6.5 6h.01M9.5 6h.01',
+  1: 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',
+  2: 'M2 4h20v12H2zM6 20h12M9 16l-1 4M15 16l1 4',
+  3: 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',
+};
+---
+
+<ul class="plat" role="list">
+  {data.tiles.map((t, i) => (
+    <li class="plat-tile" data-reveal style={`--reveal-i:${i}`} tabindex="0" aria-labelledby={`plat-${i}`}>
+      <svg class="plat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d={icons[i % 4]} />
+      </svg>
+      <h3 id={`plat-${i}`} class="mt-6 text-h3 font-bold text-fg">{t.title}</h3>
+      <p class="mt-2 text-small text-fg-muted">{t.text}</p>
+      <div class="plat-more">
+        <div class="plat-more-inner">
+          <p class="plat-label">{data.examplesLabel}</p>
+          <ul role="list" class="mt-2 flex flex-wrap gap-1.5">
+            {t.examples.map((e) => <li class="plat-chip">{e}</li>)}
+          </ul>
+        </div>
+      </div>
+      <span class="plat-plus" aria-hidden="true"></span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .plat { display: grid; gap: 1rem; }
+  @media (min-width: 640px) { .plat { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .plat { grid-template-columns: repeat(4, 1fr); } }
+
+  .plat-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--elev-1), var(--rim);
+    outline-offset: 3px;
+    transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+  }
+  .plat-icon { inline-size: 40px; block-size: 40px; padding: 8px; border-radius: var(--radius-sm); background: var(--bg-alt); color: var(--accent); transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out); }
+  .plat-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-3) var(--ease-out); }
+  .plat-more-inner { overflow: hidden; min-block-size: 0; }
+  .plat-label { margin-block-start: 1.25rem; font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-subtle); }
+  .plat-chip { padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-alt); font-size: var(--text-small); font-weight: 600; color: var(--fg); }
+  .plat-plus { position: absolute; inset-block-start: 1.5rem; inset-inline-end: 1.5rem; inline-size: 22px; block-size: 22px; border-radius: 999px; border: 1.5px solid var(--line-strong); }
+  .plat-plus::before, .plat-plus::after { content: ''; position: absolute; inset: 50% auto auto 50%; inline-size: 8px; block-size: 1.5px; background: var(--fg); translate: -50% -50%; transition: rotate var(--dur-2) var(--ease-out); }
+  .plat-plus::after { rotate: 90deg; }
+
+  .plat-tile:hover, .plat-tile:focus-within { border-color: var(--line-strong); }
+  .plat-tile:hover .plat-icon, .plat-tile:focus-within .plat-icon { background: var(--bg-brand); color: var(--fg-on-brand); }
+  .plat-tile:hover .plat-more, .plat-tile:focus-within .plat-more { grid-template-rows: 1fr; }
+  .plat-tile:hover .plat-plus::after, .plat-tile:focus-within .plat-plus::after { rotate: 0deg; }
+  .plat-tile:focus-within .plat-plus { border-color: var(--spark); }
+
+  @media (hover: none) {
+    .plat-more { grid-template-rows: 1fr; }
+    .plat-plus { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plat-more { grid-template-rows: 1fr; transition: none; }
+    .plat-plus { display: none; }
+  }
+</style>

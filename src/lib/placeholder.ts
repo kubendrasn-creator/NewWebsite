@@ -38,7 +38,7 @@ export function skeletonLines(words: number, wordsPerLine = 11): number[] {
   }
   const full = Math.floor(words / wordsPerLine);
   const rest = words - full * wordsPerLine;
-  const lines = Array.from({ length: full }, (_, i) => (i % 2 ? 96 : 100));
+  const lines: number[] = Array.from({ length: full }, (_, i) => (i % 2 ? 96 : 100));
   if (rest > 0) lines.push(Math.max(24, Math.round((rest / wordsPerLine) * 100)));
   return lines;
 }

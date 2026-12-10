@@ -31,18 +31,6 @@ const placeholderGate = {
   },
 };
 
-/** Dev-only tools: injected only for `astro dev`, never shipped. */
-const devOnlyRoutes = {
-  name: 'apt-dev-only-routes',
-  hooks: {
-    'astro:config:setup': ({ command, injectRoute }) => {
-      if (command === 'dev') {
-        injectRoute({ pattern: '/motion-lab', entrypoint: './src/dev/motion-lab.astro' });
-      }
-    },
-  },
-};
-
 // https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
@@ -67,11 +55,12 @@ export default defineConfig({
     '/software-engineer.html': '/careers/',
     '/contact-us.php': '/contact/',
     '/contact-us.html': '/contact/',
-    '/Flexibility.html': '/why-apt/',
-    '/Reliability-and-Scalability.html': '/why-apt/',
-    '/Efficiency.html': '/why-apt/',
+    '/Flexibility.html': '/how-we-work/',
+    '/Reliability-and-Scalability.html': '/how-we-work/',
+    '/Efficiency.html': '/how-we-work/',
+    '/why-apt': '/how-we-work/',
   },
-  integrations: [preact(), sitemap(), devOnlyRoutes, placeholderGate],
+  integrations: [preact(), sitemap(), placeholderGate],
   vite: {
     plugins: [tailwindcss()],
   },

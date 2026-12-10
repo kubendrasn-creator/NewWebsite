@@ -1,0 +1,143 @@
+---
+// DataJourney — Business Analytics. Separate sources → reporting layer → one dashboard.
+// The dashboard is an abstract illustration: bars and a line with NO numbers, and
+// it says so to screen readers and on screen.
+import type { Signature } from '../../../lib/content';
+type Data = Extract<Signature, { type: 'data-journey' }>;
+interface Props { data: Data }
+const { data } = Astro.props;
+// Fixed abstract shapes (relative heights only, never shown as values).
+const bars = [38, 56, 44, 70, 62, 84, 74];
+const sourceCount = data.sources.length;
+---
+
+<div class="dj">
+  <div class="dj-col dj-src" data-reveal>
+    <p class="dj-label">{data.sourcesLabel}</p>
+    <div class="dj-src-row">
+      <ul role="list" class="dj-list">
+        {data.sources.map((s) => (
+          <li class="dj-source"><span class="dj-db" aria-hidden="true"></span>{s}</li>
+        ))}
+      </ul>
+      <!-- One line per source. Each list row is the same height, so source i sits
+           at (2i+1)/(2n) of the list height; all lines meet at 50%. -->
+      <svg class="dj-lines dj-fan" viewBox={`0 0 100 ${sourceCount * 2}`} preserveAspectRatio="none" fill="none" aria-hidden="true">
+        {data.sources.map((_, i) => (
+          <path d={`M 0,${2 * i + 1} C 55,${2 * i + 1} 45,${sourceCount} 100,${sourceCount}`} />
+        ))}
+      </svg>
+    </div>
+  </div>
+
+  <div class="dj-flow dj-flow-mobile" aria-hidden="true">
+    <span class="dj-arrow"></span>
+  </div>
+
+  <div class="dj-col dj-pipe" data-reveal style="--reveal-i:1">
+    <span class="dj-pipe-mark" aria-hidden="true"></span>
+    <h3 class="text-h3 font-bold text-fg">{data.pipeline.title}</h3>
+    <p class="mt-1.5 text-small text-fg-muted">{data.pipeline.text}</p>
+  </div>
+
+  <div class="dj-flow dj-flow-short" aria-hidden="true">
+    <svg class="dj-lines dj-out" viewBox="0 0 100 2" preserveAspectRatio="none" fill="none">
+      <path d="M 0,1 L 100,1" />
+    </svg>
+    <span class="dj-arrow"></span>
+  </div>
+
+  <figure class="dj-col dj-dash" data-reveal style="--reveal-i:2">
+    <div class="dash" role="img" aria-label={`${data.dashboard.label}: ${data.dashboard.note}`}>
+      <div class="dash-head">
+        <span class="dash-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="dash-title">{data.dashboard.label}</span>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-panel dash-wide">
+          <p class="dash-cap">{data.dashboard.panels[0]}</p>
+          <svg class="dash-line" viewBox="0 0 200 60" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path class="dash-area" d="M0,52 C30,48 45,40 70,38 C95,36 110,24 135,22 C160,20 175,12 200,8 L200,60 L0,60 Z" />
+            <path class="dash-stroke" d="M0,52 C30,48 45,40 70,38 C95,36 110,24 135,22 C160,20 175,12 200,8" />
+          </svg>
+        </div>
+        <div class="dash-panel">
+          <p class="dash-cap">{data.dashboard.panels[1]}</p>
+          <div class="dash-bars" aria-hidden="true">
+            {bars.map((h, i) => <span style={`--h:${h}%; --i:${i}`}></span>)}
+          </div>
+        </div>
+        <div class="dash-panel">
+          <p class="dash-cap">{data.dashboard.panels[2] ?? data.dashboard.panels[1]}</p>
+          <div class="dash-rows" aria-hidden="true"><span style="--w:82%"></span><span style="--w:58%"></span><span style="--w:36%"></span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="mt-3 text-micro text-fg-subtle">{data.dashboard.note}</figcaption>
+  </figure>
+</div>
+
+<style>
+  .dj { display: grid; gap: 1rem; align-items: center; }
+  .dj-label { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-subtle); }
+  .dj-src-row { display: flex; margin-block-start: 1rem; }
+  .dj-list { flex: 1; min-inline-size: 0; display: grid; gap: 0.6rem; }
+  .dj-source { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: var(--text-small); color: var(--fg); }
+  .dj-db { flex: none; inline-size: 14px; block-size: 16px; border-radius: 50% / 22%; border: 1.5px solid var(--accent-display); box-shadow: inset 0 4px 0 -2.5px var(--accent-display); }
+
+  .dj-flow { display: grid; place-items: center; block-size: 2.5rem; position: relative; }
+  .dj-lines { display: none; }
+  .dj-arrow { inline-size: 10px; block-size: 10px; border-inline-end: 2px solid var(--line-strong); border-block-end: 2px solid var(--line-strong); rotate: 45deg; }
+  /* Desktop: one row, everything centred on the same horizontal line.
+     The sources label and the dashboard caption are taken out of the flow so
+     they don't shift the centres: the fan of lines, the reporting card, the
+     outgoing line and the dashboard all meet at the row's middle. */
+  @media (min-width: 1024px) {
+    .dj { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) 3rem minmax(0, 1.6fr); gap: 0; padding-block: 2.5rem 2rem; }
+    .dj-flow-mobile, .dj-arrow { display: none; }
+    .dj-src { position: relative; }
+    .dj-label { position: absolute; inset-block-end: 100%; inset-inline-start: 0; margin-block-end: 0.9rem; }
+    .dj-src-row { margin-block-start: 0; }
+    /* Equal rows with no gap: source i is centred at (2i+1)/(2n) of the list. */
+    .dj-list { gap: 0; grid-auto-rows: 1fr; }
+    .dj-source { margin-block: 0.3rem; }
+    .dj-flow { align-self: stretch; block-size: auto; }
+    .dj-lines { display: block; }
+    .dj-out { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+    .dj-fan { flex: none; inline-size: 4rem; block-size: auto; }
+    .dj-lines path { stroke: var(--accent-display); stroke-width: 1.75; vector-effect: non-scaling-stroke; opacity: 0.7; }
+    .dj-dash { position: relative; }
+    .dj-dash figcaption { position: absolute; inset-block-start: 100%; inset-inline-start: 0; }
+  }
+
+  .dj-pipe { position: relative; padding: 1.5rem; border-radius: var(--radius-lg); background: var(--bg-brand); box-shadow: var(--elev-3), var(--rim); }
+  .dj-pipe :global(h3), .dj-pipe h3 { color: var(--fg-on-brand); }
+  .dj-pipe p { color: var(--fg-on-brand-muted) !important; }
+  .dj-pipe-mark { display: block; inline-size: 12px; block-size: 12px; margin-block-end: 1rem; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); }
+
+  .dash { border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--elev-3), var(--rim); overflow: hidden; }
+  .dash-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-block-end: 1px solid var(--line); background: var(--bg-alt); }
+  .dash-dots { display: inline-flex; gap: 5px; }
+  .dash-dots i { inline-size: 8px; block-size: 8px; border-radius: 999px; background: var(--line-strong); }
+  .dash-title { font-size: var(--text-small); font-weight: 700; color: var(--fg); }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 1rem; }
+  .dash-panel { padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--bg); min-block-size: 7rem; display: flex; flex-direction: column; }
+  .dash-wide { grid-column: 1 / -1; }
+  .dash-cap { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-subtle); }
+  .dash-line { margin-block-start: auto; inline-size: 100%; block-size: 4.5rem; }
+  .dash-area { fill: color-mix(in srgb, var(--accent-display) 16%, transparent); }
+  .dash-stroke { stroke: var(--accent-display); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .dash-bars { margin-block-start: auto; display: flex; align-items: flex-end; gap: 5px; block-size: 4.5rem; }
+  .dash-bars span { flex: 1; block-size: var(--h); border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--accent-display) 70%, var(--bg)); transform-origin: bottom; }
+  .dash-bars span:last-child { background: var(--spark); }
+  .dash-rows { margin-block-start: auto; display: grid; gap: 8px; }
+  .dash-rows span { display: block; block-size: 10px; inline-size: var(--w); border-radius: 999px; background: var(--line-strong); }
+  .dash-rows span:first-child { background: color-mix(in srgb, var(--accent-display) 60%, var(--bg)); }
+
+  html.js-reveal .dj-dash:not(.is-in) .dash-bars span { transform: scaleY(0.15); }
+  .dj-dash.is-in .dash-bars span { transition: transform 700ms var(--ease-out) calc(300ms + var(--i) * 70ms); }
+  @media (prefers-reduced-motion: reduce) {
+    html.js-reveal .dj-dash:not(.is-in) .dash-bars span { transform: none; }
+    .dj-dash.is-in .dash-bars span { transition: none; }
+  }
+</style>

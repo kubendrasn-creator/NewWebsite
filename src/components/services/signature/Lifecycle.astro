@@ -1,0 +1,76 @@
+---
+// Lifecycle — Product Engineering. Idea → first release → growth on one track,
+// with what we own at each stage. The spark marks the stage under the pointer/focus.
+import type { Signature } from '../../../lib/content';
+type Data = Extract<Signature, { type: 'lifecycle' }>;
+interface Props { data: Data }
+const { data } = Astro.props;
+---
+
+<div class="life">
+  <svg class="swash-draw life-track" viewBox="0 0 1000 24" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <path d="M 8,16 C 200,20 340,6 500,8 C 680,10 820,4 992,12" />
+  </svg>
+  <ol class="life-stages" role="list" style={`--stages:${data.stages.length}`}>
+    {data.stages.map((st, i) => (
+      <li class="life-stage" data-reveal style={`--reveal-i:${i}`}>
+        <span class="life-node" aria-hidden="true"><span class="life-spark"></span></span>
+        <p class="life-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+        <h3 class="text-h3 font-bold text-fg"><span class="sr-only">Stage {i + 1}: </span>{st.name}</h3>
+        <p class="mb-5 mt-1.5 text-fg-muted">{st.summary}</p>
+        <div class="life-own">
+          <p class="life-own-label">{data.ownLabel}</p>
+          <ul role="list" class="mt-3 grid gap-2">
+            {st.weOwn.map((o) => <li class="flex items-start gap-2.5 text-small font-medium text-fg"><span class="life-tick" aria-hidden="true"></span>{o}</li>)}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .life { position: relative; }
+  .life-track { display: none; }
+  @media (min-width: 900px) {
+    .life-track { display: block; position: absolute; inset-inline: 0; inset-block-start: 10px; inline-size: 100%; block-size: 24px; }
+    .life-track path { stroke: var(--line-strong); stroke-width: 2; }
+  }
+  .life-stages { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .life-stages { grid-template-columns: repeat(var(--stages), 1fr); gap: 1.25rem; } }
+
+  .life-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 3.25rem 1.5rem 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--elev-1), var(--rim);
+    transition: border-color var(--dur-2) var(--ease-out), translate var(--dur-2) var(--ease-out);
+  }
+  @media (min-width: 900px) { .life-stage { margin-block-start: 1.6rem; } }
+  .life-node {
+    position: absolute;
+    inset-block-start: -13px;
+    inset-inline-start: 1.5rem;
+    display: grid;
+    place-items: center;
+    inline-size: 26px;
+    block-size: 26px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 2px solid var(--accent-display);
+  }
+  .life-spark { inline-size: 10px; block-size: 10px; border-radius: 60% 0 60% 60%; rotate: -45deg; background: var(--spark); scale: 0; transition: scale var(--dur-2) var(--ease-out); }
+  .life-stage:hover, .life-stage:focus-within { border-color: var(--line-strong); }
+  .life-stage:hover .life-spark, .life-stage:focus-within .life-spark { scale: 1; }
+  .life-stage:last-child .life-spark { scale: 1; }
+  .life-index { position: absolute; inset-block-start: 1rem; inset-inline-end: 1.25rem; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--fg-subtle); }
+  .life-own { margin-block-start: auto; padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); }
+  .life-own-label { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-subtle); }
+  .life-tick { flex: none; inline-size: 7px; block-size: 7px; margin-block-start: 0.5em; border-radius: 999px; background: var(--accent-display); }
+
+  @media (prefers-reduced-motion: reduce) { .life-stage, .life-spark { transition: none; } }
+</style>

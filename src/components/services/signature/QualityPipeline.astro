@@ -1,0 +1,76 @@
+---
+// QualityPipeline — Testing. Four gates between a new build and release, joined by a
+// connector with a spark that travels along it once the module is in view.
+// Reduced motion: the spark rests at the release gate and does not move.
+import type { Signature } from '../../../lib/content';
+type Data = Extract<Signature, { type: 'pipeline' }>;
+interface Props { data: Data }
+const { data } = Astro.props;
+---
+
+<div class="pipe" data-reveal>
+  <div class="pipe-track" style={`--stages:${data.stages.length}`}>
+  <div class="pipe-rail" aria-hidden="true"><span class="pipe-dot"></span></div>
+  <ol class="pipe-stages" role="list">
+    {data.stages.map((s, i) => (
+      <li class="pipe-stage">
+        <span class="pipe-gate" aria-hidden="true">
+          {i === data.stages.length - 1
+            ? <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            : <span class="pipe-num">{i + 1}</span>}
+        </span>
+        <h3 class="mt-5 text-h3 font-bold text-fg"><span class="sr-only">Stage {i + 1}: </span>{s.title}</h3>
+        <p class="mt-1.5 text-small text-fg-muted">{s.text}</p>
+      </li>
+    ))}
+  </ol>
+  </div>
+</div>
+
+<style>
+  .pipe { position: relative; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); border-radius: var(--radius-lg); background: var(--bg-alt); border: 1px solid var(--line); }
+  .pipe-stages { position: relative; display: grid; gap: 1.75rem; }
+  @media (min-width: 900px) { .pipe-stages { grid-template-columns: repeat(var(--stages), 1fr); gap: var(--gap); } }
+
+  /* Rail: vertical on small screens, horizontal from 900px; ends at the last gate. */
+  .pipe-track { position: relative; --gap: 1.5rem; }
+  .pipe-rail { position: absolute; inset-block: 22px 3.5rem; inset-inline-start: 21px; inline-size: 2px; background: var(--line-strong); }
+  @media (min-width: 900px) {
+    .pipe-rail { inset-block: 21px auto; block-size: 2px; inline-size: auto; inset-inline: 22px calc((100% - (var(--stages) - 1) * var(--gap)) / var(--stages) - 22px); }
+  }
+  .pipe-dot { position: absolute; inset-inline-start: -5px; inset-block-start: 0; inline-size: 12px; block-size: 12px; border-radius: 60% 0 60% 60%; rotate: 135deg; background: var(--spark); box-shadow: 0 0 0 4px color-mix(in oklch, var(--spark) 25%, transparent); opacity: 0; }
+  @media (min-width: 900px) { .pipe-dot { inset-block-start: -5px; inset-inline-start: 0; rotate: 45deg; } }
+  .pipe.is-in .pipe-dot { opacity: 1; animation: pipe-v 4.8s var(--ease-in-out, ease-in-out) 400ms infinite; }
+  @media (min-width: 900px) { .pipe.is-in .pipe-dot { animation-name: pipe-h; } }
+  @keyframes pipe-v { 0% { top: 0; opacity: 0; } 8% { opacity: 1; } 85% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  @keyframes pipe-h { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 85% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+  .pipe-stage { position: relative; padding-inline-start: 4rem; }
+  @media (min-width: 900px) { .pipe-stage { padding-inline-start: 0; } }
+  .pipe-gate {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 12px;
+    transform: skewX(calc(var(--slant) * -1));
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    color: var(--accent);
+    box-shadow: var(--elev-1);
+  }
+  @media (min-width: 900px) { .pipe-gate { position: relative; } }
+  .pipe-gate > * { transform: skewX(var(--slant)); }
+  .pipe-num { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 700; }
+  .pipe-gate svg { inline-size: 18px; block-size: 18px; }
+  .pipe-stage:last-child .pipe-gate { background: var(--bg-brand); border-color: var(--bg-brand); color: var(--fg-on-brand); }
+  @media (max-width: 899.98px) { .pipe-stage h3 { margin-block-start: 0.5rem; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pipe.is-in .pipe-dot, .pipe-dot { animation: none; opacity: 1; top: 100%; }
+    @media (min-width: 900px) { .pipe.is-in .pipe-dot, .pipe-dot { top: -5px; left: 100%; } }
+  }
+</style>

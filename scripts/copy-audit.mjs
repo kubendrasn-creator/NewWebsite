@@ -1,54 +1,32 @@
 // scripts/copy-audit.mjs
-// Audit visible text in dist/ against CONTENT.md derived site.ts and uiMicrocopy.
-// Ensures no invented facts, no stats/counters, and enforces all forbidden token & conditional rules.
+// Audit visible text in dist/ for forbidden claims and banned buzzwords.
+// Copy lives in src/content/ (YAML/Markdown); this checks what actually ships.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { siteContent } from '../src/content/site.ts';
-import { uiMicrocopy } from '../src/content/ui-microcopy.ts';
 
 const DIST_DIR = path.resolve('dist');
-
 if (!fs.existsSync(DIST_DIR)) {
   console.error('Dist directory does not exist. Run build first.');
   process.exit(1);
 }
 
-function extractStrings(obj) {
-  let list = [];
-  for (const key of Object.keys(obj)) {
-    const val = obj[key];
-    if (typeof val === 'string') {
-      list.push(val);
-    } else if (Array.isArray(val)) {
-      for (const item of val) {
-        if (typeof item === 'string') list.push(item);
-        else if (typeof item === 'object' && item !== null) list = list.concat(extractStrings(item));
-      }
-    } else if (typeof val === 'object' && val !== null) {
-      list = list.concat(extractStrings(val));
-    }
-  }
-  return list;
-}
-
-const siteStrings = extractStrings(siteContent);
-const allAllowedStrings = new Set([
-  ...siteStrings,
-  ...uiMicrocopy,
-]);
-
-console.log(`Loaded ${allAllowedStrings.size} allowed source copy phrases.`);
-
-// Forbidden tokens per ROUND 3 & REMAP specs
+// Forbidden claims and wording
 const FORBIDDEN_WORDS = [
-  /\bfounded in\b/i,
-  /\bsince 20\b/i,
+  // Founding year (2016) is confirmed by the owner, so "founded in" / "since 2016" are allowed.
+  // Banned buzzwords (content brief): say what we do in plain English instead.
+  /\bcutting[- ]edge\b/i,
+  /\bsynerg(y|ies|istic)\b/i,
+  /\bleverag(e|es|ed|ing)\b/i,
+  /\bend[- ]to[- ]end solutions?\b/i,
+  /\bworld[- ]class\b/i,
+  /\bseamless(ly)?\b/i,
+  /\brobust\b/i,
+  /\binnovative solutions?\b/i,
+  /\bone[- ]stop[- ]shop\b/i,
   /\b500\+ clients\b/i,
   /\bhappy clients\b/i,
   /\baward-winning\b/i,
-  // testimonial / case-study SECTIONS are approved as owner placeholders (docs/REDESIGN-PLAN.md §4);
-  // their content stays "[NEEDS INPUT: …]" until supplied, so the words themselves are allowed.
   /\bmeet the team\b/i,
   /\bleadership team\b/i,
   /\bteam members\b/i,
