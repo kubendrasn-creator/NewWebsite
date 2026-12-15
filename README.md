@@ -1,219 +1,106 @@
-# Apt Infosoft – Multi-Page Static Website
+# APT Infosoft website
 
-> Production-grade multi-page static website for **Apt Infosoft**, built with Astro 7, TypeScript, Tailwind CSS 4, Preact islands, and a pure mathematical SVG motion engine. Deployed on GitHub Pages with Astro ClientRouter page transitions.
+Static marketing site for APT Infosoft, built with Astro 7, Tailwind CSS 4 and one Preact island (the contact form). It is deployed to GitHub Pages by GitHub Actions.
 
-**Live Site**: [https://kubendrasn-creator.github.io/NewWebsite/](https://kubendrasn-creator.github.io/NewWebsite/)
+**Preview:** https://kubendrasn-creator.github.io/NewWebsite/
+**Owner/maintainer guide:** [HANDOVER.md](HANDOVER.md) (editing copy, going live)
 
----
+## Stack
 
-## 1. Architecture & Tech Stack
+| | |
+|---|---|
+| Framework | Astro 7, static output, `<ClientRouter />` page transitions |
+| Styling | Tailwind CSS 4 plus design tokens (OKLCH) in `src/styles/global.css` |
+| Themes | Light and dark. Follows the system setting until the visitor picks one with the toggle |
+| JavaScript | Small vanilla modules in `src/scripts/`; Preact only for `ContactForm` |
+| Content | Content collections (YAML + Markdown frontmatter) in `src/content/`, validated by Zod in `src/content.config.ts` |
+| Hosting | GitHub Pages, base path `/NewWebsite/` |
 
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | Astro 7.x (Static SSG, zero-JS-by-default) |
-| **Styling** | Tailwind CSS 4 with `@tailwindcss/typography` |
-| **Interactive Islands** | Preact 11 (`client:visible` / `client:idle`) |
-| **Motion Engine** | Pure deterministic SVG motion engine (`src/motion/`) + GSAP 3 / ScrollTrigger (native scroll, zero pin-locking) |
-| **Page Transitions** | Astro `<ClientRouter />` with ~8° slanted polygon wipe |
-| **Deployment** | GitHub Pages via GitHub Actions CI/CD |
-| **Base Path** | `/NewWebsite/` (project site) |
+## Pages
 
----
+| Route | Source | Content file |
+|---|---|---|
+| `/` | `src/pages/index.astro` | `src/content/home.yaml` |
+| `/services/` | `src/pages/services/index.astro` | `src/content/pages/services.yaml` |
+| `/services/<slug>/` (6) | `src/pages/services/[slug].astro` | `src/content/services/<slug>.md` |
+| `/how-we-work/` | `src/pages/how-we-work/index.astro` | `src/content/pages/how-we-work.yaml` |
+| `/industries/` | `src/pages/industries/index.astro` | `src/content/pages/industries.yaml` |
+| `/about/` | `src/pages/about/index.astro` | `src/content/pages/about.yaml` |
+| `/careers/` | `src/pages/careers/index.astro` | `src/content/pages/careers.yaml` |
+| `/contact/` | `src/pages/contact/index.astro` | `src/content/pages/contact.yaml` |
+| 404 | `src/pages/404.astro` | `src/content/pages/not-found.yaml` |
 
-## 2. Routes (13 Public Static Pages)
+Company details (phones, emails, address, engagement models) live in `src/content/company.yaml`. Navigation, footer, button and form labels live in `src/content/ui.yaml`. No copy is hard-coded in components.
 
-| Route | Description |
-| :--- | :--- |
-| `/` | Home: Hero (Scene A 8s pure SVG loop), marquee, Apt/Agile/Assured bento pillars, 5-beat Motion Scroll Story with kinetic captions, CTA |
-| `/services/` | All six practice areas as a stacked card deck with bespoke SVG illustrations |
-| `/services/[slug]/` | Six individual service pages via `getStaticPaths` (`product-engineering`, `application-development`, `saas`, `application-modernization`, `testing`, `business-analytics`) |
-| `/why-apt/` | Flexibility (with Time & Material / Fixed Price tabs), Reliability, Efficiency — three full-viewport scenes |
-| `/about/` | Company narrative with scroll-linked text fill, expandable "Who can benefit?" accordion cards |
-| `/careers/` | Two role cards with direct "Express Interest" email action buttons |
-| `/contact/` | Contact form (Web3Forms + `mailto:` fallback), phone/email details, India address, delivery route |
-| `/404` | On-brand error page with navigation recovery links |
+Each service page follows the same order: hero → the problem → how we approach it → **signature module** → optional mini FAQ (only with 2+ service-specific questions) → related work (hidden when empty) → CTA. The signature module is chosen by `signature.type` in the service's frontmatter:
 
-> **Internal Dev Route**: `/motion-lab/` is an internal motion inspection tool (`noindex`, excluded from navigation and `@astrojs/sitemap`).
+| `type` | Component (`src/components/services/signature/`) | Used by |
+|---|---|---|
+| `migration` | `MigrationPath.astro` | Application Modernization |
+| `lifecycle` | `Lifecycle.astro` | Product Engineering |
+| `platforms` | `PlatformGrid.astro` | Custom Applications |
+| `layers` | `ArchitectureLayers.astro` | Cloud SaaS |
+| `pipeline` | `QualityPipeline.astro` | Testing |
+| `data-journey` | `DataJourney.astro` | Business Analytics |
 
-All navigation uses clean route URLs — no hash anchors. A base-aware `url()` helper prefixes every link and asset with `import.meta.env.BASE_URL`.
+All modules read their labels from the content file, work in both themes and show a static end state under `prefers-reduced-motion`.
 
----
+Old aptinfosoft.com URLs (`/about-us.html`, `/contact-us.php`, …) and `/why-apt/` redirect to the new pages via `redirects` in `astro.config.mjs`.
 
-## 3. Design System & Logo Color Tokens
-
-All tokens are sampled from the Apt Infosoft logo (`public/logo.png`). No extraneous hues.
-
-| Token | Hex | Usage | WCAG AA |
-| :--- | :--- | :--- | :--- |
-| `brand-blue` | `#0088cc` | Graphics, accents, large decorative headings | ✓ 3.0:1 (large text) |
-| `brand-navy` | `#003074` | Body text, headings, wordmark | ✓ 12.5:1 (AAA) |
-| `brand-ink` | `#0070a8` | Button fills, links, badges, icons | ✓ 5.4:1 (AA) |
-| `brand-ice` | `#eef7fd` | Section backgrounds, card tints | Background tint |
-| `light-tint` | `#d6effb` | Derived tint (`color-mix` of `#0088cc` 16% with `#ffffff`) for SVG motion primitives | SVG fill |
-| `white` | `#ffffff` | Page canvas, reverse text | Base |
-
-**Light mode only** — `color-scheme: light` enforced globally. No dark mode code.
-
----
-
-## 4. Key Features
-
-### Pure Motion Engine & Choreography (`src/motion/`)
-- **Scene A (Hero Loop, 8.0s):** Slanted rounded blocks assemble into the traced swoosh "i" mark, hold cleanly, and ease back apart (`renderSceneA(t)`).
-- **Scene B (5-Beat Scroll Story):** Scroll-progress driven pure SVG beats (`Apt`, `Product Engineering`, `Application Modernization`, `Delivery`, `Testing`) via `renderBeat(idx, p)` with CSS-only per-word masked kinetic captions on solid white.
-- **Strict Rules:** Pure mathematical functions of $t$ (`expoOut`, `quartInOut`, `spring`, `anticipation`), 8px grid snapping (`snap()`), exact $8^\circ$ forward slant (`slantRect()`), and full `prefers-reduced-motion` + `Pause motion` toggle support.
-- **Storyboard & Review Assets:** See [docs/storyboard.md](docs/storyboard.md), 12-frame contact sheets in `docs/contact-sheets/`, and the 24s 1080p brand film at `docs/media/apt-infosoft-brand-film.mp4`.
-
-### Page Transitions
-- Astro `<ClientRouter />` with `transition:persist` on Header and custom cursor elements.
-- Signature ~8° slanted polygon wipe (`clip-path` animation).
-- Direction-aware: forward vs back determined from navigation order.
-
-### Mobile Navigation Drawer & Dynamic Active Route
-- Accessible hamburger toggle with animated open ↔ close SVG icons, auto-closing on link tap, `Escape` key, or page transition.
-- Desktop nav pill and mobile drawer links dynamically highlight the current route on every `astro:page-load` event.
-
-### Custom Cursor
-- Dot + ring follower enabled only when `(hover: hover)` and `(pointer: fine)` and not `prefers-reduced-motion`.
-- Persists seamlessly across all ClientRouter page transitions via `transition:persist`.
-
-### Interactive Islands (Preact)
-- **ContactForm** (`client:visible`): Floating labels, honeypot, Web3Forms integration with `mailto:` fallback.
-- **AudienceSelector**: Independently expandable accordion cards (`grid-template-rows` transition).
-
-### Bespoke SVG Illustrations
-- 10 hand-crafted SVG illustrations (6 service icons, 3 pillar scenes, 1 hero swoosh) — no placeholder or stock images.
-
-### SEO & Structured Data
-- Every page has canonical URL, Open Graph, and Twitter Card meta tags.
-- Branded 1200×630 PNG OG preview image in `public/og-image.png`.
-- JSON-LD schemas: `Organization` (global), `BreadcrumbList` (all routes).
-- Auto-generated `sitemap-index.xml` via `@astrojs/sitemap` (excluding `/motion-lab/`).
-
----
-
-## 5. Development & Local Setup
-
-> **Note:** `astro` is installed locally in `node_modules` (not globally in PATH). Run it through `pnpm` (e.g. `pnpm run dev` or `pnpm exec astro dev --background`).
-
-```bash
-# Install dependencies
-pnpm install
-
-# Run local development server (foreground)
-pnpm run dev
-
-# Or run Astro dev server in background mode
-pnpm exec astro dev --background
-pnpm exec astro dev status
-pnpm exec astro dev logs
-pnpm exec astro dev stop
-
-# Build production static bundle
-pnpm run build
-
-# Preview build locally
-pnpm run preview
-
-# TypeScript & Astro typecheck
-node scripts/cli.js check
-```
-
-### Verification & Audit Scripts
-
-```bash
-# Pure motion engine unit tests (58 assertions)
-node tests/motion.test.mjs
-
-# WCAG 2.1 contrast, link integrity, and CONTENT.md copy audits
-node scripts/check-contrast.mjs
-node scripts/check-links.mjs
-node scripts/copy-audit.mjs
-
-# Playwright end-to-end verification suite
-pnpm exec playwright test
-```
-
-### Environment Variables
-
-Create a `.env` file in the project root:
-```env
-# Optional: Web3Forms access key for contact form submissions
-PUBLIC_WEB3FORMS_KEY=your_access_key_here
-
-# Optional: Explicitly enable /motion-lab/ in production builds
-PUBLIC_ENABLE_MOTION_LAB=false
-```
-If `PUBLIC_WEB3FORMS_KEY` is not set, the contact form gracefully opens a pre-filled `mailto:info@aptinfosoft.com`.
-
----
-
-## 6. Deployment to GitHub Pages
-
-Deployment is automated via GitHub Actions (`.github/workflows/deploy.yml`):
-
-1. **Configure GitHub Pages Source**:
-   - Go to your repository on GitHub: **Settings -> Pages**.
-   - Under **Build and deployment -> Source**, select **GitHub Actions**.
-
-2. **Configure Contact Form Secret (Optional)**:
-   - Go to **Settings -> Secrets and variables -> Actions**.
-   - Add a repository secret named `PUBLIC_WEB3FORMS_KEY` with your Web3Forms access key.
-
-3. **Deploy**:
-   - Push to `main` (or trigger manually via **Actions -> Deploy to GitHub Pages -> Run workflow**).
-   - The workflow installs dependencies with `pnpm install --frozen-lockfile`, runs `pnpm run build`, and deploys `dist/` via `actions/deploy-pages@v4`.
-
-### Switching to a Custom Domain (e.g. `aptinfosoft.com`)
-
-When pointing the production site to a custom domain:
-1. In `astro.config.mjs`:
-   ```js
-   site: 'https://aptinfosoft.com',
-   base: '/',
-   ```
-2. Create `public/CNAME`:
-   ```
-   aptinfosoft.com
-   ```
-3. In GitHub: **Settings -> Pages -> Custom domain** -> enter `aptinfosoft.com` and enforce HTTPS.
-4. *Legacy URL Redirects*: All 15 legacy redirects (`/about-us.html`, `/product-engineering-services.html`, `/contact-us.php`, etc.) defined in `astro.config.mjs` automatically become active at root.
-
-For full operational maintenance and development guidance, refer to [HANDOVER.md](file:///c:/Users/aptso/Desktop/NEW%20APT%20Website/HANDOVER.md).
-
----
-
-## 7. Project Structure
+## Project structure
 
 ```
 src/
-├── content/site.ts               # Single source of truth for all site content (from CONTENT.md)
-├── motion/
-│   ├── ease.ts                   # expoOut, quartInOut, spring, anticipation
-│   ├── primitives.ts             # snap(), slantRect(), morphPoints(), color tokens
-│   └── scene-engine.ts           # Pure deterministic Scene A, Scene B, and brand film engine
-├── layouts/Base.astro            # Root layout with ClientRouter, meta tags, structured data
+├── content/              # all copy (see HANDOVER.md)
+├── content.config.ts     # Zod schemas for every content file
 ├── components/
-│   ├── Header.astro              # Sticky header with transition:persist, mobile drawer, active route sync
-│   ├── Footer.astro              # Brand footer with giant wordmark motif
-│   ├── Hero.astro                # Hero with Scene A 8s pure SVG loop
-│   ├── MotionScrollStory.astro   # 5-beat Scene B scroll story with kinetic captions
-│   ├── PillarsScrollStory.astro  # Apt, Agile, Assured bento grid
-│   ├── CTABand.astro             # Gradient CTA section
-│   ├── DeliverySection.astro     # SVG delivery route arc (used on Contact page)
-│   ├── illustrations/            # 10 bespoke SVG illustration components
-│   └── islands/                  # Preact interactive islands (ContactForm)
-├── pages/
-│   ├── index.astro               # Home
-│   ├── 404.astro                 # Custom 404
-│   ├── motion-lab/index.astro    # Internal motion inspection tool (noindex)
-│   ├── services/index.astro      # Services overview
-│   ├── services/[slug].astro     # Individual service template (6 pages)
-│   ├── why-apt/index.astro       # Why Apt (3 scenes)
-│   ├── about/index.astro         # About with accordion
-│   ├── careers/index.astro       # Careers with apply actions
-│   └── contact/index.astro       # Contact form + details
-├── scripts/motion.ts             # Unified GSAP lifecycle engine with cursor persistence
-├── styles/global.css             # Design system tokens, animations, page transition keyframes
-└── utils/url.ts                  # Base-aware url() and asset() helpers
+│   ├── Header.astro, Footer.astro, CTABand.astro
+│   ├── home/             # Hero, ProofStrip, ServicesBento, WhyApt, Process
+│   ├── services/         # Signature.astro dispatcher + signature/*
+│   ├── ui/               # PageHero, SectionHeader, ServiceCard, ThemeToggle, Placeholder, StatBlock
+│   └── islands/ContactForm.tsx
+├── layouts/Base.astro    # <head>, meta/OG/JSON-LD, theme bootstrap, ClientRouter
+├── lib/content.ts        # typed getters for the content collections
+├── scripts/              # theme.ts, motion.ts (reveal + copy buttons), scrollbar.ts (overlay scrollbar)
+├── styles/global.css     # tokens, base styles, components, motion
+├── brand/swash.ts        # Swash Line path traced from the logo
+└── utils/url.ts          # base-aware url() and asset() helpers
 ```
+
+## Commands
+
+```bash
+pnpm install
+pnpm run dev            # dev server (or: astro dev --background, see AGENTS.md)
+pnpm run build          # static build into dist/
+pnpm run preview        # serve dist/ at http://localhost:4321/NewWebsite/
+pnpm astro check        # type check
+```
+
+### Checks
+
+```bash
+pnpm placeholders       # lists remaining "[NEEDS INPUT: …]" placeholders
+pnpm copy-audit         # forbidden claims and banned buzzwords, run on dist/
+pnpm check-links        # internal links, assets and redirects in dist/
+pnpm check-contrast     # WCAG contrast of the colour tokens
+pnpm test               # Playwright, all browsers (starts `pnpm run preview` if nothing runs on :4321)
+node scripts/audit.mjs  # axe-core (light + dark) and Lighthouse; AUDIT_URL=https://… to audit a live site
+node scripts/measure_bundle.cjs   # JS bundle sizes in dist/
+node scripts/generate-og-image.mjs  # re-render public/og-image.png after the home headline changes
+```
+
+## Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SITE_URL` | `https://kubendrasn-creator.github.io` | Site origin used for canonical URLs and the sitemap |
+| `BASE_PATH` | `/NewWebsite` | Sub-path; use `/` on a custom domain |
+| `PUBLIC_PREVIEW` | preview on | Anything except `false` keeps `noindex` and a `Disallow: /` robots.txt. Set `false` only for the real launch |
+| `PUBLIC_WEB3FORMS_KEY` | none | Web3Forms access key. Without it the contact form opens the visitor's email app instead of sending |
+
+With `PUBLIC_PREVIEW=false` the build fails if any `[NEEDS INPUT: …]` placeholder remains.
+
+## Deployment
+
+`.github/workflows/deploy.yml` runs on every push to `master` (or manually): build → quality checks (contrast, links, copy audit) → deploy to GitHub Pages. GitHub **Settings → Pages → Source** must be set to **GitHub Actions**. Secrets go in **Settings → Secrets and variables → Actions**. Going live on aptinfosoft.com is described in [HANDOVER.md](HANDOVER.md#going-live-on-aptinfosoftcom).

@@ -5,7 +5,7 @@ Thank you for your answers. This page records what you told us, what we did with
 The preview uses two kinds of content:
 
 - **Draft text** that we wrote from facts you confirmed or from the old website. It looks finished, but you still approve the final wording.
-- **Placeholders**: empty slots for things we must not make up. After your answers, **the Home page and the six service pages have no placeholders left**. A few will appear on pages built next, such as the privacy policy. Switch on **"Show placeholder markers"** in the top banner to see them.
+- **Placeholders**: empty slots for things we must not make up. **No placeholders are left on the site.** Where we had no answer from you, we wrote a general draft instead; those are listed for your approval in section B of `docs/COPY-DECK.md`.
 
 ---
 

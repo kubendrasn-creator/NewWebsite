@@ -1,105 +1,77 @@
-# Handover & Maintenance Guide – Apt Infosoft Website
+# Handover guide: APT Infosoft website
 
-This guide provides technical handover instructions for developers and site owners managing the Apt Infosoft static website.
+For whoever maintains the site after the redesign. Developer setup and commands are in [README.md](README.md).
 
----
+## Where things stand
 
-## 1. Project Architecture
+- The redesigned site is live on the preview address: https://kubendrasn-creator.github.io/NewWebsite/
+- It is still a **preview**: search engines are told not to index it.
+- The copy is a draft awaiting owner approval. [docs/COPY-DECK.md](docs/COPY-DECK.md) lists every change, the claims the owner must confirm (⚑) and the answers drafted without owner input.
+- No `[NEEDS INPUT]` placeholders remain.
 
-- **Framework**: Astro 7.4 (Static Site Generation / SSG).
-- **Interactive Components**: Preact 11 (`DualTimeClocks.tsx`, `CommandPalette.tsx`, `ContactForm.tsx`).
-- **Styling**: Tailwind CSS 4 (`@tailwindcss/vite`, `@tailwindcss/typography`).
-- **Animations**: GSAP 3 with ScrollTrigger, exposed via standardized motion tokens (`src/constants/motion.ts`).
-- **Single Source of Truth**: All website copy, service descriptions, and company details are maintained in `src/content/site.ts`, derived strictly from `CONTENT.md`.
+### Open items
 
----
+| Item | Who | Notes |
+|---|---|---|
+| Contact form key | Owner / admin | Without `PUBLIC_WEB3FORMS_KEY` the form opens the visitor's email app instead of sending. See [Contact form](#contact-form). |
+| Founding year | Owner | Site says 2016, LinkedIn says 2011. Check the incorporation date on the MCA portal, then make both match. |
+| Copy approval | Owner | Section A (15 items) and section B (6 drafted answers) of the copy deck. |
+| Case studies, founder profile | Owner | The biggest trust gains. Service pages already support a `relatedWork` entry. |
+| Privacy policy | Owner | Advisable because the form collects names and emails. Not built yet. |
+| Custom domain and indexing | Owner + developer | See [Going live](#going-live-on-aptinfosoftcom). |
 
-## 2. Brand Tokens & Color Palette
+## Editing content
 
-The color system is derived directly from the Apt Infosoft brand identity (`public/logo.png`):
+All copy is in `src/content/`. Edit the files there, push to `master`, and the site rebuilds automatically. `src/content/README.md` explains the file format and the rules that keep the build working.
 
-| Token | Hex | Role | Contrast Ratio |
-| :--- | :--- | :--- | :--- |
-| `brand-navy` | `#003074` | Headings, primary body text, deep brand accents | 12.54:1 on white (AAA) |
-| `brand-ink` | `#0070a8` | Primary button fills, active navigation states, badges | 5.41:1 on white (AA) |
-| `brand-blue` | `#0088cc` | Logo primary mark, large headline accents | 3.89:1 (Large text >= 3.0:1) |
-| `brand-ice` | `#eef7fd` | Background tint for alternating sections & card containers | Tint / Surface |
-| `white` | `#ffffff` | Page background, cards, reverse text | Background |
+| To change… | Edit |
+|---|---|
+| Home page | `src/content/home.yaml` |
+| A service page | `src/content/services/<slug>.md` (frontmatter only) |
+| How we work, Industries, About, Careers, Contact, 404, Services overview | `src/content/pages/<page>.yaml` |
+| Phones, emails, address, engagement models | `src/content/company.yaml` |
+| Menu, footer, buttons, form labels and messages | `src/content/ui.yaml` |
 
-*Note*: Blue (`#0088cc`) is restricted to large decorative headings (>= 18pt/24px) or graphic accents. Body and microcopy text exclusively use Navy (`#003074`) and Blue-Ink (`#0070a8`) to guarantee WCAG AA accessibility.
+Every file is checked against a schema (`src/content.config.ts`). If a field is missing or misspelt, the build fails with a message naming the file and field, and the live site stays as it was.
 
----
+**Common tasks**
 
-## 3. Local Development & Verification
+- **Add an industry:** add an entry under `sectors` in `pages/industries.yaml`. List the services that apply by their slug.
+- **Add related work to a service:** add a `relatedWork` block to the service's frontmatter. The section only appears when it exists.
+- **Change the home headline:** edit `hero` in `home.yaml`, then run `node scripts/generate-og-image.mjs` so the share image (LinkedIn, WhatsApp) matches. Update the text inside that script too.
+- **Change the founding year:** it appears in `home.yaml` (eyebrow and stats), `pages/about.yaml`, the footer blurb in `ui.yaml`, `company.yaml`, and the share image script.
 
-### Prerequisites
-- Node.js >= 22.0.0
-- pnpm >= 12.0.0
+Before publishing, run `pnpm build` and the checks in the README. `pnpm copy-audit` rejects invented claims and banned buzzwords.
 
-### Commands
-```bash
-# Install dependencies
-pnpm install
+## Contact form
 
-# Start local development server with background mode (per AGENTS.md rule)
-astro dev --background
+The form sends through Web3Forms when a key is configured:
+1. Create a free access key at web3forms.com, using the inbox that should receive enquiries.
+2. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, named `PUBLIC_WEB3FORMS_KEY`.
+3. Re-run the deploy: **Actions → Deploy to GitHub Pages → Run workflow**.
+4. Send a test enquiry from the live Contact page.
 
-# Run production build
-pnpm run build
+## Going live on aptinfosoft.com
 
-# Preview production build locally at http://localhost:4321/NewWebsite/
-pnpm run preview
+Do this only after the owner has approved the copy.
 
-# Run automated audits
-pnpm run check-contrast   # Verifies WCAG contrast ratios for all brand pairs
-pnpm run check-links      # Crawls dist/ verifying all internal links, redirects, and assets
-pnpm run copy-audit       # Audits copy against forbidden claims (stats, fake claims, testimonials)
-
-# Run Playwright end-to-end tests
-pnpm run test:smoke       # Runs Chromium smoke suite
-pnpm run test             # Runs full cross-browser test suite (Chromium, Firefox, WebKit, Mobile)
-```
-
----
-
-## 4. GitHub Actions Deployment
-
-The project is deployed via GitHub Actions (`.github/workflows/deploy.yml`).
-
-### Setup in GitHub:
-1. Navigate to **Settings -> Pages**.
-2. Under **Build and deployment -> Source**, select **GitHub Actions** (do NOT use deploy from a branch).
-3. Under **Settings -> Secrets and variables -> Actions**, add:
-   - `PUBLIC_WEB3FORMS_KEY`: (Optional) Your Web3Forms access key for direct email delivery.
-
-### Workflow Pipeline:
-1. **Build Job**: Installs dependencies with `pnpm install --frozen-lockfile`, runs `pnpm run build`, and archives static assets from `dist/`.
-2. **Quality Job**: Runs `check-contrast`, `check-links`, and `copy-audit`.
-3. **Deploy Job**: Deploys the static bundle to GitHub Pages via `actions/deploy-pages@v4`.
-
----
-
-## 5. Adding or Editing Services
-
-To update existing services or add new practice areas:
-1. Open `src/content/site.ts`.
-2. Locate `siteContent.services`. Update the service object (title, summary, fullDescription, bulletPoints).
-3. Dynamic routes are automatically created at `/services/[slug]/` via Astro's `getStaticPaths()`.
-
----
-
-## 6. Going Live on a Custom Domain (`aptinfosoft.com`)
-
-To switch from the GitHub Pages project subpath (`/NewWebsite/`) to your root custom domain:
-1. In `astro.config.mjs`:
-   ```js
-   site: 'https://aptinfosoft.com',
-   base: '/',
+1. **Build settings:** in `.github/workflows/deploy.yml`, add these to the `env:` of the *Build Astro Site* step (and the quality job's build):
+   ```yaml
+   SITE_URL: https://aptinfosoft.com
+   BASE_PATH: /
+   PUBLIC_PREVIEW: 'false'
    ```
-2. Create file `public/CNAME` containing:
-   ```
-   aptinfosoft.com
-   ```
-3. Commit and push to `master`.
-4. In GitHub repository **Settings -> Pages -> Custom domain**, enter `aptinfosoft.com` and enable **Enforce HTTPS**.
-5. All 15 legacy redirects (`/about-us.html`, `/product-engineering-services.html`, `/contact-us.php`, etc.) will immediately start routing legacy traffic to the clean modern routes.
+   `PUBLIC_PREVIEW: 'false'` removes `noindex`, opens `robots.txt` and makes the build fail if any placeholder remains.
+2. **Domain file:** create `public/CNAME` containing `aptinfosoft.com`.
+3. **DNS:** at the domain registrar, point the domain at GitHub Pages (A records for the apex domain, CNAME for `www`), following GitHub's "Managing a custom domain" guide.
+4. **GitHub:** **Settings → Pages → Custom domain** → `aptinfosoft.com`, then tick **Enforce HTTPS**.
+5. **Redirects:** old addresses (`/about-us.html`, `/contact-us.php`, …) are already mapped in `astro.config.mjs` and start working at the root domain.
+6. **Search engines:** add the domain to Google Search Console and submit `https://aptinfosoft.com/sitemap-index.xml`.
+7. **Tests:** the Playwright tests and screenshot specs assume `/NewWebsite/`. Update `baseURL` in `playwright.config.ts` and the hard-coded `/NewWebsite/` URLs in `e2e/` and `scripts/audit.mjs`.
+
+## Brand rules
+
+- Colours, type, spacing and motion are tokens in `src/styles/global.css`. Use the semantic tokens (`--fg`, `--bg`, `--accent`, `--surface`, …) so both themes keep working.
+- The Swash Line (`src/brand/swash.ts`) and the 8° slant are the brand motifs.
+- Every animation must have a reduced-motion fallback.
+- No invented facts: no client names, logos, testimonials, statistics or certifications unless the owner has provided them.

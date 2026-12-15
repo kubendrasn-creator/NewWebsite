@@ -27,3 +27,7 @@ playwright-report/
 
 # jetbrains setting folder
 .idea/
+
+# Local audit output
+audit-report.json
+.chrome-audit-profile/

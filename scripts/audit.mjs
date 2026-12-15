@@ -1,3 +1,8 @@
+// scripts/audit.mjs
+// Accessibility (axe-core, light + dark theme) and Lighthouse audits.
+//   node scripts/audit.mjs                     -> serves ./dist on :4321 and audits it
+//   AUDIT_URL=https://host node scripts/audit.mjs -> audits an already-running or live site
+// Writes audit-report.json (git-ignored).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,17 +69,34 @@ function createServer(port = 4321) {
   });
 }
 
+// axe runs on every page; Lighthouse on a representative subset (it is slow).
 const auditPages = [
   '/NewWebsite/',
   '/NewWebsite/services/',
+  '/NewWebsite/services/application-modernization/',
   '/NewWebsite/services/product-engineering/',
-  '/NewWebsite/contact/',
+  '/NewWebsite/services/application-development/',
+  '/NewWebsite/services/saas/',
+  '/NewWebsite/services/testing/',
+  '/NewWebsite/services/business-analytics/',
+  '/NewWebsite/how-we-work/',
+  '/NewWebsite/industries/',
+  '/NewWebsite/about/',
   '/NewWebsite/careers/',
+  '/NewWebsite/contact/',
+];
+const lighthousePages = [
+  '/NewWebsite/',
+  '/NewWebsite/services/application-modernization/',
+  '/NewWebsite/services/business-analytics/',
+  '/NewWebsite/how-we-work/',
+  '/NewWebsite/contact/',
 ];
 
 async function run() {
-  const server = await createServer(4321);
-  const baseUrl = 'http://localhost:4321';
+  const remote = process.env.AUDIT_URL?.replace(/\/$/, '');
+  const server = remote ? null : await createServer(4321);
+  const baseUrl = remote || 'http://localhost:4321';
 
   console.log('\n========================================');
   console.log('STARTING AUDIT: Axe-core & Lighthouse');
@@ -125,7 +147,7 @@ async function run() {
 
     // Switch to Dark Theme
     await page.evaluate(() => {
-      document.documentElement.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
     });
     await new Promise((r) => setTimeout(r, 200));
 
@@ -176,7 +198,7 @@ async function run() {
 
   // 2. LIGHTHOUSE AUDITS (Mobile & Desktop)
   console.log('\n--- 2. RUNNING LIGHTHOUSE AUDITS ---');
-  for (const pagePath of auditPages) {
+  for (const pagePath of lighthousePages) {
     const url = `${baseUrl}${pagePath}`;
 
     // Desktop
@@ -242,7 +264,7 @@ async function run() {
 
   await browser.disconnect();
   await chrome.kill();
-  server.close();
+  server?.close();
 
   // Save audit report
   fs.writeFileSync(

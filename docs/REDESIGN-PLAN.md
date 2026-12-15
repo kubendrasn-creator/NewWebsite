@@ -1,5 +1,7 @@
 # APT Infosoft: Redesign Plan (Preview Build)
 
+> **Status (Dec 2026):** implemented and live on the preview address. This file is the historical plan; later decisions changed parts of it (the preview banner and placeholder-marker switch were removed, `/why-apt/` became `/how-we-work/`, service pages were restructured). For the current state see `README.md`, `HANDOVER.md` and `docs/COPY-DECK.md`.
+
 > Approved plan (2026-12-10). The baseline commit is on branch `baseline-before-redesign`; work continues on `redesign`.
 > **[C]** = confirmed (read in the code, on a fetched site, or answered by the owner). **[A]** = assumption or recommendation. `[NEEDS INPUT: …]` = only the owner can supply it.
 
